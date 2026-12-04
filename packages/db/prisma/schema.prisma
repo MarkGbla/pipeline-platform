@@ -301,6 +301,7 @@ model Project {
   attestations       OwnerAttestation[]
   screeningReports   ScreeningReport[]
   admissionReviews   AdmissionReview[]
+  repositories       Repository[]
 
   @@index([state, visibility])
   @@index([ownerUserId])
@@ -342,6 +343,65 @@ model OwnerAttestation {
   project     Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
 
   @@index([projectId])
+}
+
+// ---------- GitHub (P1.6) ----------
+
+model GitHubInstallation {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  installationId BigInt       @unique
+  accountLogin   String
+  accountType    String
+  suspendedAt    DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  repositories   Repository[]
+}
+
+enum ConnectionHealth {
+  HEALTHY
+  UNHEALTHY
+}
+
+/// A GitHub repository linked to a project. Unhealthy repositories are never scanned.
+model Repository {
+  id                  String                @id @default(uuid(7)) @db.Uuid
+  githubRepoId        BigInt                @unique
+  installationRowId   String                @db.Uuid
+  projectId           String                @db.Uuid
+  fullName            String
+  defaultBranch       String
+  private             Boolean               @default(false)
+  isPrimary           Boolean               @default(false)
+  lastSyncedCommitSha String?
+  lastSyncedAt        DateTime?
+  connectionHealth    ConnectionHealth      @default(HEALTHY)
+  healthReason        String?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  installation        GitHubInstallation    @relation(fields: [installationRowId], references: [id])
+  project             Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  inventory           RepositoryInventory[]
+
+  @@index([projectId])
+  @@index([installationRowId])
+}
+
+/// Bounded snapshot of the files that matter for assessment. Text content only for small allowlisted files.
+model RepositoryInventory {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  repositoryId   String     @db.Uuid
+  path           String
+  sha            String
+  size           Int
+  classification String
+  content        String?
+  lastSeenCommit String
+  updatedAt      DateTime   @updatedAt
+  repository     Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@unique([repositoryId, path])
 }
 
 // ---------- Admission (P1.5) ----------

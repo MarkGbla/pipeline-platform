@@ -8,3 +8,4 @@ export type { JobRecordRow } from './repositories/job-record.repository';
 export type { NewAgentRun } from './repositories/agent-run.repository';
 export { createAuthAdapter } from './auth-adapter';
 export type { ProjectRow, ProjectDraftFields } from './repositories/project.repository';
+export type { RepositoryRow } from './repositories/github.repository';
