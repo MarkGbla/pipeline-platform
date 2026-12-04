@@ -25,6 +25,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint # includes the Prisma-import boundary check
+      - run: pnpm exec prettier --check .
       - run: pnpm typecheck
       - run: pnpm test # repository tests use Testcontainers (Docker is available on ubuntu runners)
       - run: pnpm build
