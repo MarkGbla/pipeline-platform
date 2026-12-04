@@ -7,3 +7,4 @@ export { createGitHubAppClient } from './github/app-client';
 export { createModels, type AiConfig, type Models, type ModelInstance } from './ai/models';
 export { createRedisConnection, assertNoEviction } from './queue/redis';
 export { createBullJobQueue, toJobId, QUEUE_NAME, DEFAULT_JOB_OPTIONS } from './queue/bullmq';
+export * from './security';
