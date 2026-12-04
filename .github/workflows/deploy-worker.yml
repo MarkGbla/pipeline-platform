@@ -1,0 +1,54 @@
+name: deploy-worker
+# Manual until staging exists. Needs, per GitHub Environment (staging, production):
+#   vars.AWS_REGION, vars.WORKER_INSTANCE_TAG (EC2 tag value of Name), secrets.AWS_DEPLOY_ROLE_ARN (OIDC role
+#   allowed ssm:SendCommand on that instance). The host needs docker, the compose plugin, cosign and the AWS CLI.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+        required: true
+      digest:
+        description: 'Image digest from the worker-image run (sha256:...)'
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-worker-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }} # production can require reviewers in the repo settings
+    steps:
+      - name: Validate input
+        env: { DIGEST: '${{ inputs.digest }}' }
+        run: '[[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "invalid digest"; exit 1; }'
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Deploy via SSM
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}/worker@${{ inputs.digest }}
+          ENV_NAME: ${{ inputs.environment }}
+          TAG: ${{ vars.WORKER_INSTANCE_TAG }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          # The host fetches deploy/ec2 at this commit, then runs deploy.sh (health check + rollback inside).
+          cmd="set -e; d=\$(mktemp -d); curl -fsSL https://codeload.github.com/$REPO/tar.gz/$SHA | tar -xz -C \$d --strip-components=1; GITHUB_REPOSITORY=$REPO \$d/deploy/ec2/deploy.sh $ENV_NAME $IMAGE"
+          id=$(aws ssm send-command --document-name AWS-RunShellScript \
+            --targets "Key=tag:Name,Values=$TAG" --comment "deploy worker $SHA" \
+            --parameters "commands=[\"$cmd\"]" --query Command.CommandId --output text)
+          echo "SSM command $id"
+          aws ssm wait command-executed --command-id "$id" --instance-id "$(aws ssm list-command-invocations --command-id "$id" --query 'CommandInvocations[0].InstanceId' --output text)" || true
+          aws ssm list-command-invocations --command-id "$id" --details \
+            --query 'CommandInvocations[].{status:Status,out:CommandPlugins[0].Output}' --output json
+          status=$(aws ssm list-command-invocations --command-id "$id" --query 'CommandInvocations[0].Status' --output text)
+          [[ "$status" == Success ]]

@@ -1,0 +1,22 @@
+# Runs on the worker EC2 host. deploy.sh sets WORKER_IMAGE and renders the env files from SSM.
+name: pipeline
+services:
+  migrate:
+    image: ${WORKER_IMAGE:?set by deploy.sh}
+    env_file: [/etc/pipeline/migrate.env]
+    # Migrations are forward-only (expand/contract), so a worker rollback never needs a schema rollback.
+    command:
+      [
+        'sh',
+        '-c',
+        'pnpm db:migrate && pnpm --filter @pipeline/agents exec tsx src/migrate.ts && pnpm db:seed',
+      ]
+    restart: 'no'
+  worker:
+    image: ${WORKER_IMAGE:?set by deploy.sh}
+    env_file: [/etc/pipeline/worker.env]
+    restart: unless-stopped
+    stop_grace_period: 40s # longer than the worker's 30s graceful-shutdown timeout
+    logging:
+      driver: awslogs
+      options: { awslogs-group: '${LOG_GROUP:-/pipeline/worker}', awslogs-create-group: 'true' }
