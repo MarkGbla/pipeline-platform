@@ -8,4 +8,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile && chown -R node:node /repo
 ENV NODE_ENV=production
 USER node
+# Healthy while the heartbeat file is under 30s old (see src/index.ts).
+HEALTHCHECK --interval=15s --timeout=3s --start-period=30s --retries=3 \
+  CMD ["node", "-e", "process.exit(Date.now() - require('fs').statSync('/tmp/worker-heartbeat').mtimeMs < 30000 ? 0 : 1)"]
 CMD ["pnpm", "--filter", "@pipeline/worker", "start"]
