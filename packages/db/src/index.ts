@@ -7,3 +7,4 @@ export type { NewOutboxEvent, ClaimedOutboxEvent } from './repositories/outbox.r
 export type { JobRecordRow } from './repositories/job-record.repository';
 export type { NewAgentRun } from './repositories/agent-run.repository';
 export { createAuthAdapter } from './auth-adapter';
+export type { ProjectRow, ProjectDraftFields } from './repositories/project.repository';

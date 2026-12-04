@@ -24,21 +24,22 @@ enum UserStatus {
 // ---------- Auth.js (Prisma adapter schema, database sessions) ----------
 
 model User {
-  id            String          @id @default(uuid(7)) @db.Uuid
-  name          String?
-  email         String?         @unique
-  emailVerified DateTime?
-  image         String?
-  platformRoles PlatformRole[]  @default([])
-  status        UserStatus      @default(ACTIVE)
-  revision      Int             @default(0)
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
-  accounts      Account[]
-  sessions      Session[]
-  profile       UserProfile?
-  totp          TotpCredential?
-  memberships   Membership[]
+  id                 String              @id @default(uuid(7)) @db.Uuid
+  name               String?
+  email              String?             @unique
+  emailVerified      DateTime?
+  image              String?
+  platformRoles      PlatformRole[]      @default([])
+  status             UserStatus          @default(ACTIVE)
+  revision           Int                 @default(0)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  accounts           Account[]
+  sessions           Session[]
+  profile            UserProfile?
+  totp               TotpCredential?
+  memberships        Membership[]
+  projectMemberships ProjectMembership[]
 }
 
 model Account {
@@ -189,6 +190,7 @@ model Organization {
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   memberships        Membership[]
+  projects           Project[]
 }
 
 model Membership {
@@ -226,6 +228,168 @@ model Invitation {
   createdAt   DateTime         @default(now())
 
   @@index([targetType, targetId])
+}
+
+// ---------- Projects (P1.4) ----------
+
+enum ProjectState {
+  DRAFT
+  SUBMITTED
+  SCREENING
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  SUSPENDED
+  ARCHIVED
+}
+
+enum ProjectVisibility {
+  PUBLIC
+  UNLISTED
+}
+
+/// DPG Standard solution categories.
+enum ProjectCategory {
+  OPEN_SOFTWARE
+  OPEN_CONTENT
+  OPEN_DATA
+  OPEN_AI_MODEL
+}
+
+enum ProjectMaturity {
+  IDEA
+  PROTOTYPE
+  PILOT
+  PRODUCTION
+  SCALING
+}
+
+enum ProjectRole {
+  OWNER
+  MAINTAINER
+  COLLABORATOR
+}
+
+model Project {
+  id                 String              @id @default(uuid(7)) @db.Uuid
+  slug               String              @unique
+  name               String
+  summary            String?
+  problem            String?
+  intendedUsers      String?
+  category           ProjectCategory?
+  maturity           ProjectMaturity?
+  license            String?
+  /// { website?, docs?, demo?, source? }
+  links              Json                @default("{}")
+  /// { email?: boolean, githubIssues?: boolean }
+  contactPreferences Json                @default("{}")
+  state              ProjectState        @default(DRAFT)
+  visibility         ProjectVisibility   @default(PUBLIC)
+  ownerUserId        String?             @db.Uuid
+  ownerOrgId         String?             @db.Uuid
+  sponsorshipEnabled Boolean             @default(false)
+  revision           Int                 @default(0)
+  submittedAt        DateTime?
+  approvedAt         DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  ownerOrg           Organization?       @relation(fields: [ownerOrgId], references: [id])
+  members            ProjectMembership[]
+  sdgs               ProjectSdg[]
+  attestations       OwnerAttestation[]
+  screeningReports   ScreeningReport[]
+  admissionReviews   AdmissionReview[]
+
+  @@index([state, visibility])
+  @@index([ownerUserId])
+  @@index([ownerOrgId])
+}
+
+model ProjectMembership {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  projectId String      @db.Uuid
+  userId    String      @db.Uuid
+  role      ProjectRole
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model ProjectSdg {
+  projectId String  @db.Uuid
+  sdgId     Int
+  /// The owner's explanation of how the project advances this goal.
+  rationale String?
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sdg       Sdg     @relation(fields: [sdgId], references: [id])
+
+  @@id([projectId, sdgId])
+}
+
+/// The owner's attestation at submission. Never deleted (no cascade): it is evidence.
+model OwnerAttestation {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  projectId   String   @db.Uuid
+  userId      String   @db.Uuid
+  textVersion String
+  acceptedAt  DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([projectId])
+}
+
+// ---------- Admission (P1.5) ----------
+
+enum ScreeningStatus {
+  COMPLETED
+  UNAVAILABLE
+}
+
+model ScreeningReport {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  projectId       String            @db.Uuid
+  projectRevision Int
+  status          ScreeningStatus
+  /// Structured eligibility findings (P1.7 schema); null when unavailable.
+  findings        Json?
+  harmConcern     Boolean           @default(false)
+  agentRunId      String?           @db.Uuid
+  error           String?
+  createdAt       DateTime          @default(now())
+  project         Project           @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  reviews         AdmissionReview[]
+
+  @@index([projectId, createdAt])
+}
+
+enum AdmissionDecision {
+  APPROVE
+  REJECT
+  REQUEST_CHANGES
+  ESCALATE
+}
+
+/// Full review history; resubmissions add rows, nothing is overwritten.
+model AdmissionReview {
+  id                String            @id @default(uuid(7)) @db.Uuid
+  projectId         String            @db.Uuid
+  screeningReportId String?           @db.Uuid
+  reviewerId        String            @db.Uuid
+  decision          AdmissionDecision
+  rationale         String?
+  /// The project as the reviewer saw it.
+  evidenceSnapshot  Json
+  createdAt         DateTime          @default(now())
+  project           Project           @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  screeningReport   ScreeningReport?  @relation(fields: [screeningReportId], references: [id])
+
+  @@index([projectId, createdAt])
 }
 
 // ---------- Platform infrastructure ----------
@@ -346,9 +510,10 @@ model AgentRun {
 }
 
 model Sdg {
-  id        Int      @id
-  code      String   @unique
+  id        Int          @id
+  code      String       @unique
   title     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  projects  ProjectSdg[]
 }
