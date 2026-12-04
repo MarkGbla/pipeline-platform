@@ -3,8 +3,29 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc -p .", "test": "vitest run --passWithNoTests", "generate": "prisma generate", "migrate": "prisma migrate deploy", "migrate:dev": "prisma migrate dev", "seed": "tsx prisma/seed.ts", "postinstall": "prisma generate" },
-  "dependencies": { "@prisma/adapter-pg": "7.10.1", "@prisma/client": "7.10.1" },
-  "devDependencies": { "@pipeline/config": "workspace:*", "@testcontainers/postgresql": "12.2.2", "dotenv": "18.0.10", "prisma": "7.10.1", "tsx": "4.23.15" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --passWithNoTests",
+    "generate": "prisma generate",
+    "migrate": "prisma migrate deploy",
+    "migrate:dev": "prisma migrate dev",
+    "seed": "tsx prisma/seed.ts",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@auth/core": "0.41.3",
+    "@auth/prisma-adapter": "2.11.3",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1"
+  },
+  "devDependencies": {
+    "@pipeline/config": "workspace:*",
+    "@testcontainers/postgresql": "12.2.2",
+    "dotenv": "18.0.10",
+    "prisma": "7.10.1",
+    "tsx": "4.23.15"
+  }
 }
