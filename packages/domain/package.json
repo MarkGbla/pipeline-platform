@@ -15,6 +15,7 @@
     "@pipeline/db": "workspace:*"
   },
   "devDependencies": {
-    "@pipeline/config": "workspace:*"
+    "@pipeline/config": "workspace:*",
+    "@testcontainers/postgresql": "12.2.2"
   }
 }
