@@ -3,8 +3,25 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc -p .", "test": "vitest run --passWithNoTests" },
-  "dependencies": { "@pipeline/contracts": "workspace:*" },
-  "devDependencies": { "@pipeline/config": "workspace:*" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --passWithNoTests",
+    "check-upstream": "node scripts/check-upstream.ts"
+  },
+  "dependencies": {
+    "@pipeline/contracts": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@pipeline/config": "workspace:*",
+    "vitest": "5.1.2"
+  },
+  "files": [
+    "src",
+    "upstream",
+    "ATTRIBUTION.md"
+  ]
 }
