@@ -1,6 +1,6 @@
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
-import type { LanguageModel } from 'ai';
+import type { LanguageModelV4 } from '@ai-sdk/provider';
 import { MockLanguageModelV4 } from 'ai/test';
 
 export type AiConfig =
@@ -11,7 +11,9 @@ export type AiConfig =
   | { provider: 'mock'; response: string; delayMs?: number };
 
 /** `reasoning` for assessment and drafting, `fast` for classification and routing (plan §1.2). */
-export type Models = { provider: string; reasoning: LanguageModel; fast: LanguageModel };
+/** Model objects (never bare id strings), so callers do not depend on a global provider registry. */
+export type ModelInstance = LanguageModelV4;
+export type Models = { provider: string; reasoning: ModelInstance; fast: ModelInstance };
 
 export function createModels(cfg: AiConfig): Models {
   switch (cfg.provider) {
