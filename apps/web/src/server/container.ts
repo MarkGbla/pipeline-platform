@@ -2,6 +2,9 @@ import 'server-only';
 import { createAuthAdapter, createPrismaClient, createUnitOfWork } from '@pipeline/db';
 import {
   createAccessService,
+  createAdmissionService,
+  createInvitationService,
+  createProjectService,
   createAuditService,
   createIdentityService,
   createJobService,
@@ -32,6 +35,8 @@ function build() {
     seal: (p) => (box ??= createSecretBox(process.env.ENCRYPTION_KEY ?? '')).seal(p),
     open: (s) => (box ??= createSecretBox(process.env.ENCRYPTION_KEY ?? '')).open(s),
   };
+  const organizations = createOrganizationService({ uow, clock, tokens, email, appUrl });
+  const projects = createProjectService({ uow, clock, tokens, email, appUrl });
   return {
     prisma,
     uow,
@@ -44,7 +49,11 @@ function build() {
       identity: createIdentityService({ uow, clock, totp: createTotp(), secretBox }),
       access: createAccessService({ uow, clock }),
       audit: createAuditService({ uow }),
-      organizations: createOrganizationService({ uow, clock, tokens, email, appUrl }),
+      organizations,
+      projects,
+      // No screener in the web process: screening runs in the worker.
+      admission: createAdmissionService({ uow, clock }),
+      invitations: createInvitationService({ uow, tokens, organizations, projects }),
     },
   };
 }
