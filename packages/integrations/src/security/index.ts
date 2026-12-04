@@ -6,7 +6,7 @@ import {
   randomBytes,
   timingSafeEqual,
 } from 'node:crypto';
-import type { SecretBox, Tokens, Totp } from '@pipeline/domain';
+import type { SecretBox, Signer, Tokens, Totp, WebhookVerifier } from '@pipeline/domain';
 
 /** AES-256-GCM. `key` is 32 bytes (base64 in ENCRYPTION_KEY). Format: v1.<iv>.<tag>.<ciphertext> (base64url). */
 export function createSecretBox(keyBase64: string): SecretBox {
@@ -82,3 +82,45 @@ export const tokens: Tokens = {
   random: () => randomBytes(32).toString('base64url'),
   hash: (t) => createHash('sha256').update(t).digest('hex'),
 };
+
+/** HMAC-SHA256 signed tokens: base64url(payload).base64url(mac). Payload carries `exp` (unix seconds). */
+export function createSigner(secret: string, now: () => number = Date.now): Signer {
+  if (secret.length < 16) throw new Error('signer secret must be at least 16 characters');
+  const mac = (data: string) => createHmac('sha256', secret).update(data).digest('base64url');
+  return {
+    sign(payload, ttlSeconds) {
+      const body = Buffer.from(
+        JSON.stringify({ ...payload, exp: Math.floor(now() / 1000) + ttlSeconds }),
+      ).toString('base64url');
+      return `${body}.${mac(body)}`;
+    },
+    verify<T extends Record<string, unknown>>(token: string): T | null {
+      const [body, sig] = token.split('.');
+      if (!body || !sig) return null;
+      const expected = Buffer.from(mac(body));
+      const given = Buffer.from(sig);
+      if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+      try {
+        const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as T & { exp?: number };
+        if (typeof payload.exp !== 'number' || payload.exp * 1000 < now()) return null;
+        return payload;
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
+/** GitHub `X-Hub-Signature-256: sha256=<hex>` over the raw request body. */
+export function createGitHubWebhookVerifier(secret: string): WebhookVerifier {
+  return {
+    verify(rawBody, header) {
+      if (!secret || !header?.startsWith('sha256=')) return false;
+      const expected = Buffer.from(
+        `sha256=${createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex')}`,
+      );
+      const given = Buffer.from(header);
+      return expected.length === given.length && timingSafeEqual(expected, given);
+    },
+  };
+}

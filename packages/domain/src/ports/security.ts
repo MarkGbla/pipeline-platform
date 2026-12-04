@@ -10,3 +10,13 @@ export type Totp = {
 
 /** Random bearer tokens (invitations); only the hash is stored. */
 export type Tokens = { random(): string; hash(token: string): string };
+
+/** Signed, expiring opaque tokens for round trips through the browser (OAuth state, link tokens). */
+export type Signer = {
+  sign(payload: Record<string, unknown>, ttlSeconds: number): string;
+  /** Returns the payload, or null if tampered with or expired. */
+  verify<T extends Record<string, unknown>>(token: string): T | null;
+};
+
+/** Verifies a webhook signature over the raw body, in constant time. */
+export type WebhookVerifier = { verify(rawBody: string, signatureHeader: string | null): boolean };

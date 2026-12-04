@@ -23,6 +23,10 @@ const Env = z.object({
 
   GITHUB_APP_ID: z.string().optional(),
   GITHUB_APP_PRIVATE_KEY: z.string().optional(),
+  GITHUB_APP_SLUG: z.string().optional(),
+  GITHUB_APP_CLIENT_ID: z.string().optional(),
+  GITHUB_APP_CLIENT_SECRET: z.string().optional(),
+  GITHUB_WEBHOOK_SECRET: z.string().optional(),
 
   AI_PROVIDER: z.enum(['anthropic', 'openai-compatible', 'mock']).default('mock'),
   AI_REASONING_MODEL: z.string().default('claude-sonnet-5-5'),
@@ -79,7 +83,14 @@ export function loadIntegrationsConfig(env: Record<string, string | undefined>) 
     },
     github:
       e.GITHUB_APP_ID && e.GITHUB_APP_PRIVATE_KEY
-        ? { appId: e.GITHUB_APP_ID, privateKey: e.GITHUB_APP_PRIVATE_KEY.replace(/\\n/g, '\n') }
+        ? {
+            appId: e.GITHUB_APP_ID,
+            privateKey: e.GITHUB_APP_PRIVATE_KEY.replace(/\\n/g, '\n'),
+            slug: e.GITHUB_APP_SLUG ?? '',
+            clientId: e.GITHUB_APP_CLIENT_ID,
+            clientSecret: e.GITHUB_APP_CLIENT_SECRET,
+            webhookSecret: e.GITHUB_WEBHOOK_SECRET ?? '',
+          }
         : null,
     ai,
   };
