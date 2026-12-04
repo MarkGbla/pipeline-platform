@@ -12,23 +12,33 @@ datasource db {
 
 enum PlatformRole {
   ADMIN
-  REVIEWER
+  MODERATOR
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_DELETION
 }
 
 // ---------- Auth.js (Prisma adapter schema, database sessions) ----------
 
 model User {
-  id            String         @id @default(uuid(7)) @db.Uuid
+  id            String          @id @default(uuid(7)) @db.Uuid
   name          String?
-  email         String?        @unique
+  email         String?         @unique
   emailVerified DateTime?
   image         String?
-  platformRoles PlatformRole[] @default([])
-  revision      Int            @default(0)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  platformRoles PlatformRole[]  @default([])
+  status        UserStatus      @default(ACTIVE)
+  revision      Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
   accounts      Account[]
   sessions      Session[]
+  profile       UserProfile?
+  totp          TotpCredential?
+  memberships   Membership[]
 }
 
 model Account {
@@ -53,13 +63,16 @@ model Account {
 }
 
 model Session {
-  id           String   @id @default(uuid(7)) @db.Uuid
-  sessionToken String   @unique
-  userId       String   @db.Uuid
-  expires      DateTime
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String    @id @default(uuid(7)) @db.Uuid
+  sessionToken  String    @unique
+  userId        String    @db.Uuid
+  expires       DateTime
+  /// Admin step-up (TOTP) is valid until this time. Server-set only.
+  elevatedUntil DateTime?
+  userAgent     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -70,6 +83,149 @@ model VerificationToken {
   expires    DateTime
 
   @@id([identifier, token])
+}
+
+// ---------- Identity (P1.1) ----------
+
+model UserProfile {
+  userId      String   @id @db.Uuid
+  displayName String?
+  avatarUrl   String?
+  bio         String?
+  locale      String   @default("en")
+  timezone    String   @default("UTC")
+  /// Field-level publication: nothing is public unless the user turns it on.
+  showName    Boolean  @default(false)
+  showAvatar  Boolean  @default(false)
+  showBio     Boolean  @default(false)
+  revision    Int      @default(0)
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// TOTP second factor for platform admins. The secret is encrypted at rest (AES-256-GCM, key from env).
+model TotpCredential {
+  userId          String    @id @db.Uuid
+  secretEncrypted String
+  confirmedAt     DateTime?
+  lastUsedStep    BigInt?
+  createdAt       DateTime  @default(now())
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum DataRequestType {
+  DELETION
+  EXPORT
+}
+
+enum DataRequestStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+/// Privacy requests, handled in P4.3.
+model DataRequest {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  userId      String            @db.Uuid
+  type        DataRequestType
+  status      DataRequestStatus @default(OPEN)
+  note        String?
+  createdAt   DateTime          @default(now())
+  completedAt DateTime?
+
+  @@index([userId])
+  @@index([status, createdAt])
+}
+
+/// Time-boxed, reasoned admin access to a private record (P1.2). Creating one is audited.
+model AdminAccessGrant {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  adminUserId String   @db.Uuid
+  targetType  String
+  targetId    String   @db.Uuid
+  reason      String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([adminUserId, targetType, targetId, expiresAt])
+}
+
+// ---------- Organizations (P1.3) ----------
+
+enum OrganizationType {
+  NGO
+  GOVERNMENT
+  COMPANY
+  ACADEMIC
+  FUNDER
+  OTHER
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum OrgRole {
+  OWNER
+  ADMIN
+  MEMBER
+  FUNDING_APPROVER
+}
+
+model Organization {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  slug               String             @unique
+  name               String
+  type               OrganizationType
+  website            String?
+  description        String?
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  revision           Int                @default(0)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  memberships        Membership[]
+}
+
+model Membership {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  orgId     String       @db.Uuid
+  userId    String       @db.Uuid
+  role      OrgRole
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, userId])
+  @@index([userId])
+}
+
+enum InvitationTarget {
+  ORGANIZATION
+  PROJECT
+}
+
+/// Invitations to an organization or a project. Only the token hash is stored.
+model Invitation {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  targetType  InvitationTarget
+  targetId    String           @db.Uuid
+  email       String
+  role        String
+  tokenHash   String           @unique
+  invitedById String           @db.Uuid
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  acceptedBy  String?          @db.Uuid
+  revokedAt   DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@index([targetType, targetId])
 }
 
 // ---------- Platform infrastructure ----------
@@ -168,12 +324,12 @@ model JobRecord {
 
 /// One model call made by an agent: who triggered it, what it cost, how long it took. Private.
 model AgentRun {
-  id            String    @id @default(uuid(7)) @db.Uuid
+  id            String   @id @default(uuid(7)) @db.Uuid
   agentName     String
   workflowId    String?
   workflowRunId String?
-  jobId         String?   @db.Uuid
-  projectId     String?   @db.Uuid
+  jobId         String?  @db.Uuid
+  projectId     String?  @db.Uuid
   trigger       String
   provider      String
   model         String
@@ -183,7 +339,7 @@ model AgentRun {
   status        String
   error         String?
   correlationId String?
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime @default(now())
 
   @@index([jobId])
   @@index([projectId, createdAt])
