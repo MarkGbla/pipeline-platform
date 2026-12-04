@@ -10,6 +10,7 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env) {
     databaseUrl: need('DATABASE_URL'),
     redisUrl: need('REDIS_URL'),
     concurrency: Number(env.WORKER_CONCURRENCY ?? 5),
+    appUrl: env.APP_URL ?? env.AUTH_URL ?? 'http://localhost:3000',
     outboxPollMs: Number(env.OUTBOX_POLL_MS ?? 1000),
     /** How long a job lock lives without renewal; a crashed worker's job is retried after this. */
     lockMs: Number(env.WORKER_LOCK_MS ?? 30_000),

@@ -1,7 +1,9 @@
 import { createAgentRuntime } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
 import {
+  createAdmissionService,
   createJobService,
+  createNotificationService,
   createOutboxRelayService,
   createSdgService,
   createSummaryService,
@@ -30,6 +32,9 @@ export function createContainer(cfg: WorkerConfig) {
     jobs: createJobService({ uow }),
     outboxRelay: createOutboxRelayService({ uow, queue, clock: systemClock }),
     summaries: createSummaryService({ uow, workflow: agents.summaryWorkflow }),
+    // shortcut: no screener until the Compliance Agent lands (P1.7); screening reports "unavailable" meanwhile.
+    admission: createAdmissionService({ uow, clock: systemClock }),
+    notifications: createNotificationService({ uow, email, appUrl: cfg.appUrl }),
   };
 
   return {

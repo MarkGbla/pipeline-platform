@@ -1,4 +1,12 @@
-import { SUMMARY_REQUESTED, SUMMARY_RESUME } from '@pipeline/domain';
+import {
+  PROJECT_APPROVED,
+  PROJECT_CHANGES_REQUESTED,
+  PROJECT_MODERATED,
+  PROJECT_REJECTED,
+  PROJECT_SUBMITTED,
+  SUMMARY_REQUESTED,
+  SUMMARY_RESUME,
+} from '@pipeline/domain';
 import type { Container } from '../container';
 import type { ProcessorSpec } from '../jobs/run-job';
 
@@ -6,7 +14,27 @@ import type { ProcessorSpec } from '../jobs/run-job';
 export function createProcessors(c: Container): Record<string, ProcessorSpec> {
   const failSummary: ProcessorSpec['onFinalFailure'] = (job, err) =>
     c.services.summaries.fail(job.data.aggregateId, String(err));
+  const notify: ProcessorSpec = {
+    timeoutMs: 60_000,
+    run: (job) =>
+      c.services.notifications.projectDecision(
+        job.data.aggregateId,
+        job.name,
+        (job.data.payload ?? {}) as never,
+      ),
+  };
   return {
+    [PROJECT_SUBMITTED]: {
+      timeoutMs: 180_000,
+      run: (job) =>
+        c.services.admission.processScreening(job.data.aggregateId, {
+          correlationId: job.data.correlationId,
+        }),
+    },
+    [PROJECT_APPROVED]: notify,
+    [PROJECT_CHANGES_REQUESTED]: notify,
+    [PROJECT_REJECTED]: notify,
+    [PROJECT_MODERATED]: notify,
     [SUMMARY_REQUESTED]: {
       timeoutMs: 120_000,
       run: (job, ctx) =>
