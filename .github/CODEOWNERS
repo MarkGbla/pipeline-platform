@@ -1,0 +1,8 @@
+# Default owner for everything until GOVERNANCE.md names more maintainers.
+* @saidubundukamara
+
+# Security-sensitive paths get an explicit owner so review is never skipped.
+/packages/db/prisma/ @saidubundukamara
+/apps/web/src/server/auth.ts @saidubundukamara
+/.github/ @saidubundukamara
+/deploy/ @saidubundukamara

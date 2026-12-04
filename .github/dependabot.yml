@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: npm # pnpm workspaces
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 10
+    groups:
+      # Grouped so related packages move together and the lockfile stays consistent.
+      prisma: { patterns: ['prisma', '@prisma/*'] }
+      next-react:
+        { patterns: ['next', '@next/*', 'react', 'react-dom', '@types/react*', 'eslint-config-next'] }
+      ai: { patterns: ['ai', '@ai-sdk/*', '@mastra/*'] }
+      auth: { patterns: ['next-auth', '@auth/*'] }
+      aws-sdk: { patterns: ['@aws-sdk/*'] }
+      lint-test:
+        {
+          patterns:
+            [
+              'eslint*',
+              '@eslint/*',
+              'typescript-eslint',
+              'vitest',
+              'prettier',
+              'testcontainers',
+              '@testcontainers/*',
+            ],
+        }
+    ignore:
+      # Blocked until typescript-eslint and eslint-config-next support TS 7.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups: { actions: { patterns: ['*'] } }
+  - package-ecosystem: docker
+    directories: [/apps/web, /apps/worker]
+    schedule: { interval: weekly }

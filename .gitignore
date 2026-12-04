@@ -11,3 +11,7 @@ packages/db/src/generated
 .DS_Store
 docs/architecture/stack-diagram/*.draft.html
 docs/architecture/stack-diagram/icons/
+
+# Playwright
+playwright-report/
+test-results/

@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/DPGAlliance/DPG-Standard",
+  "commit": "11d578e4f894dd33ec0161fdf431e6aeb2df147d",
+  "version": "1.1.7",
+  "note": "1.1.7 (2025-06-26, approved by the DPG Standard Council) is on main but untagged; pinned by commit.",
+  "license": "CC-BY-SA-4.0",
+  "files": ["standard.md", "standard-questions.md", "CHANGELOG.md"],
+  "fetchedAt": "2026-12-04"
+}

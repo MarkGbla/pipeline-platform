@@ -1,0 +1,198 @@
+// Conventions (IMPLEMENTATION_PLAN.md P0.4): UUID v7 keys, createdAt/updatedAt, `revision` on mutable
+// aggregates, enums for states, unique external IDs and dedupe keys, no cascade deletes on audit/evidence.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlatformRole {
+  ADMIN
+  REVIEWER
+}
+
+// ---------- Auth.js (Prisma adapter schema, database sessions) ----------
+
+model User {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  name          String?
+  email         String?        @unique
+  emailVerified DateTime?
+  image         String?
+  platformRoles PlatformRole[] @default([])
+  revision      Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model Account {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  userId            String   @db.Uuid
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  sessionToken String   @unique
+  userId       String   @db.Uuid
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ---------- Platform infrastructure ----------
+
+enum ActorKind {
+  USER
+  SYSTEM
+  AGENT
+}
+
+/// Append-only. The app DB role gets no UPDATE/DELETE on this table (docs/operations/database.md).
+model AuditEvent {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  actorKind     ActorKind
+  actorUserId   String?   @db.Uuid
+  agentName     String?
+  action        String
+  targetType    String
+  targetId      String
+  reason        String?
+  summary       Json?
+  ipHash        String?
+  userAgent     String?
+  correlationId String?
+  createdAt     DateTime  @default(now())
+
+  @@index([targetType, targetId])
+  @@index([actorUserId])
+  @@index([createdAt])
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  type          String
+  aggregateId   String
+  payload       Json      @default("{}")
+  dedupeKey     String    @unique
+  correlationId String?
+  publishedAt   DateTime?
+  attempts      Int       @default(0)
+  lastError     String?
+  createdAt     DateTime  @default(now())
+
+  @@index([publishedAt, createdAt])
+}
+
+enum WebhookDeliveryStatus {
+  RECEIVED
+  PROCESSED
+  REJECTED
+  FAILED
+}
+
+model WebhookDelivery {
+  id          String                @id @default(uuid(7)) @db.Uuid
+  source      String
+  deliveryId  String
+  event       String
+  status      WebhookDeliveryStatus @default(RECEIVED)
+  payload     Json?
+  error       String?
+  receivedAt  DateTime              @default(now())
+  processedAt DateTime?
+
+  @@unique([source, deliveryId])
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  WAITING_FOR_INPUT
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+model JobRecord {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  queue         String
+  name          String
+  dedupeKey     String?   @unique
+  /// Job input lives here; queue messages carry only the job id.
+  input         Json?
+  status        JobStatus @default(QUEUED)
+  attempts      Int       @default(0)
+  progress      Int       @default(0)
+  result        Json?
+  error         String?
+  correlationId String?
+  requestedById String?   @db.Uuid
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, createdAt])
+}
+
+/// One model call made by an agent: who triggered it, what it cost, how long it took. Private.
+model AgentRun {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  agentName     String
+  workflowId    String?
+  workflowRunId String?
+  jobId         String?   @db.Uuid
+  projectId     String?   @db.Uuid
+  trigger       String
+  provider      String
+  model         String
+  inputTokens   Int?
+  outputTokens  Int?
+  latencyMs     Int
+  status        String
+  error         String?
+  correlationId String?
+  createdAt     DateTime  @default(now())
+
+  @@index([jobId])
+  @@index([projectId, createdAt])
+}
+
+model Sdg {
+  id        Int      @id
+  code      String   @unique
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

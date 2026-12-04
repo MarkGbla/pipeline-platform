@@ -1,0 +1,87 @@
+# Local stack. `docker compose up` needs no Vercel, AWS, Cloudflare or Anthropic credentials.
+# Infra only:   docker compose up -d postgres redis s3 mailpit
+# Full stack:   docker compose --profile app up --build
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pipeline
+    ports: ['5432:5432']
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d pipeline']
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    # BullMQ requires noeviction.
+    command: ['redis-server', '--maxmemory-policy', 'noeviction', '--appendonly', 'yes']
+    ports: ['6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 10
+
+  # S3-compatible storage (RustFS, Apache-2.0). MinIO stopped publishing public images.
+  s3:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: local-s3
+      RUSTFS_SECRET_KEY: local-s3-secret
+    ports: ['9000:9000', '9001:9001']
+    volumes: [s3data:/data]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ['1025:1025', '8025:8025']
+
+  migrate:
+    profiles: [app]
+    build: { context: ., dockerfile: apps/worker/Dockerfile }
+    command:
+      [
+        'sh',
+        '-c',
+        'pnpm db:migrate && pnpm --filter @pipeline/agents exec tsx src/migrate.ts && pnpm db:seed',
+      ]
+    environment:
+      MIGRATE_DATABASE_URL: postgresql://pipeline_migrator:migrator@postgres:5432/pipeline
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    profiles: [app]
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports: ['3000:3000']
+    environment:
+      DATABASE_URL: postgresql://pipeline_app:app@postgres:5432/pipeline
+      REDIS_URL: redis://redis:6379
+      AUTH_URL: http://localhost:3000
+      AUTH_SECRET: ${AUTH_SECRET:-local-compose-secret-change-me}
+      SMTP_URL: smtp://mailpit:1025
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    profiles: [app]
+    build: { context: ., dockerfile: apps/worker/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql://pipeline_app:app@postgres:5432/pipeline
+      REDIS_URL: redis://redis:6379
+      SMTP_URL: smtp://mailpit:1025
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      MOCK_AI_RESPONSE: '{"summary":"Mock summary from the offline model.","keywords":["mock","pipeline"]}'
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  s3data:

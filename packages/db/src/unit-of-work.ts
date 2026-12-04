@@ -1,0 +1,25 @@
+import type { DbClient, PrismaClient } from './client';
+import { createAgentRunRepository } from './repositories/agent-run.repository';
+import { createAuditRepository } from './repositories/audit.repository';
+import { createJobRecordRepository } from './repositories/job-record.repository';
+import { createOutboxRepository } from './repositories/outbox.repository';
+import { createSdgRepository } from './repositories/sdg.repository';
+import { createSessionRepository } from './repositories/session.repository';
+import { createUserRepository } from './repositories/user.repository';
+
+export const createRepositories = (db: DbClient) => ({
+  sdgs: createSdgRepository(db),
+  outbox: createOutboxRepository(db),
+  audit: createAuditRepository(db),
+  jobs: createJobRecordRepository(db),
+  agentRuns: createAgentRunRepository(db),
+  sessions: createSessionRepository(db),
+  users: createUserRepository(db),
+});
+export type Repositories = ReturnType<typeof createRepositories>;
+
+export const createUnitOfWork = (prisma: PrismaClient) => ({
+  read: createRepositories(prisma),
+  run: <T>(fn: (r: Repositories) => Promise<T>) => prisma.$transaction((tx) => fn(createRepositories(tx))),
+});
+export type UnitOfWork = ReturnType<typeof createUnitOfWork>;
