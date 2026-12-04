@@ -5,3 +5,6 @@ export * from './shared/state-machine';
 export * from './ports/clock';
 export type * from './ports/id-generator';
 export * from './sdg/sdg.service';
+export type * from './ports/email';
+export type * from './ports/object-storage';
+export type * from './ports/github';
