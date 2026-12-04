@@ -3,21 +3,20 @@ import { GenericContainer, Wait, type StartedTestContainer } from 'testcontainer
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createS3ObjectStorage, type S3StorageConfig } from '../src/storage/s3';
 
-let minio: StartedTestContainer;
+let server: StartedTestContainer;
 let cfg: S3StorageConfig;
 beforeAll(async () => {
-  minio = await new GenericContainer('minio/minio:latest')
-    .withCommand(['server', '/data'])
-    .withEnvironment({ MINIO_ROOT_USER: 'minio', MINIO_ROOT_PASSWORD: 'minio-secret' })
+  server = await new GenericContainer('rustfs/rustfs:1.0.7')
+    .withEnvironment({ RUSTFS_ACCESS_KEY: 'local-s3', RUSTFS_SECRET_KEY: 'local-s3-secret' })
     .withExposedPorts(9000)
-    .withWaitStrategy(Wait.forHttp('/minio/health/ready', 9000))
+    .withWaitStrategy(Wait.forHttp('/health', 9000))
     .start();
   cfg = {
-    endpoint: `http://${minio.getHost()}:${minio.getMappedPort(9000)}`,
+    endpoint: `http://${server.getHost()}:${server.getMappedPort(9000)}`,
     region: 'us-east-1',
     bucket: 'pipeline-test',
-    accessKeyId: 'minio',
-    secretAccessKey: 'minio-secret',
+    accessKeyId: 'local-s3',
+    secretAccessKey: 'local-s3-secret',
     forcePathStyle: true,
     maxUploadBytes: 1024,
     allowedContentTypes: ['text/plain'],
@@ -26,13 +25,13 @@ beforeAll(async () => {
     region: cfg.region,
     endpoint: cfg.endpoint,
     forcePathStyle: true,
-    credentials: { accessKeyId: 'minio', secretAccessKey: 'minio-secret' },
+    credentials: { accessKeyId: 'local-s3', secretAccessKey: 'local-s3-secret' },
   });
   await s3.send(new CreateBucketCommand({ Bucket: cfg.bucket }));
 }, 120_000);
-afterAll(() => minio?.stop());
+afterAll(() => server?.stop());
 
-describe('ObjectStorage contract: s3 (MinIO)', () => {
+describe('ObjectStorage contract: s3 (RustFS)', () => {
   it('uploads through a presigned URL, then heads, downloads and deletes', async () => {
     const storage = createS3ObjectStorage(cfg);
     const body = 'evidence file';

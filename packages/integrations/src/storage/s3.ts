@@ -10,12 +10,12 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { ObjectStorage } from '@pipeline/domain';
 
 export type S3StorageConfig = {
-  endpoint?: string; // R2: https://<account>.r2.cloudflarestorage.com · MinIO: http://localhost:9000
+  endpoint?: string; // R2: https://<account>.r2.cloudflarestorage.com · local RustFS: http://localhost:9000
   region: string; // R2 uses "auto"
   bucket: string;
   accessKeyId: string;
   secretAccessKey: string;
-  forcePathStyle?: boolean; // true for MinIO
+  forcePathStyle?: boolean; // true for local S3 servers
   /** Upload allowlist, enforced before signing. */
   maxUploadBytes: number;
   allowedContentTypes: readonly string[];

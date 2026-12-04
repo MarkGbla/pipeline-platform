@@ -14,7 +14,7 @@ Requires Node 26 (`.nvmrc`), pnpm 12 and Docker.
 
 ```bash
 cp .env.example .env && cp .env.example packages/db/.env && cp .env.example apps/web/.env.local
-docker compose up -d postgres redis minio mailpit
+docker compose up -d postgres redis s3 mailpit
 pnpm install
 pnpm db:migrate && pnpm db:seed
 pnpm dev            # web on :3000, worker in watch mode

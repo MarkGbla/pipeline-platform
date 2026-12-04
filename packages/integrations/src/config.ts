@@ -12,8 +12,8 @@ const Env = z.object({
   S3_ENDPOINT: z.string().optional(),
   S3_REGION: z.string().default('auto'),
   S3_BUCKET: z.string().default('pipeline'),
-  S3_ACCESS_KEY_ID: z.string().default('minio'),
-  S3_SECRET_ACCESS_KEY: z.string().default('minio-secret'),
+  S3_ACCESS_KEY_ID: z.string().default('local-s3'),
+  S3_SECRET_ACCESS_KEY: z.string().default('local-s3-secret'),
   S3_FORCE_PATH_STYLE: z.stringbool().default(false),
   UPLOAD_MAX_BYTES: z.coerce
     .number()

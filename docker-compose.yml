@@ -1,5 +1,5 @@
 # Local stack. `docker compose up` needs no Vercel, AWS, Cloudflare or Anthropic credentials.
-# Infra only:   docker compose up -d postgres redis minio mailpit
+# Infra only:   docker compose up -d postgres redis s3 mailpit
 # Full stack:   docker compose --profile app up --build
 services:
   postgres:
@@ -27,14 +27,14 @@ services:
       interval: 5s
       retries: 10
 
-  minio:
-    image: minio/minio:latest
-    command: ['server', '/data', '--console-address', ':9001']
+  # S3-compatible storage (RustFS, Apache-2.0). MinIO stopped publishing public images.
+  s3:
+    image: rustfs/rustfs:1.0.7
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio-secret
+      RUSTFS_ACCESS_KEY: local-s3
+      RUSTFS_SECRET_KEY: local-s3-secret
     ports: ['9000:9000', '9001:9001']
-    volumes: [miniodata:/data]
+    volumes: [s3data:/data]
 
   mailpit:
     image: axllent/mailpit:latest
@@ -84,4 +84,4 @@ services:
 
 volumes:
   pgdata:
-  miniodata:
+  s3data:

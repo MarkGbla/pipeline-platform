@@ -4,4 +4,4 @@
 
 Email, AI, storage and GitHub are reached only through interfaces declared in `packages/domain/ports` and
 implemented in `packages/integrations`. Each port has a vendor-neutral implementation (SMTP, OpenAI-compatible
-endpoint, S3 API/MinIO) so a self-hoster needs no commercial account (DPG indicator 4).
+endpoint, S3 API, e.g. RustFS or Garage) so a self-hoster needs no commercial account (DPG indicator 4).
