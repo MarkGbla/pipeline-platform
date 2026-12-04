@@ -52,6 +52,22 @@ export function createAdmissionService({ uow, clock, screener }: Deps) {
       reason,
     });
 
+  /** Primary (or first healthy) linked repository: file list and README excerpt, if one has been synced. */
+  const repositoryEvidence = async (projectId: string) => {
+    const repo = (await uow.read.github.listForProject(projectId)).find(
+      (r) => r.connectionHealth === 'HEALTHY' && r.lastSyncedAt,
+    );
+    if (!repo) return undefined;
+    const files = await uow.read.github.listInventory(repo.id);
+    const readme =
+      files.find((f) => f.classification === 'readme' && !f.path.includes('/'))?.content ?? undefined;
+    return {
+      fullName: repo.fullName,
+      files: files.map((f) => f.path),
+      readmeExcerpt: readme?.slice(0, 6000),
+    };
+  };
+
   return {
     /** Owner submits (or resubmits). Writes the state change, the outbox event and the audit event together. */
     async submit(actor: Actor, projectId: string, meta?: RequestMeta) {
@@ -121,6 +137,7 @@ export function createAdmissionService({ uow, clock, screener }: Deps) {
             maturity: project.maturity,
             license: project.license,
             sdgs: project.sdgs,
+            repository: await repositoryEvidence(projectId),
           },
           { correlationId: opts.correlationId },
         );
