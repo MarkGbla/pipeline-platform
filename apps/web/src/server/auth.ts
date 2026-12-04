@@ -1,0 +1,66 @@
+import 'server-only';
+import type { PlatformRole } from '@pipeline/domain';
+import NextAuth, { type NextAuthConfig } from 'next-auth';
+import GitHub from 'next-auth/providers/github';
+import Google from 'next-auth/providers/google';
+import type { Provider } from 'next-auth/providers';
+import { getContainer } from './container';
+
+declare module 'next-auth' {
+  interface Session {
+    user: { id: string; platformRoles: PlatformRole[]; name?: string | null; email?: string | null; image?: string | null };
+  }
+}
+
+const SESSION_MAX_AGE = 7 * 24 * 3600; // idle timeout: database sessions slide on activity (updateAge)
+
+/** Exported for the config test: no provider may auto-link accounts by email. */
+export function buildAuthConfig(): NextAuthConfig {
+  const c = getContainer();
+  const secure = (process.env.AUTH_URL ?? '').startsWith('https://');
+
+  const providers: Provider[] = [
+    {
+      // Magic link through our EmailProvider port: the provider-independent sign-in path (DPG indicator 4).
+      id: 'email',
+      type: 'email',
+      name: 'Email',
+      maxAge: 15 * 60,
+      async sendVerificationRequest({ identifier, url }) {
+        const host = new URL(url).host;
+        await c.email.send({
+          to: identifier,
+          subject: `Sign in to Pipeline`,
+          text: `Sign in to Pipeline (${host}):\n\n${url}\n\nThis link expires in 15 minutes. If you did not request it, ignore this email.`,
+        });
+      },
+    },
+  ];
+  // Login scopes only; repository access goes through the separate GitHub App installation.
+  if (process.env.AUTH_GITHUB_ID) providers.push(GitHub({ authorization: { params: { scope: 'read:user user:email' } } }));
+  if (process.env.AUTH_GOOGLE_ID) providers.push(Google);
+
+  return {
+    adapter: c.authAdapter,
+    providers,
+    session: { strategy: 'database', maxAge: SESSION_MAX_AGE, updateAge: 24 * 3600 },
+    trustHost: true,
+    useSecureCookies: secure,
+    cookies: secure
+      ? { sessionToken: { name: '__Host-authjs.session-token', options: { httpOnly: true, sameSite: 'lax', path: '/', secure: true } } }
+      : undefined,
+    callbacks: {
+      // Return an explicit whitelist: with database sessions the incoming object is the raw Session row
+      // (including sessionToken), which must never reach /api/auth/session or the client.
+      session({ session, user }) {
+        const u = user as typeof user & { platformRoles?: PlatformRole[] };
+        return {
+          expires: session.expires,
+          user: { id: u.id, name: u.name ?? null, email: u.email ?? null, image: u.image ?? null, platformRoles: u.platformRoles ?? [] },
+        } as typeof session;
+      },
+    },
+  };
+}
+
+export const { handlers, auth, signIn, signOut } = NextAuth(() => buildAuthConfig());

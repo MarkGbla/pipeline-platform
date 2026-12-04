@@ -3,6 +3,7 @@ import { ERROR_KINDS, type ErrorBody } from '@pipeline/contracts';
 import { ANONYMOUS, DomainError, type Actor } from '@pipeline/domain';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
+import { auth } from './auth';
 import { getContainer, type Container } from './container';
 
 type Schemas<P, Q, B> = { params?: z.ZodType<P>; query?: z.ZodType<Q>; body?: z.ZodType<B> };
@@ -17,9 +18,11 @@ type Ctx<P, Q, B> = {
 };
 type Result = { status?: number; body?: unknown };
 
-/** Session → Actor. Replaced by the Auth.js session lookup in P0.5. */
-async function resolveActor(_req: NextRequest): Promise<Actor> {
-  return ANONYMOUS;
+/** Session → Actor. Roles come from the database session, so a role change applies on the next request. */
+async function resolveActor(): Promise<Actor> {
+  const session = await auth();
+  if (!session?.user?.id) return ANONYMOUS;
+  return { kind: 'user', userId: session.user.id, platformRoles: session.user.platformRoles };
 }
 
 const errorResponse = (status: number, code: string, message: string, correlationId: string, details?: unknown) =>
@@ -49,7 +52,7 @@ export function apiHandler<P = unknown, Q = unknown, B = unknown>(
       const params = parse(schemas.params, await route.params, 'params');
       const query = parse(schemas.query, Object.fromEntries(req.nextUrl.searchParams), 'query');
       const body = schemas.body ? parse(schemas.body, await req.json().catch(() => undefined), 'body') : (undefined as B);
-      const actor = await resolveActor(req);
+      const actor = await resolveActor();
       const res = await fn({ req, actor, params, query, body, services: getContainer().services, correlationId });
       const status = res.status ?? 200;
       return status === 204
