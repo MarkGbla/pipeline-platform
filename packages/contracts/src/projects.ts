@@ -1,0 +1,70 @@
+import { z } from 'zod';
+
+export const ProjectCategoryEnum = z.enum(['OPEN_SOFTWARE', 'OPEN_CONTENT', 'OPEN_DATA', 'OPEN_AI_MODEL']);
+export const ProjectMaturityEnum = z.enum(['IDEA', 'PROTOTYPE', 'PILOT', 'PRODUCTION', 'SCALING']);
+export const ProjectStateEnum = z.enum([
+  'DRAFT',
+  'SUBMITTED',
+  'SCREENING',
+  'UNDER_REVIEW',
+  'CHANGES_REQUESTED',
+  'APPROVED',
+  'REJECTED',
+  'SUSPENDED',
+  'ARCHIVED',
+]);
+const url = z.url().max(500);
+
+export const ProjectCreateBody = z.object({
+  name: z.string().trim().min(2).max(120),
+  ownerOrgId: z.uuid().optional(),
+});
+export const ProjectUpdateBody = z
+  .object({
+    revision: z.number().int().nonnegative(),
+    name: z.string().trim().min(2).max(120),
+    summary: z.string().trim().max(500).nullable(),
+    problem: z.string().trim().max(4000).nullable(),
+    intendedUsers: z.string().trim().max(2000).nullable(),
+    category: ProjectCategoryEnum.nullable(),
+    maturity: ProjectMaturityEnum.nullable(),
+    license: z.string().trim().max(100).nullable(),
+    links: z.object({ website: url, docs: url, demo: url, source: url }).partial().strict(),
+    contactPreferences: z.object({ email: z.boolean(), githubIssues: z.boolean() }).partial().strict(),
+    visibility: z.enum(['PUBLIC', 'UNLISTED']),
+    sdgs: z
+      .array(
+        z.object({
+          sdgId: z.number().int().min(1).max(17),
+          rationale: z.string().max(1000).nullable().optional(),
+        }),
+      )
+      .max(5),
+  })
+  .partial()
+  .required({ revision: true })
+  .strict();
+export const AttestationBody = z.object({ textVersion: z.string().min(1).max(40) });
+export const ProjectInviteBody = z.object({
+  email: z.email().max(254),
+  role: z.enum(['MAINTAINER', 'COLLABORATOR']),
+});
+export const ProjectMemberParams = z.object({ id: z.uuid(), userId: z.uuid() });
+export const ProjectRoleBody = z.object({ role: z.enum(['OWNER', 'MAINTAINER', 'COLLABORATOR']) });
+export const DecisionBody = z.object({
+  decision: z.enum(['APPROVE', 'REJECT', 'REQUEST_CHANGES', 'ESCALATE']),
+  rationale: z.string().trim().max(4000).optional(),
+});
+export const AdmissionQueueQuery = z.object({
+  state: z
+    .array(ProjectStateEnum)
+    .or(ProjectStateEnum.transform((s) => [s]))
+    .optional(),
+  harmOnly: z.stringbool().optional(),
+  olderThanDays: z.coerce.number().int().min(0).max(365).optional(),
+  limit: z.coerce.number().int().min(1).max(200).optional(),
+});
+export const ModerationBody = z.object({
+  to: z.enum(['SUSPENDED', 'APPROVED', 'ARCHIVED']),
+  reason: z.string().trim().min(10).max(2000),
+});
