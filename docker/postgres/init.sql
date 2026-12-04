@@ -11,3 +11,9 @@ ALTER DEFAULT PRIVILEGES FOR ROLE pipeline_migrator IN SCHEMA public
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO pipeline_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE pipeline_migrator IN SCHEMA public
   GRANT USAGE, SELECT ON SEQUENCES TO pipeline_app;
+
+-- Mastra workflow state lives in its own schema; tables are created at deploy time by the migrator.
+CREATE SCHEMA mastra AUTHORIZATION pipeline_migrator;
+GRANT USAGE ON SCHEMA mastra TO pipeline_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE pipeline_migrator IN SCHEMA mastra
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO pipeline_app;

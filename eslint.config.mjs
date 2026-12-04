@@ -37,7 +37,8 @@ export default tseslint.config(
   {
     // Entry points and agents call services, never repositories. Only the composition roots touch @pipeline/db.
     files: ['apps/**', 'packages/agents/**'],
-    ignores: ['**/container.ts'],
+    // Tests may build fixtures with repositories directly.
+    ignores: ['**/container.ts', '**/test/**', '**/*.test.ts'],
     rules: {
       'no-restricted-imports': [
         'error',

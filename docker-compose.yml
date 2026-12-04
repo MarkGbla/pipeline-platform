@@ -43,7 +43,7 @@ services:
   migrate:
     profiles: [app]
     build: { context: ., dockerfile: apps/worker/Dockerfile }
-    command: ["sh", "-c", "pnpm db:migrate && pnpm db:seed"]
+    command: ["sh", "-c", "pnpm db:migrate && pnpm --filter @pipeline/agents exec tsx src/migrate.ts && pnpm db:seed"]
     environment:
       MIGRATE_DATABASE_URL: postgresql://pipeline_migrator:migrator@postgres:5432/pipeline
     depends_on:
@@ -56,6 +56,9 @@ services:
     environment:
       DATABASE_URL: postgresql://pipeline_app:app@postgres:5432/pipeline
       REDIS_URL: redis://redis:6379
+      AUTH_URL: http://localhost:3000
+      AUTH_SECRET: ${AUTH_SECRET:-local-compose-secret-change-me}
+      SMTP_URL: smtp://mailpit:1025
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -67,6 +70,9 @@ services:
       DATABASE_URL: postgresql://pipeline_app:app@postgres:5432/pipeline
       REDIS_URL: redis://redis:6379
       SMTP_URL: smtp://mailpit:1025
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      MOCK_AI_RESPONSE: '{"summary":"Mock summary from the offline model.","keywords":["mock","pipeline"]}'
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
