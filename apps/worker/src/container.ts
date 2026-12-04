@@ -2,6 +2,7 @@ import { createAgentRuntime } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
 import {
   createAdmissionService,
+  createGitHubService,
   createJobService,
   createNotificationService,
   createOutboxRelayService,
@@ -12,6 +13,7 @@ import {
 import {
   createBullJobQueue,
   createEmailProvider,
+  createGitHubAppClient,
   createModels,
   createRedisConnection,
 } from '@pipeline/integrations';
@@ -35,6 +37,18 @@ export function createContainer(cfg: WorkerConfig) {
     // shortcut: no screener until the Compliance Agent lands (P1.7); screening reports "unavailable" meanwhile.
     admission: createAdmissionService({ uow, clock: systemClock }),
     notifications: createNotificationService({ uow, email, appUrl: cfg.appUrl }),
+    // The worker never signs or verifies browser tokens; it only processes deliveries and syncs.
+    github: createGitHubService({
+      uow,
+      clock: systemClock,
+      github: cfg.integrations.github ? createGitHubAppClient(cfg.integrations.github) : null,
+      signer: {
+        sign: () => {
+          throw new Error('not used in the worker');
+        },
+        verify: () => null,
+      },
+    }),
   };
 
   return {

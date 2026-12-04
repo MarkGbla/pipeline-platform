@@ -1,4 +1,6 @@
 import {
+  GITHUB_WEBHOOK,
+  REPOSITORY_SYNC,
   PROJECT_APPROVED,
   PROJECT_CHANGES_REQUESTED,
   PROJECT_MODERATED,
@@ -30,6 +32,14 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
         c.services.admission.processScreening(job.data.aggregateId, {
           correlationId: job.data.correlationId,
         }),
+    },
+    [GITHUB_WEBHOOK]: {
+      timeoutMs: 60_000,
+      run: (job) => c.services.github.processWebhook(job.data.aggregateId),
+    },
+    [REPOSITORY_SYNC]: {
+      timeoutMs: 300_000,
+      run: (job) => c.services.github.syncRepository(job.data.aggregateId),
     },
     [PROJECT_APPROVED]: notify,
     [PROJECT_CHANGES_REQUESTED]: notify,
