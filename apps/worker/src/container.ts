@@ -1,4 +1,4 @@
-import { createAgentRuntime } from '@pipeline/agents';
+import { createAgentRuntime, createEligibilityScreener, parseAiSwitch } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
 import {
   createAdmissionService,
@@ -26,6 +26,8 @@ export function createContainer(cfg: WorkerConfig) {
   const redis = createRedisConnection(cfg.redisUrl, 'pipeline-worker');
   const queue = createBullJobQueue(redis);
   const models = createModels(cfg.integrations.ai);
+  // shortcut: env-only kill switch, needs a restart to flip; move to an admin-settable flag if ops need it live.
+  const aiSwitch = parseAiSwitch(process.env);
   const agents = createAgentRuntime({ models, storage: { connectionString: cfg.databaseUrl } });
   const email = createEmailProvider(cfg.integrations.email);
 
@@ -34,8 +36,22 @@ export function createContainer(cfg: WorkerConfig) {
     jobs: createJobService({ uow }),
     outboxRelay: createOutboxRelayService({ uow, queue, clock: systemClock }),
     summaries: createSummaryService({ uow, workflow: agents.summaryWorkflow }),
-    // shortcut: no screener until the Compliance Agent lands (P1.7); screening reports "unavailable" meanwhile.
-    admission: createAdmissionService({ uow, clock: systemClock }),
+    // With AI off (AI_ENABLED=false or AI_DISABLED_AGENTS), screening reports "unavailable" and review continues.
+    admission: createAdmissionService({
+      uow,
+      clock: systemClock,
+      screener: createEligibilityScreener({
+        model: models.reasoning,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: async ({ projectId, correlationId, ...call }) =>
+          (
+            await uow.run((r) =>
+              r.agentRuns.record({ ...call, projectId, correlationId, trigger: 'project.submitted' }),
+            )
+          ).id,
+      }),
+    }),
     notifications: createNotificationService({ uow, email, appUrl: cfg.appUrl }),
     // The worker never signs or verifies browser tokens; it only processes deliveries and syncs.
     github: createGitHubService({
