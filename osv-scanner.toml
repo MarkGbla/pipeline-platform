@@ -1,0 +1,16 @@
+# Reviewed exceptions. Each one expires so it is re-checked.
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+ignoreUntil = 2027-03-04
+reason = "glob 10 CLI command injection: dev-only (testcontainers > archiver), the glob CLI is never run."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-03-04
+reason = "minimatch 9 ReDoS: dev-only (testcontainers > archiver), patterns are fixed, never user input."
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-03-04
+reason = "minimatch 9 ReDoS: dev-only (testcontainers > archiver), patterns are fixed, never user input."
