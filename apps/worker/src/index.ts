@@ -1,27 +1,45 @@
+import { assertNoEviction, QUEUE_NAME } from '@pipeline/integrations';
+import { Worker } from 'bullmq';
+import { loadWorkerConfig } from './config';
 import { createContainer } from './container';
+import { wrapProcessor, type JobData } from './jobs/run-job';
 import { logger } from './logger';
+import { createProcessors } from './processors';
+import { startOutboxRelay } from './processors/outbox-relay';
 
-const container = createContainer();
-await container.prisma.$queryRaw`SELECT 1`;
-logger.info('worker started');
+const cfg = loadWorkerConfig();
+const c = createContainer(cfg);
+await c.prisma.$queryRaw`SELECT 1`;
+await assertNoEviction(c.redis);
 
-// Processors register their closers here (BullMQ workers drain on close) — P0.6.
-const closers: Array<() => Promise<unknown>> = [];
-// shortcut: keeps the process alive until BullMQ workers exist to do so; remove in P0.6.
-const keepAlive = setInterval(() => {}, 1 << 30);
+const processors = createProcessors(c);
+const handlers = Object.fromEntries(Object.entries(processors).map(([name, spec]) => [name, wrapProcessor(spec, { redis: c.redis, log: logger })]));
+
+const worker = new Worker<JobData>(
+  QUEUE_NAME,
+  async (job, token) => {
+    const handler = handlers[job.name];
+    if (!handler) throw new Error(`no processor for job "${job.name}"`);
+    return handler(job, token);
+  },
+  { connection: c.redis, concurrency: cfg.concurrency, lockDuration: cfg.lockMs, stalledInterval: cfg.lockMs, autorun: true },
+);
+worker.on('error', (err) => logger.error({ err }, 'worker error'));
+const stopRelay = startOutboxRelay(c, { pollMs: cfg.outboxPollMs, log: logger });
+logger.info({ processors: Object.keys(processors), ai: cfg.integrations.ai.provider, email: cfg.integrations.email.provider }, 'worker started');
 
 let stopping = false;
 async function shutdown(signal: string) {
   if (stopping) return;
   stopping = true;
   logger.info({ signal }, 'shutting down');
-  clearInterval(keepAlive);
   const timer = setTimeout(() => {
     logger.error('shutdown timed out');
     process.exit(1);
   }, 30_000);
-  await Promise.allSettled(closers.map((c) => c()));
-  await container.prisma.$disconnect();
+  await stopRelay();
+  await worker.close(); // waits for active jobs to finish
+  await c.close();
   clearTimeout(timer);
   logger.info('stopped');
   process.exit(0);

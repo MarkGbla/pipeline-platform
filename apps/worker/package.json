@@ -10,11 +10,19 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@pipeline/agents": "workspace:*",
     "@pipeline/contracts": "workspace:*",
     "@pipeline/db": "workspace:*",
     "@pipeline/domain": "workspace:*",
+    "@pipeline/integrations": "workspace:*",
+    "bullmq": "6.7.12",
+    "ioredis": "6.1.1",
     "pino": "10.4.0",
     "tsx": "4.23.15"
   },
-  "devDependencies": { "@pipeline/config": "workspace:*" }
+  "devDependencies": {
+    "@pipeline/config": "workspace:*",
+    "@testcontainers/postgresql": "12.2.2",
+    "testcontainers": "12.2.2"
+  }
 }
