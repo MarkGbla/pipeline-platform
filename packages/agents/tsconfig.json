@@ -1,1 +1,1 @@
-{ "extends": "@pipeline/config/tsconfig.base.json", "include": ["src", "prisma", "*.ts"] }
+{ "extends": "@pipeline/config/tsconfig.base.json", "include": ["src", "test", "*.ts"] }
