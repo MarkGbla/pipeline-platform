@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  esbuild: true
+  cpu-features: false
+  ssh2: false
+  protobufjs: false

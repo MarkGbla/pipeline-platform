@@ -1,0 +1,10 @@
+{
+  "name": "@pipeline/domain",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p .", "test": "vitest run --passWithNoTests" },
+  "dependencies": { "@pipeline/contracts": "workspace:*", "@pipeline/db": "workspace:*" },
+  "devDependencies": { "@pipeline/config": "workspace:*" }
+}
