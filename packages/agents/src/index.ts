@@ -1,2 +1,16 @@
 export { createAgentRuntime, type AgentRuntime, type AgentRuntimeConfig } from './runtime';
 export { SummaryDraftSchema } from './workflows/summary.workflow';
+export {
+  AGENT_REGISTRY,
+  agentEnabled,
+  parseAiSwitch,
+  AgentDisabledError,
+  type AgentName,
+  type AiSwitch,
+} from './platform/registry';
+export { redact, wrapUntrusted, UNTRUSTED_POLICY } from './platform/untrusted';
+export {
+  createEligibilityScreener,
+  EligibilityReportSchema,
+  buildEligibilityPrompt,
+} from './compliance/eligibility';
