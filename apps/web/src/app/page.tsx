@@ -9,7 +9,9 @@ export default async function Home() {
   return (
     <main className="mx-auto max-w-2xl p-8">
       <h1 className="text-2xl font-semibold">Pipeline</h1>
-      <p className="mt-2 text-sm text-neutral-500">Reference slice: {sdgs.length} SDGs loaded through service → repository.</p>
+      <p className="mt-2 text-sm text-neutral-500">
+        Reference slice: {sdgs.length} SDGs loaded through service → repository.
+      </p>
       <ol className="mt-6 grid gap-1 text-sm">
         {sdgs.map((s) => (
           <li key={s.id}>

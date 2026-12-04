@@ -14,7 +14,7 @@ jobs:
       postgres: # shadow database for the migration drift check
         image: postgres:18-alpine
         env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: shadow }
-        ports: ["5432:5432"]
+        ports: ['5432:5432']
         options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v5
@@ -29,5 +29,5 @@ jobs:
       - run: pnpm test # repository tests use Testcontainers (Docker is available on ubuntu runners)
       - run: pnpm build
       - name: Prisma migration drift check
-        env: { SHADOW_DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/shadow" }
+        env: { SHADOW_DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/shadow' }
         run: pnpm --filter @pipeline/db exec prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code

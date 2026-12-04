@@ -27,11 +27,17 @@ export default tseslint.config(
         {
           patterns: [
             prismaOnlyInDb,
-            { group: ['next', 'next/*', 'next-auth', 'next-auth/*', 'bullmq', '@mastra/*'], message: 'Services stay framework-free.' },
+            {
+              group: ['next', 'next/*', 'next-auth', 'next-auth/*', 'bullmq', '@mastra/*'],
+              message: 'Services stay framework-free.',
+            },
           ],
         },
       ],
-      'no-restricted-globals': ['error', { name: 'process', message: 'Services get config injected; no process.env.' }],
+      'no-restricted-globals': [
+        'error',
+        { name: 'process', message: 'Services get config injected; no process.env.' },
+      ],
     },
   },
   {
@@ -42,7 +48,15 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [prismaOnlyInDb, { group: ['@pipeline/db', '@pipeline/db/*'], message: 'Import services, not repositories. Only container.ts may use @pipeline/db.' }] },
+        {
+          patterns: [
+            prismaOnlyInDb,
+            {
+              group: ['@pipeline/db', '@pipeline/db/*'],
+              message: 'Import services, not repositories. Only container.ts may use @pipeline/db.',
+            },
+          ],
+        },
       ],
     },
   },

@@ -35,7 +35,10 @@ export function SummaryDemo() {
   }
 
   async function review(approved: boolean) {
-    const res = await fetch(`/api/v1/jobs/${jobId}/review`, { method: 'POST', body: JSON.stringify({ approved }) });
+    const res = await fetch(`/api/v1/jobs/${jobId}/review`, {
+      method: 'POST',
+      body: JSON.stringify({ approved }),
+    });
     if (!res.ok) setError((await res.json()).error?.message ?? 'Review failed');
   }
 
@@ -43,12 +46,24 @@ export function SummaryDemo() {
     <div className="mt-6 grid gap-4">
       <label className="grid gap-1 text-sm">
         Text to summarize
-        <textarea className="min-h-32 rounded border p-2" value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea
+          className="min-h-32 rounded border p-2"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
       </label>
-      <button className="w-fit rounded bg-black px-3 py-1.5 text-sm text-white disabled:opacity-50" disabled={!text.trim()} onClick={submit}>
+      <button
+        className="w-fit rounded bg-black px-3 py-1.5 text-sm text-white disabled:opacity-50"
+        disabled={!text.trim()}
+        onClick={submit}
+      >
         Summarize
       </button>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
       {job && (
         <section aria-live="polite" className="rounded border p-3 text-sm">
           <p>
@@ -56,12 +71,18 @@ export function SummaryDemo() {
           </p>
           {job.status === 'WAITING_FOR_INPUT' && (
             <div className="mt-2 flex gap-2">
-              <button className="rounded border px-2 py-1" onClick={() => review(true)}>Approve draft</button>
-              <button className="rounded border px-2 py-1" onClick={() => review(false)}>Reject draft</button>
+              <button className="rounded border px-2 py-1" onClick={() => review(true)}>
+                Approve draft
+              </button>
+              <button className="rounded border px-2 py-1" onClick={() => review(false)}>
+                Reject draft
+              </button>
             </div>
           )}
           {job.error && <p className="mt-2 text-red-600">{job.error}</p>}
-          <pre className="mt-2 overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify(job.result, null, 2)}</pre>
+          <pre className="mt-2 overflow-auto whitespace-pre-wrap text-xs">
+            {JSON.stringify(job.result, null, 2)}
+          </pre>
         </section>
       )}
     </div>

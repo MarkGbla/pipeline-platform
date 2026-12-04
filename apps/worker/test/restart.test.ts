@@ -16,7 +16,12 @@ const children: ChildProcess[] = [];
 
 const startWorker = () => {
   // Own process group, so a kill reaches the node process behind the npx/tsx wrappers.
-  const child = spawn('npx', ['tsx', 'src/index.ts'], { cwd: workerDir, env, stdio: 'ignore', detached: true });
+  const child = spawn('npx', ['tsx', 'src/index.ts'], {
+    cwd: workerDir,
+    env,
+    stdio: 'ignore',
+    detached: true,
+  });
   children.push(child);
   return child;
 };
@@ -34,11 +39,22 @@ const waitFor = async <T>(fn: () => Promise<T | undefined | null | false>, ms = 
 beforeAll(async () => {
   [pg, redis] = await Promise.all([
     new PostgreSqlContainer('postgres:18-alpine').start(),
-    new GenericContainer('redis:8-alpine').withCommand(['redis-server', '--maxmemory-policy', 'noeviction']).withExposedPorts(6379).start(),
+    new GenericContainer('redis:8-alpine')
+      .withCommand(['redis-server', '--maxmemory-policy', 'noeviction'])
+      .withExposedPorts(6379)
+      .start(),
   ]);
   const url = pg.getConnectionUri();
-  execSync('pnpm --filter @pipeline/db migrate', { cwd: root, env: { ...process.env, MIGRATE_DATABASE_URL: url }, stdio: 'pipe' });
-  execSync('pnpm --filter @pipeline/agents exec tsx src/migrate.ts', { cwd: root, env: { ...process.env, MIGRATE_DATABASE_URL: url }, stdio: 'pipe' });
+  execSync('pnpm --filter @pipeline/db migrate', {
+    cwd: root,
+    env: { ...process.env, MIGRATE_DATABASE_URL: url },
+    stdio: 'pipe',
+  });
+  execSync('pnpm --filter @pipeline/agents exec tsx src/migrate.ts', {
+    cwd: root,
+    env: { ...process.env, MIGRATE_DATABASE_URL: url },
+    stdio: 'pipe',
+  });
   prisma = createPrismaClient(url);
   env = {
     ...process.env,

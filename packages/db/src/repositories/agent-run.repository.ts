@@ -19,7 +19,8 @@ export type NewAgentRun = {
 
 export function createAgentRunRepository(db: DbClient) {
   return {
-    record: (r: NewAgentRun) => db.agentRun.create({ data: { ...r, error: r.error?.slice(0, 2000) }, select: { id: true } }),
+    record: (r: NewAgentRun) =>
+      db.agentRun.create({ data: { ...r, error: r.error?.slice(0, 2000) }, select: { id: true } }),
     listByJob: (jobId: string) => db.agentRun.findMany({ where: { jobId }, orderBy: { createdAt: 'asc' } }),
   };
 }

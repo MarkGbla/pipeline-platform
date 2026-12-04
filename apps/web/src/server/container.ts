@@ -1,6 +1,11 @@
 import 'server-only';
 import { createAuthAdapter, createPrismaClient, createUnitOfWork } from '@pipeline/db';
-import { createJobService, createSdgService, createSessionService, createSummaryService } from '@pipeline/domain';
+import {
+  createJobService,
+  createSdgService,
+  createSessionService,
+  createSummaryService,
+} from '@pipeline/domain';
 // Subpath imports keep worker-only code (BullMQ, Mastra, AI SDK) out of the web bundle.
 import { loadIntegrationsConfig } from '@pipeline/integrations/config';
 import { createEmailProvider } from '@pipeline/integrations/email';

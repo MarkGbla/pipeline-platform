@@ -32,10 +32,16 @@ export function createS3ObjectStorage(cfg: S3StorageConfig): ObjectStorage {
 
   return {
     async presignUpload({ key, contentType, contentLength, expiresInSeconds = 300 }) {
-      if (!cfg.allowedContentTypes.includes(contentType)) throw new Error(`content type not allowed: ${contentType}`);
+      if (!cfg.allowedContentTypes.includes(contentType))
+        throw new Error(`content type not allowed: ${contentType}`);
       if (!Number.isInteger(contentLength) || contentLength <= 0 || contentLength > cfg.maxUploadBytes)
         throw new Error(`content length out of range: ${contentLength}`);
-      const cmd = new PutObjectCommand({ Bucket, Key: key, ContentType: contentType, ContentLength: contentLength });
+      const cmd = new PutObjectCommand({
+        Bucket,
+        Key: key,
+        ContentType: contentType,
+        ContentLength: contentLength,
+      });
       // Signing these headers means the upload must match them exactly.
       const url = await getSignedUrl(s3, cmd, {
         expiresIn: expiresInSeconds,

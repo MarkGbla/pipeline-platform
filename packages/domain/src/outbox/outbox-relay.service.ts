@@ -7,7 +7,15 @@ import type { JobQueue } from '../ports/job-queue';
  * batch, so concurrent relays never publish the same row at once; a crash after publish but before commit
  * re-publishes, which the queue drops because `jobId = dedupeKey`.
  */
-export function createOutboxRelayService({ uow, queue, clock }: { uow: UnitOfWork; queue: JobQueue; clock: Clock }) {
+export function createOutboxRelayService({
+  uow,
+  queue,
+  clock,
+}: {
+  uow: UnitOfWork;
+  queue: JobQueue;
+  clock: Clock;
+}) {
   return {
     async relayBatch(limit = 100): Promise<{ published: number; failed: number }> {
       return uow.run(async (r) => {
@@ -19,7 +27,11 @@ export function createOutboxRelayService({ uow, queue, clock }: { uow: UnitOfWor
             await queue.publish({
               name: e.type,
               jobId: e.dedupeKey,
-              data: { aggregateId: e.aggregateId, payload: e.payload, correlationId: e.correlationId ?? undefined },
+              data: {
+                aggregateId: e.aggregateId,
+                payload: e.payload,
+                correlationId: e.correlationId ?? undefined,
+              },
             });
             published.push(e.id);
           } catch (err) {

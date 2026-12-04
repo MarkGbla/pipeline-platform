@@ -36,7 +36,10 @@ export function createOutboxRepository(db: DbClient) {
     markPublished: (ids: string[], at: Date) =>
       db.outboxEvent.updateMany({ where: { id: { in: ids }, publishedAt: null }, data: { publishedAt: at } }),
     recordFailure: (id: string, error: string) =>
-      db.outboxEvent.update({ where: { id }, data: { attempts: { increment: 1 }, lastError: error.slice(0, 2000) } }),
+      db.outboxEvent.update({
+        where: { id },
+        data: { attempts: { increment: 1 }, lastError: error.slice(0, 2000) },
+      }),
   };
 }
 export type OutboxRepository = ReturnType<typeof createOutboxRepository>;

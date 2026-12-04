@@ -1,8 +1,13 @@
 import type { EmailMessage, EmailProvider } from '@pipeline/domain';
 
 export class CloudflareEmailError extends Error {
-  constructor(readonly status: number, readonly codes: Array<{ code: number; message: string }>) {
-    super(`Cloudflare email send failed (${status}): ${codes.map((c) => c.message).join(', ') || 'unknown error'}`);
+  constructor(
+    readonly status: number,
+    readonly codes: Array<{ code: number; message: string }>,
+  ) {
+    super(
+      `Cloudflare email send failed (${status}): ${codes.map((c) => c.message).join(', ') || 'unknown error'}`,
+    );
   }
   /** 409 sending_not_ready, 429 throttled and 5xx are worth retrying; the rest are permanent. */
   get retryable() {
@@ -39,10 +44,13 @@ export function createCloudflareEmailProvider(cfg: {
           ...(msg.headers ? { headers: msg.headers } : {}),
         }),
       });
-      const body = (await res.json().catch(() => null)) as
-        | { success: boolean; errors?: Array<{ code: number; message: string }>; result?: { message_id?: string } }
-        | null;
-      if (!res.ok || !body?.success || !body.result?.message_id) throw new CloudflareEmailError(res.status, body?.errors ?? []);
+      const body = (await res.json().catch(() => null)) as {
+        success: boolean;
+        errors?: Array<{ code: number; message: string }>;
+        result?: { message_id?: string };
+      } | null;
+      if (!res.ok || !body?.success || !body.result?.message_id)
+        throw new CloudflareEmailError(res.status, body?.errors ?? []);
       return { messageId: body.result.message_id };
     },
   };

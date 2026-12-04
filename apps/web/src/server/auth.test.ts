@@ -14,14 +14,23 @@ describe('auth config', () => {
   it('never links OAuth accounts to existing users by email', () => {
     for (const p of cfg.providers) {
       const opts = typeof p === 'function' ? p() : p;
-      const merged = { ...(opts as object), ...((opts as { options?: object }).options ?? {}) } as { allowDangerousEmailAccountLinking?: boolean };
+      const merged = { ...(opts as object), ...((opts as { options?: object }).options ?? {}) } as {
+        allowDangerousEmailAccountLinking?: boolean;
+      };
       expect(merged.allowDangerousEmailAccountLinking ?? false).toBe(false);
     }
   });
 
   it('asks GitHub for login scopes only', () => {
-    const gh = cfg.providers.map((p) => (typeof p === 'function' ? p() : p)).find((p) => p.id === 'github') as { authorization?: { params?: { scope?: string } }; options?: { authorization?: { params?: { scope?: string } } } };
-    expect(gh.options?.authorization?.params?.scope ?? gh.authorization?.params?.scope).toBe('read:user user:email');
+    const gh = cfg.providers
+      .map((p) => (typeof p === 'function' ? p() : p))
+      .find((p) => p.id === 'github') as {
+      authorization?: { params?: { scope?: string } };
+      options?: { authorization?: { params?: { scope?: string } } };
+    };
+    expect(gh.options?.authorization?.params?.scope ?? gh.authorization?.params?.scope).toBe(
+      'read:user user:email',
+    );
   });
 
   it('uses database sessions and never exposes the session token', async () => {
@@ -31,6 +40,9 @@ describe('auth config', () => {
       user: { id: 'u1', email: 'a@b.c', name: null, image: null, platformRoles: ['ADMIN'] },
     } as never);
     expect(JSON.stringify(out)).not.toContain('secret-token');
-    expect(out).toEqual({ expires: new Date('2026-12-11'), user: { id: 'u1', email: 'a@b.c', name: null, image: null, platformRoles: ['ADMIN'] } });
+    expect(out).toEqual({
+      expires: new Date('2026-12-11'),
+      user: { id: 'u1', email: 'a@b.c', name: null, image: null, platformRoles: ['ADMIN'] },
+    });
   });
 });

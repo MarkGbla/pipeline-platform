@@ -22,7 +22,12 @@ export async function recordAgentCall<T extends { usage?: { inputTokens?: number
     });
     return res;
   } catch (e) {
-    await hooks?.onAgentCall({ ...meta, latencyMs: Math.round(performance.now() - started), status: 'failed', error: String(e) });
+    await hooks?.onAgentCall({
+      ...meta,
+      latencyMs: Math.round(performance.now() - started),
+      status: 'failed',
+      error: String(e),
+    });
     throw e;
   }
 }

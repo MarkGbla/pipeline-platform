@@ -8,42 +8,47 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: pipeline
-    ports: ["5432:5432"]
+    ports: ['5432:5432']
     volumes:
       - pgdata:/var/lib/postgresql
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d pipeline"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d pipeline']
       interval: 5s
       retries: 10
 
   redis:
     image: redis:8-alpine
     # BullMQ requires noeviction.
-    command: ["redis-server", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
-    ports: ["6379:6379"]
+    command: ['redis-server', '--maxmemory-policy', 'noeviction', '--appendonly', 'yes']
+    ports: ['6379:6379']
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       retries: 10
 
   minio:
     image: minio/minio:latest
-    command: ["server", "/data", "--console-address", ":9001"]
+    command: ['server', '/data', '--console-address', ':9001']
     environment:
       MINIO_ROOT_USER: minio
       MINIO_ROOT_PASSWORD: minio-secret
-    ports: ["9000:9000", "9001:9001"]
+    ports: ['9000:9000', '9001:9001']
     volumes: [miniodata:/data]
 
   mailpit:
     image: axllent/mailpit:latest
-    ports: ["1025:1025", "8025:8025"]
+    ports: ['1025:1025', '8025:8025']
 
   migrate:
     profiles: [app]
     build: { context: ., dockerfile: apps/worker/Dockerfile }
-    command: ["sh", "-c", "pnpm db:migrate && pnpm --filter @pipeline/agents exec tsx src/migrate.ts && pnpm db:seed"]
+    command:
+      [
+        'sh',
+        '-c',
+        'pnpm db:migrate && pnpm --filter @pipeline/agents exec tsx src/migrate.ts && pnpm db:seed',
+      ]
     environment:
       MIGRATE_DATABASE_URL: postgresql://pipeline_migrator:migrator@postgres:5432/pipeline
     depends_on:
@@ -52,7 +57,7 @@ services:
   web:
     profiles: [app]
     build: { context: ., dockerfile: apps/web/Dockerfile }
-    ports: ["3000:3000"]
+    ports: ['3000:3000']
     environment:
       DATABASE_URL: postgresql://pipeline_app:app@postgres:5432/pipeline
       REDIS_URL: redis://redis:6379

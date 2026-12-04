@@ -14,7 +14,13 @@ const MAX_TEXT = 20_000;
  * → UI polls the job. Also exercises the suspend/resume human checkpoint.
  */
 /** `workflow` is only needed by the worker (process/processResume); the web app only requests. */
-export function createSummaryService({ uow, workflow: maybeWorkflow }: { uow: UnitOfWork; workflow?: SummaryWorkflow }) {
+export function createSummaryService({
+  uow,
+  workflow: maybeWorkflow,
+}: {
+  uow: UnitOfWork;
+  workflow?: SummaryWorkflow;
+}) {
   const wf = (): SummaryWorkflow => {
     if (!maybeWorkflow) throw new Error('summary workflow is not configured in this process');
     return maybeWorkflow;
@@ -33,30 +39,66 @@ export function createSummaryService({ uow, workflow: maybeWorkflow }: { uow: Un
 
   async function settle(jobId: string, outcome: WorkflowOutcome<unknown, unknown>) {
     if (outcome.status === 'suspended')
-      await uow.read.jobs.finish(jobId, 'WAITING_FOR_INPUT', { result: { runId: outcome.runId, draft: outcome.draft } as never });
-    else await uow.read.jobs.finish(jobId, 'SUCCEEDED', { result: { runId: outcome.runId, ...(outcome.result as object) } as never });
+      await uow.read.jobs.finish(jobId, 'WAITING_FOR_INPUT', {
+        result: { runId: outcome.runId, draft: outcome.draft } as never,
+      });
+    else
+      await uow.read.jobs.finish(jobId, 'SUCCEEDED', {
+        result: { runId: outcome.runId, ...(outcome.result as object) } as never,
+      });
   }
 
   return {
     async request(actor: Actor, text: string, correlationId?: string): Promise<{ jobId: string }> {
       if (actor.kind !== 'user') throw new UnauthenticatedError();
       const trimmed = text.trim();
-      if (!trimmed || trimmed.length > MAX_TEXT) throw new ValidationError('summary.text_invalid', { max: MAX_TEXT });
+      if (!trimmed || trimmed.length > MAX_TEXT)
+        throw new ValidationError('summary.text_invalid', { max: MAX_TEXT });
       return uow.run(async (r) => {
-        const job = await r.jobs.create({ queue: 'pipeline', name: SUMMARY_JOB, input: { text: trimmed }, requestedById: actor.userId, correlationId });
-        await r.outbox.add({ type: SUMMARY_REQUESTED, aggregateId: job.id, dedupeKey: `${SUMMARY_REQUESTED}:${job.id}`, correlationId });
+        const job = await r.jobs.create({
+          queue: 'pipeline',
+          name: SUMMARY_JOB,
+          input: { text: trimmed },
+          requestedById: actor.userId,
+          correlationId,
+        });
+        await r.outbox.add({
+          type: SUMMARY_REQUESTED,
+          aggregateId: job.id,
+          dedupeKey: `${SUMMARY_REQUESTED}:${job.id}`,
+          correlationId,
+        });
         return { jobId: job.id };
       });
     },
 
     /** Human checkpoint: the requester approves or rejects the AI draft. */
-    async requestResume(actor: Actor, jobId: string, approved: boolean, correlationId?: string): Promise<void> {
+    async requestResume(
+      actor: Actor,
+      jobId: string,
+      approved: boolean,
+      correlationId?: string,
+    ): Promise<void> {
       const job = await uow.read.jobs.findById(jobId);
-      if (!job || job.name !== SUMMARY_JOB || !canViewJob(actor, job) || actor.kind !== 'user') throw new NotFoundError('job.not_found');
+      if (!job || job.name !== SUMMARY_JOB || !canViewJob(actor, job) || actor.kind !== 'user')
+        throw new NotFoundError('job.not_found');
       if (job.status !== 'WAITING_FOR_INPUT') throw new ConflictError('job.not_waiting');
       await uow.run(async (r) => {
-        await r.outbox.add({ type: SUMMARY_RESUME, aggregateId: jobId, payload: { approved }, dedupeKey: `${SUMMARY_RESUME}:${jobId}`, correlationId });
-        await r.audit.record({ actorKind: 'USER', actorUserId: actor.userId, action: 'demo.summary.review', targetType: 'job', targetId: jobId, summary: { approved } });
+        await r.outbox.add({
+          type: SUMMARY_RESUME,
+          aggregateId: jobId,
+          payload: { approved },
+          dedupeKey: `${SUMMARY_RESUME}:${jobId}`,
+          correlationId,
+        });
+        await r.audit.record({
+          actorKind: 'USER',
+          actorUserId: actor.userId,
+          action: 'demo.summary.review',
+          targetType: 'job',
+          targetId: jobId,
+          summary: { approved },
+        });
       });
     },
 
@@ -80,11 +122,16 @@ export function createSummaryService({ uow, workflow: maybeWorkflow }: { uow: Un
       }
     },
 
-    async processResume(jobId: string, approved: boolean, opts: { finalAttempt: boolean }): Promise<'done' | 'skipped'> {
+    async processResume(
+      jobId: string,
+      approved: boolean,
+      opts: { finalAttempt: boolean },
+    ): Promise<'done' | 'skipped'> {
       const job = await uow.read.jobs.findById(jobId);
       const runId = (job?.result as { runId?: string } | null)?.runId;
       // RUNNING with a runId means a previous resume attempt crashed mid-way; retry it.
-      if (!job || !runId || (job.status !== 'WAITING_FOR_INPUT' && job.status !== 'RUNNING')) return 'skipped';
+      if (!job || !runId || (job.status !== 'WAITING_FOR_INPUT' && job.status !== 'RUNNING'))
+        return 'skipped';
       if (!(await uow.read.jobs.markRunning(jobId))) return 'skipped';
       try {
         await settle(jobId, await wf().resume({ runId, approved }, hooksFor(jobId, job.correlationId)));

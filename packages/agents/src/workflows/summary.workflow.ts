@@ -32,7 +32,9 @@ export function createSummaryWorkflow(meta: { provider: string; model: string })
     execute: async ({ inputData, mastra }) => {
       const agent = mastra.getAgent('summarizer');
       const res = await recordAgentCall({ agentName: 'summarizer', ...meta }, () =>
-        agent.generate(`Text to summarize:\n<text>\n${inputData.text}\n</text>`, { structuredOutput: { schema: SummaryDraftSchema } }),
+        agent.generate(`Text to summarize:\n<text>\n${inputData.text}\n</text>`, {
+          structuredOutput: { schema: SummaryDraftSchema },
+        }),
       );
       // Reject malformed model output instead of persisting it.
       const parsed = SummaryDraftSchema.safeParse(res.object);

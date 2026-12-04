@@ -26,7 +26,12 @@ export function wrapProcessor(spec: ProcessorSpec, deps: { redis: Redis; log: Lo
   const timeoutMs = spec.timeoutMs ?? 5 * 60_000;
   return async (job: Job<JobData>, token?: string) => {
     const correlationId = job.data.correlationId ?? job.id ?? 'unknown';
-    const log = deps.log.child({ job: job.name, jobId: job.id, correlationId, attempt: job.attemptsMade + 1 });
+    const log = deps.log.child({
+      job: job.name,
+      jobId: job.id,
+      correlationId,
+      attempt: job.attemptsMade + 1,
+    });
     const finalAttempt = job.attemptsMade + 1 >= (job.opts.attempts ?? 1);
 
     const key = spec.concurrencyKey?.(job);
@@ -56,7 +61,8 @@ export function wrapProcessor(spec: ProcessorSpec, deps: { redis: Redis; log: Lo
       return result;
     } catch (e) {
       log.error({ err: e, ms: Date.now() - started, finalAttempt }, 'job failed');
-      if (finalAttempt) await spec.onFinalFailure?.(job, e).catch((err) => log.error({ err }, 'onFinalFailure failed'));
+      if (finalAttempt)
+        await spec.onFinalFailure?.(job, e).catch((err) => log.error({ err }, 'onFinalFailure failed'));
       throw e;
     } finally {
       clearTimeout(timer);

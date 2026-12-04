@@ -23,8 +23,12 @@ describe('summary service', () => {
   it('writes the job and its outbox event in one unit of work', async () => {
     const f = fakeUow();
     expect(await createSummaryService({ uow: f.uow }).request(owner, ' hello ')).toEqual({ jobId: 'j1' });
-    expect(f.jobs.create).toHaveBeenCalledWith(expect.objectContaining({ input: { text: 'hello' }, requestedById: 'u1' }));
-    expect(f.outbox.add).toHaveBeenCalledWith(expect.objectContaining({ type: 'demo.summary.requested', dedupeKey: 'demo.summary.requested:j1' }));
+    expect(f.jobs.create).toHaveBeenCalledWith(
+      expect.objectContaining({ input: { text: 'hello' }, requestedById: 'u1' }),
+    );
+    expect(f.outbox.add).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'demo.summary.requested', dedupeKey: 'demo.summary.requested:j1' }),
+    );
   });
 
   it('requires a signed-in user and valid text', async () => {
@@ -35,19 +39,27 @@ describe('summary service', () => {
 
   it("hides another user's job and only resumes a waiting one", async () => {
     const waiting = { id: 'j1', name: 'demo.summary', status: 'WAITING_FOR_INPUT', requestedById: 'u1' };
-    await expect(createSummaryService({ uow: fakeUow(waiting).uow }).requestResume(stranger, 'j1', true)).rejects.toThrow(NotFoundError);
+    await expect(
+      createSummaryService({ uow: fakeUow(waiting).uow }).requestResume(stranger, 'j1', true),
+    ).rejects.toThrow(NotFoundError);
     const running = { ...waiting, status: 'RUNNING' };
-    await expect(createSummaryService({ uow: fakeUow(running).uow }).requestResume(owner, 'j1', true)).rejects.toThrow(ConflictError);
+    await expect(
+      createSummaryService({ uow: fakeUow(running).uow }).requestResume(owner, 'j1', true),
+    ).rejects.toThrow(ConflictError);
     const f = fakeUow(waiting);
     await createSummaryService({ uow: f.uow }).requestResume(owner, 'j1', true);
-    expect(f.audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'demo.summary.review', actorUserId: 'u1' }));
+    expect(f.audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'demo.summary.review', actorUserId: 'u1' }),
+    );
   });
 
   it('skips a job that already finished (redelivered message)', async () => {
     const f = fakeUow({ id: 'j1', status: 'SUCCEEDED', input: { text: 'x' } });
     f.jobs.markRunning.mockResolvedValue(false);
     const workflow = { id: 'w', start: vi.fn(), resume: vi.fn() };
-    expect(await createSummaryService({ uow: f.uow, workflow }).process('j1', { finalAttempt: false })).toBe('skipped');
+    expect(await createSummaryService({ uow: f.uow, workflow }).process('j1', { finalAttempt: false })).toBe(
+      'skipped',
+    );
     expect(workflow.start).not.toHaveBeenCalled();
   });
 });

@@ -6,7 +6,13 @@ import { MockLanguageModelV4 } from 'ai/test';
 export type AiConfig =
   | { provider: 'anthropic'; apiKey: string; reasoningModel: string; fastModel: string }
   /** Ollama, vLLM, LiteLLM… — lets self-hosters run with no commercial model dependency. */
-  | { provider: 'openai-compatible'; baseUrl: string; apiKey?: string; reasoningModel: string; fastModel: string }
+  | {
+      provider: 'openai-compatible';
+      baseUrl: string;
+      apiKey?: string;
+      reasoningModel: string;
+      fastModel: string;
+    }
   /** Deterministic offline model for tests and credential-free Compose runs. */
   | { provider: 'mock'; response: string; delayMs?: number };
 
@@ -19,10 +25,18 @@ export function createModels(cfg: AiConfig): Models {
   switch (cfg.provider) {
     case 'anthropic': {
       const anthropic = createAnthropic({ apiKey: cfg.apiKey });
-      return { provider: 'anthropic', reasoning: anthropic(cfg.reasoningModel), fast: anthropic(cfg.fastModel) };
+      return {
+        provider: 'anthropic',
+        reasoning: anthropic(cfg.reasoningModel),
+        fast: anthropic(cfg.fastModel),
+      };
     }
     case 'openai-compatible': {
-      const p = createOpenAICompatible({ name: 'openai-compatible', baseURL: cfg.baseUrl, apiKey: cfg.apiKey });
+      const p = createOpenAICompatible({
+        name: 'openai-compatible',
+        baseURL: cfg.baseUrl,
+        apiKey: cfg.apiKey,
+      });
       return { provider: 'openai-compatible', reasoning: p(cfg.reasoningModel), fast: p(cfg.fastModel) };
     }
     case 'mock': {

@@ -13,7 +13,9 @@ export const DEFAULT_JOB_OPTIONS = {
   removeOnFail: { age: 7 * 24 * 3600 }, // kept a week for the admin job monitor
 } as const;
 
-export function createBullJobQueue(connection: ConnectionOptions): JobQueue & { queue: Queue; close(): Promise<void> } {
+export function createBullJobQueue(
+  connection: ConnectionOptions,
+): JobQueue & { queue: Queue; close(): Promise<void> } {
   const queue = new Queue(QUEUE_NAME, { connection, defaultJobOptions: DEFAULT_JOB_OPTIONS });
   return {
     queue,

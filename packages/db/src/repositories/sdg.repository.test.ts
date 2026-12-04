@@ -19,7 +19,12 @@ afterAll(async () => {
 });
 
 it('lists SDGs ordered by id, with the public projection only', async () => {
-  await prisma.sdg.createMany({ data: [{ id: 2, code: 'SDG2', title: 'Zero Hunger' }, { id: 1, code: 'SDG1', title: 'No Poverty' }] });
+  await prisma.sdg.createMany({
+    data: [
+      { id: 2, code: 'SDG2', title: 'Zero Hunger' },
+      { id: 1, code: 'SDG1', title: 'No Poverty' },
+    ],
+  });
   const items = await createUnitOfWork(prisma).read.sdgs.list();
   expect(items).toEqual([
     { id: 1, code: 'SDG1', title: 'No Poverty' },

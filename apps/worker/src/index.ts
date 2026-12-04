@@ -13,7 +13,12 @@ await c.prisma.$queryRaw`SELECT 1`;
 await assertNoEviction(c.redis);
 
 const processors = createProcessors(c);
-const handlers = Object.fromEntries(Object.entries(processors).map(([name, spec]) => [name, wrapProcessor(spec, { redis: c.redis, log: logger })]));
+const handlers = Object.fromEntries(
+  Object.entries(processors).map(([name, spec]) => [
+    name,
+    wrapProcessor(spec, { redis: c.redis, log: logger }),
+  ]),
+);
 
 const worker = new Worker<JobData>(
   QUEUE_NAME,
@@ -22,11 +27,24 @@ const worker = new Worker<JobData>(
     if (!handler) throw new Error(`no processor for job "${job.name}"`);
     return handler(job, token);
   },
-  { connection: c.redis, concurrency: cfg.concurrency, lockDuration: cfg.lockMs, stalledInterval: cfg.lockMs, autorun: true },
+  {
+    connection: c.redis,
+    concurrency: cfg.concurrency,
+    lockDuration: cfg.lockMs,
+    stalledInterval: cfg.lockMs,
+    autorun: true,
+  },
 );
 worker.on('error', (err) => logger.error({ err }, 'worker error'));
 const stopRelay = startOutboxRelay(c, { pollMs: cfg.outboxPollMs, log: logger });
-logger.info({ processors: Object.keys(processors), ai: cfg.integrations.ai.provider, email: cfg.integrations.email.provider }, 'worker started');
+logger.info(
+  {
+    processors: Object.keys(processors),
+    ai: cfg.integrations.ai.provider,
+    email: cfg.integrations.email.provider,
+  },
+  'worker started',
+);
 
 let stopping = false;
 async function shutdown(signal: string) {

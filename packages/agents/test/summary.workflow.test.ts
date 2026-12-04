@@ -5,7 +5,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAgentRuntime } from '../src/runtime';
 
 let pg: StartedPostgreSqlContainer;
-const DRAFT = { summary: 'Pipeline helps projects become digital public goods.', keywords: ['dpg', 'open source'] };
+const DRAFT = {
+  summary: 'Pipeline helps projects become digital public goods.',
+  keywords: ['dpg', 'open source'],
+};
 
 beforeAll(async () => {
   pg = await new PostgreSqlContainer('postgres:18-alpine').start();
@@ -25,15 +28,29 @@ describe('demo summary workflow', () => {
     const hooks = { onAgentCall: async (c: AgentCall) => void calls.push(c) };
 
     const first = runtime(JSON.stringify(DRAFT));
-    const started = await first.summaryWorkflow.start({ jobId: 'j1', text: 'Some long text about Pipeline.' }, hooks);
+    const started = await first.summaryWorkflow.start(
+      { jobId: 'j1', text: 'Some long text about Pipeline.' },
+      hooks,
+    );
     expect(started).toMatchObject({ status: 'suspended', draft: DRAFT });
-    expect(calls).toEqual([expect.objectContaining({ agentName: 'summarizer', provider: 'mock', status: 'succeeded', inputTokens: 10 })]);
+    expect(calls).toEqual([
+      expect.objectContaining({
+        agentName: 'summarizer',
+        provider: 'mock',
+        status: 'succeeded',
+        inputTokens: 10,
+      }),
+    ]);
     await first.close();
 
     // A brand-new runtime (as after a worker restart) resumes the run from Postgres.
     const second = runtime(JSON.stringify(DRAFT));
     const resumed = await second.summaryWorkflow.resume({ runId: started.runId, approved: true }, hooks);
-    expect(resumed).toEqual({ status: 'completed', runId: started.runId, result: { ...DRAFT, approved: true } });
+    expect(resumed).toEqual({
+      status: 'completed',
+      runId: started.runId,
+      result: { ...DRAFT, approved: true },
+    });
     expect(calls).toHaveLength(1); // resume does not call the model again
     await second.close();
   });
@@ -41,7 +58,9 @@ describe('demo summary workflow', () => {
   it('rejects malformed model output and records the failed call', async () => {
     const calls: AgentCall[] = [];
     const rt = runtime('{"summary": 42}');
-    await expect(rt.summaryWorkflow.start({ jobId: 'j2', text: 'x' }, { onAgentCall: async (c) => void calls.push(c) })).rejects.toThrow();
+    await expect(
+      rt.summaryWorkflow.start({ jobId: 'j2', text: 'x' }, { onAgentCall: async (c) => void calls.push(c) }),
+    ).rejects.toThrow();
     expect(calls.at(-1)?.status).toBe('failed');
     await rt.close();
   });

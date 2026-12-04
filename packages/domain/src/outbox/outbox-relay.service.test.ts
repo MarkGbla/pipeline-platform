@@ -1,7 +1,14 @@
 import { expect, it, vi } from 'vitest';
 import { createOutboxRelayService } from './outbox-relay.service';
 
-const event = (id: string) => ({ id, type: 't', aggregateId: 'a', dedupeKey: `t:${id}`, payload: {}, correlationId: null });
+const event = (id: string) => ({
+  id,
+  type: 't',
+  aggregateId: 'a',
+  dedupeKey: `t:${id}`,
+  payload: {},
+  correlationId: null,
+});
 
 it('publishes claimed events with jobId = dedupeKey and marks only successes as published', async () => {
   const outbox = {
@@ -10,7 +17,11 @@ it('publishes claimed events with jobId = dedupeKey and marks only successes as 
     recordFailure: vi.fn(async () => ({})),
   };
   const uow = { run: (fn: (r: unknown) => unknown) => fn({ outbox }) } as never;
-  const queue = { publish: vi.fn(async ({ jobId }: { jobId: string }) => { if (jobId === 't:2') throw new Error('redis down'); }) };
+  const queue = {
+    publish: vi.fn(async ({ jobId }: { jobId: string }) => {
+      if (jobId === 't:2') throw new Error('redis down');
+    }),
+  };
   const now = new Date('2026-12-04T00:00:00Z');
   const res = await createOutboxRelayService({ uow, queue, clock: { now: () => now } }).relayBatch(10);
   expect(res).toEqual({ published: 1, failed: 1 });

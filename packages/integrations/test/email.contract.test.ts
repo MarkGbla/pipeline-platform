@@ -8,7 +8,10 @@ import { createSmtpEmailProvider } from '../src/email/smtp';
 type Received = { to: string[]; subject: string; text: string; replyTo?: string };
 
 /** Every EmailProvider must pass this suite. */
-function emailContract(name: string, setup: () => { provider: EmailProvider; lastReceived: () => Promise<Received> }) {
+function emailContract(
+  name: string,
+  setup: () => { provider: EmailProvider; lastReceived: () => Promise<Received> },
+) {
   describe(`EmailProvider contract: ${name}`, () => {
     it('sends a message and returns a message id', async () => {
       const { provider, lastReceived } = setup();
@@ -41,13 +44,26 @@ beforeAll(async () => {
 afterAll(() => mailpit?.stop());
 
 emailContract('smtp (Mailpit)', () => ({
-  provider: createSmtpEmailProvider({ url: `smtp://${mailpit.getHost()}:${mailpit.getMappedPort(1025)}`, from: 'Pipeline <no-reply@pipeline.test>' }),
+  provider: createSmtpEmailProvider({
+    url: `smtp://${mailpit.getHost()}:${mailpit.getMappedPort(1025)}`,
+    from: 'Pipeline <no-reply@pipeline.test>',
+  }),
   lastReceived: async () => {
-    const list = (await (await fetch(`${mailpitApi}/messages`)).json()) as { messages: Array<{ ID: string }> };
-    const msg = (await (await fetch(`${mailpitApi}/message/${list.messages[0]!.ID}`)).json()) as {
-      To: Array<{ Address: string }>; Subject: string; Text: string; ReplyTo: Array<{ Address: string }>;
+    const list = (await (await fetch(`${mailpitApi}/messages`)).json()) as {
+      messages: Array<{ ID: string }>;
     };
-    return { to: msg.To.map((t) => t.Address), subject: msg.Subject, text: msg.Text, replyTo: msg.ReplyTo[0]?.Address };
+    const msg = (await (await fetch(`${mailpitApi}/message/${list.messages[0]!.ID}`)).json()) as {
+      To: Array<{ Address: string }>;
+      Subject: string;
+      Text: string;
+      ReplyTo: Array<{ Address: string }>;
+    };
+    return {
+      to: msg.To.map((t) => t.Address),
+      subject: msg.Subject,
+      text: msg.Text,
+      replyTo: msg.ReplyTo[0]?.Address,
+    };
   },
 }));
 
@@ -65,9 +81,23 @@ beforeAll(async () => {
       res.setHeader('content-type', 'application/json');
       if (cfFail) {
         res.statusCode = cfFail.status;
-        return res.end(JSON.stringify({ success: false, errors: [{ code: cfFail.code, message: cfFail.message }], messages: [], result: null }));
+        return res.end(
+          JSON.stringify({
+            success: false,
+            errors: [{ code: cfFail.code, message: cfFail.message }],
+            messages: [],
+            result: null,
+          }),
+        );
       }
-      res.end(JSON.stringify({ success: true, errors: [], messages: [], result: { message_id: 'cf-msg-1', delivered: [], queued: [], permanent_bounces: [] } }));
+      res.end(
+        JSON.stringify({
+          success: true,
+          errors: [],
+          messages: [],
+          result: { message_id: 'cf-msg-1', delivered: [], queued: [], permanent_bounces: [] },
+        }),
+      );
     });
   });
   await new Promise<void>((r) => server.listen(0, r));
@@ -75,11 +105,22 @@ beforeAll(async () => {
 });
 afterAll(() => new Promise((r) => server.close(r)));
 
-const cf = () => createCloudflareEmailProvider({ accountId: 'acc123', apiToken: 'tok', from: 'no-reply@pipeline.test', baseUrl: cfBase });
+const cf = () =>
+  createCloudflareEmailProvider({
+    accountId: 'acc123',
+    apiToken: 'tok',
+    from: 'no-reply@pipeline.test',
+    baseUrl: cfBase,
+  });
 emailContract('cloudflare (REST fake)', () => ({
   provider: cf(),
   lastReceived: async () => {
-    const b = cfRequests.at(-1)!.body as { to: string | string[]; subject: string; text: string; reply_to?: string };
+    const b = cfRequests.at(-1)!.body as {
+      to: string | string[];
+      subject: string;
+      text: string;
+      reply_to?: string;
+    };
     return { to: [b.to].flat(), subject: b.subject, text: b.text, replyTo: b.reply_to };
   },
 }));
@@ -93,11 +134,15 @@ describe('cloudflare specifics', () => {
   });
   it('surfaces API errors and marks throttling as retryable', async () => {
     cfFail = { status: 429, code: 10004, message: 'email.sending.error.throttled' };
-    const err = await cf().send({ to: 'a@example.org', subject: 's', text: 't' }).catch((e) => e);
+    const err = await cf()
+      .send({ to: 'a@example.org', subject: 's', text: 't' })
+      .catch((e) => e);
     expect(err).toBeInstanceOf(CloudflareEmailError);
     expect(err.retryable).toBe(true);
     cfFail = { status: 403, code: 10204, message: 'email.sending.error.sender_not_configured' };
-    const perm = await cf().send({ to: 'a@example.org', subject: 's', text: 't' }).catch((e) => e);
+    const perm = await cf()
+      .send({ to: 'a@example.org', subject: 's', text: 't' })
+      .catch((e) => e);
     expect(perm.retryable).toBe(false);
     cfFail = null;
   });

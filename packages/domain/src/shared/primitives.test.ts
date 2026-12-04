@@ -16,8 +16,10 @@ describe('assertCan', () => {
     expect(() => assertCan(ANONYMOUS, 'test.edit', res)).toThrow(UnauthenticatedError));
   it('hides private resources as not-found', () =>
     expect(() => assertCan(other, 'test.edit', res, { hideAs: 'not_found' })).toThrow(NotFoundError));
-  it('fails closed on an unknown capability', () => expect(() => assertCan(owner, 'nope', res)).toThrow(/no policy/));
-  it('refuses duplicate policy definitions', () => expect(() => definePolicy('test.edit', () => true)).toThrow());
+  it('fails closed on an unknown capability', () =>
+    expect(() => assertCan(owner, 'nope', res)).toThrow(/no policy/));
+  it('refuses duplicate policy definitions', () =>
+    expect(() => definePolicy('test.edit', () => true)).toThrow());
 });
 
 describe('state machine', () => {
@@ -32,6 +34,10 @@ describe('state machine', () => {
   });
   it('rejects illegal transitions with a stable code', () => {
     expect(() => assertTransition(m, 'DRAFT', 'APPROVED')).toThrow(ConflictError);
-    try { assertTransition(m, 'DRAFT', 'APPROVED'); } catch (e) { expect((e as ConflictError).code).toBe('project.invalid_transition'); }
+    try {
+      assertTransition(m, 'DRAFT', 'APPROVED');
+    } catch (e) {
+      expect((e as ConflictError).code).toBe('project.invalid_transition');
+    }
   });
 });

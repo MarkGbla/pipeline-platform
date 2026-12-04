@@ -15,7 +15,11 @@ const Env = z.object({
   S3_ACCESS_KEY_ID: z.string().default('minio'),
   S3_SECRET_ACCESS_KEY: z.string().default('minio-secret'),
   S3_FORCE_PATH_STYLE: z.stringbool().default(false),
-  UPLOAD_MAX_BYTES: z.coerce.number().int().positive().default(10 * 1024 * 1024),
+  UPLOAD_MAX_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(10 * 1024 * 1024),
 
   GITHUB_APP_ID: z.string().optional(),
   GITHUB_APP_PRIVATE_KEY: z.string().optional(),
@@ -38,14 +42,30 @@ export function loadIntegrationsConfig(env: Record<string, string | undefined>) 
   };
   const ai: AiConfig =
     e.AI_PROVIDER === 'anthropic'
-      ? { provider: 'anthropic', apiKey: need(e.ANTHROPIC_API_KEY, 'ANTHROPIC_API_KEY'), reasoningModel: e.AI_REASONING_MODEL, fastModel: e.AI_FAST_MODEL }
+      ? {
+          provider: 'anthropic',
+          apiKey: need(e.ANTHROPIC_API_KEY, 'ANTHROPIC_API_KEY'),
+          reasoningModel: e.AI_REASONING_MODEL,
+          fastModel: e.AI_FAST_MODEL,
+        }
       : e.AI_PROVIDER === 'openai-compatible'
-        ? { provider: 'openai-compatible', baseUrl: need(e.OPENAI_COMPATIBLE_BASE_URL, 'OPENAI_COMPATIBLE_BASE_URL'), apiKey: e.OPENAI_COMPATIBLE_API_KEY, reasoningModel: e.AI_REASONING_MODEL, fastModel: e.AI_FAST_MODEL }
+        ? {
+            provider: 'openai-compatible',
+            baseUrl: need(e.OPENAI_COMPATIBLE_BASE_URL, 'OPENAI_COMPATIBLE_BASE_URL'),
+            apiKey: e.OPENAI_COMPATIBLE_API_KEY,
+            reasoningModel: e.AI_REASONING_MODEL,
+            fastModel: e.AI_FAST_MODEL,
+          }
         : { provider: 'mock', response: e.MOCK_AI_RESPONSE ?? '{}', delayMs: e.MOCK_AI_DELAY_MS };
   return {
     email:
       e.EMAIL_PROVIDER === 'cloudflare'
-        ? { provider: 'cloudflare' as const, accountId: need(e.CLOUDFLARE_ACCOUNT_ID, 'CLOUDFLARE_ACCOUNT_ID'), apiToken: need(e.CLOUDFLARE_EMAIL_API_TOKEN, 'CLOUDFLARE_EMAIL_API_TOKEN'), from: e.EMAIL_FROM }
+        ? {
+            provider: 'cloudflare' as const,
+            accountId: need(e.CLOUDFLARE_ACCOUNT_ID, 'CLOUDFLARE_ACCOUNT_ID'),
+            apiToken: need(e.CLOUDFLARE_EMAIL_API_TOKEN, 'CLOUDFLARE_EMAIL_API_TOKEN'),
+            from: e.EMAIL_FROM,
+          }
         : { provider: 'smtp' as const, url: e.SMTP_URL, from: e.EMAIL_FROM },
     storage: {
       endpoint: e.S3_ENDPOINT,
@@ -57,7 +77,10 @@ export function loadIntegrationsConfig(env: Record<string, string | undefined>) 
       maxUploadBytes: e.UPLOAD_MAX_BYTES,
       allowedContentTypes: ['application/pdf', 'image/png', 'image/jpeg', 'text/plain', 'text/markdown'],
     },
-    github: e.GITHUB_APP_ID && e.GITHUB_APP_PRIVATE_KEY ? { appId: e.GITHUB_APP_ID, privateKey: e.GITHUB_APP_PRIVATE_KEY.replace(/\\n/g, '\n') } : null,
+    github:
+      e.GITHUB_APP_ID && e.GITHUB_APP_PRIVATE_KEY
+        ? { appId: e.GITHUB_APP_ID, privateKey: e.GITHUB_APP_PRIVATE_KEY.replace(/\\n/g, '\n') }
+        : null,
     ai,
   };
 }

@@ -8,7 +8,7 @@ export function startOutboxRelay(c: Container, opts: { pollMs: number; log: Logg
   const tick = async () => {
     try {
       // Drain in batches while there is backlog, then wait for the next poll.
-      for (let n = 100; n === 100 && !stopped; ) {
+      for (let n = 100; n === 100 && !stopped;) {
         const r = await c.services.outboxRelay.relayBatch(100);
         n = r.published + r.failed;
         if (r.published || r.failed) opts.log.info(r, 'outbox relayed');

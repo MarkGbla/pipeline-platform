@@ -25,11 +25,20 @@ async function resolveActor(): Promise<Actor> {
   return { kind: 'user', userId: session.user.id, platformRoles: session.user.platformRoles };
 }
 
-const errorResponse = (status: number, code: string, message: string, correlationId: string, details?: unknown) =>
-  NextResponse.json<ErrorBody>({ error: { code, message, ...(details ? { details } : {}) } }, {
-    status,
-    headers: { 'x-correlation-id': correlationId },
-  });
+const errorResponse = (
+  status: number,
+  code: string,
+  message: string,
+  correlationId: string,
+  details?: unknown,
+) =>
+  NextResponse.json<ErrorBody>(
+    { error: { code, message, ...(details ? { details } : {}) } },
+    {
+      status,
+      headers: { 'x-correlation-id': correlationId },
+    },
+  );
 
 /**
  * Wraps a route handler: builds the Actor, parses params/query/body with Zod, calls one service method, and
@@ -46,21 +55,40 @@ export function apiHandler<P = unknown, Q = unknown, B = unknown>(
       const parse = <T>(schema: z.ZodType<T> | undefined, value: unknown, where: string): T => {
         if (!schema) return value as T;
         const r = schema.safeParse(value);
-        if (!r.success) throw new DomainError('VALIDATION', `request.invalid_${where}`, `Invalid ${where}`, z.treeifyError(r.error));
+        if (!r.success)
+          throw new DomainError(
+            'VALIDATION',
+            `request.invalid_${where}`,
+            `Invalid ${where}`,
+            z.treeifyError(r.error),
+          );
         return r.data;
       };
       const params = parse(schemas.params, await route.params, 'params');
       const query = parse(schemas.query, Object.fromEntries(req.nextUrl.searchParams), 'query');
-      const body = schemas.body ? parse(schemas.body, await req.json().catch(() => undefined), 'body') : (undefined as B);
+      const body = schemas.body
+        ? parse(schemas.body, await req.json().catch(() => undefined), 'body')
+        : (undefined as B);
       const actor = await resolveActor();
-      const res = await fn({ req, actor, params, query, body, services: getContainer().services, correlationId });
+      const res = await fn({
+        req,
+        actor,
+        params,
+        query,
+        body,
+        services: getContainer().services,
+        correlationId,
+      });
       const status = res.status ?? 200;
       return status === 204
         ? new NextResponse(null, { status, headers: { 'x-correlation-id': correlationId } })
         : NextResponse.json(res.body ?? null, { status, headers: { 'x-correlation-id': correlationId } });
     } catch (e) {
-      if (e instanceof DomainError) return errorResponse(ERROR_KINDS[e.kind], e.code, e.message, correlationId, e.details);
-      console.error(JSON.stringify({ level: 'error', correlationId, err: String(e), stack: (e as Error)?.stack }));
+      if (e instanceof DomainError)
+        return errorResponse(ERROR_KINDS[e.kind], e.code, e.message, correlationId, e.details);
+      console.error(
+        JSON.stringify({ level: 'error', correlationId, err: String(e), stack: (e as Error)?.stack }),
+      );
       return errorResponse(500, 'internal', 'Internal error', correlationId);
     }
   };

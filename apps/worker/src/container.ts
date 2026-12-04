@@ -1,7 +1,18 @@
 import { createAgentRuntime } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
-import { createJobService, createOutboxRelayService, createSdgService, createSummaryService, systemClock } from '@pipeline/domain';
-import { createBullJobQueue, createEmailProvider, createModels, createRedisConnection } from '@pipeline/integrations';
+import {
+  createJobService,
+  createOutboxRelayService,
+  createSdgService,
+  createSummaryService,
+  systemClock,
+} from '@pipeline/domain';
+import {
+  createBullJobQueue,
+  createEmailProvider,
+  createModels,
+  createRedisConnection,
+} from '@pipeline/integrations';
 import type { WorkerConfig } from './config';
 
 // The worker composition root: builds the Prisma client, adapters, agent runtime and services.

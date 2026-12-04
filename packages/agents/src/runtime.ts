@@ -23,7 +23,10 @@ export function createAgentRuntime(cfg: AgentRuntimeConfig) {
     // Runtime uses the DML-only role; tables are created at deploy time by `pnpm mastra:migrate`.
     disableInit: cfg.storage.disableInit ?? true,
   });
-  const summaryWorkflowDef = createSummaryWorkflow({ provider: cfg.models.provider, model: modelId(cfg.models.fast) });
+  const summaryWorkflowDef = createSummaryWorkflow({
+    provider: cfg.models.provider,
+    model: modelId(cfg.models.fast),
+  });
   const mastra = new Mastra({
     agents: { summarizer: createSummarizerAgent(cfg.models.fast) },
     workflows: { summaryWorkflow: summaryWorkflowDef },

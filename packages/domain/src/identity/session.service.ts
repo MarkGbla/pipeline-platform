@@ -9,7 +9,14 @@ export function createSessionService({ uow }: { uow: UnitOfWork }) {
       if (actor.kind !== 'user') throw new UnauthenticatedError();
       return uow.run(async (r) => {
         const revoked = await r.sessions.deleteAllForUser(actor.userId);
-        await r.audit.record({ actorKind: 'USER', actorUserId: actor.userId, action: 'session.revoke_all', targetType: 'user', targetId: actor.userId, summary: { revoked } });
+        await r.audit.record({
+          actorKind: 'USER',
+          actorUserId: actor.userId,
+          action: 'session.revoke_all',
+          targetType: 'user',
+          targetId: actor.userId,
+          summary: { revoked },
+        });
         return { revoked };
       });
     },

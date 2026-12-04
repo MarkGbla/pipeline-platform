@@ -8,7 +8,13 @@ import { getContainer } from './container';
 
 declare module 'next-auth' {
   interface Session {
-    user: { id: string; platformRoles: PlatformRole[]; name?: string | null; email?: string | null; image?: string | null };
+    user: {
+      id: string;
+      platformRoles: PlatformRole[];
+      name?: string | null;
+      email?: string | null;
+      image?: string | null;
+    };
   }
 }
 
@@ -37,7 +43,8 @@ export function buildAuthConfig(): NextAuthConfig {
     },
   ];
   // Login scopes only; repository access goes through the separate GitHub App installation.
-  if (process.env.AUTH_GITHUB_ID) providers.push(GitHub({ authorization: { params: { scope: 'read:user user:email' } } }));
+  if (process.env.AUTH_GITHUB_ID)
+    providers.push(GitHub({ authorization: { params: { scope: 'read:user user:email' } } }));
   if (process.env.AUTH_GOOGLE_ID) providers.push(Google);
 
   return {
@@ -47,7 +54,12 @@ export function buildAuthConfig(): NextAuthConfig {
     trustHost: true,
     useSecureCookies: secure,
     cookies: secure
-      ? { sessionToken: { name: '__Host-authjs.session-token', options: { httpOnly: true, sameSite: 'lax', path: '/', secure: true } } }
+      ? {
+          sessionToken: {
+            name: '__Host-authjs.session-token',
+            options: { httpOnly: true, sameSite: 'lax', path: '/', secure: true },
+          },
+        }
       : undefined,
     callbacks: {
       // Return an explicit whitelist: with database sessions the incoming object is the raw Session row
@@ -56,7 +68,13 @@ export function buildAuthConfig(): NextAuthConfig {
         const u = user as typeof user & { platformRoles?: PlatformRole[] };
         return {
           expires: session.expires,
-          user: { id: u.id, name: u.name ?? null, email: u.email ?? null, image: u.image ?? null, platformRoles: u.platformRoles ?? [] },
+          user: {
+            id: u.id,
+            name: u.name ?? null,
+            email: u.email ?? null,
+            image: u.image ?? null,
+            platformRoles: u.platformRoles ?? [],
+          },
         } as typeof session;
       },
     },
