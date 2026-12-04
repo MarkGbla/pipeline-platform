@@ -1,0 +1,20 @@
+{
+  "name": "@pipeline/worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@pipeline/contracts": "workspace:*",
+    "@pipeline/db": "workspace:*",
+    "@pipeline/domain": "workspace:*",
+    "pino": "10.4.0",
+    "tsx": "4.23.15"
+  },
+  "devDependencies": { "@pipeline/config": "workspace:*" }
+}
