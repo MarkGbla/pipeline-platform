@@ -6,6 +6,7 @@ import {
   createInvitationService,
   createProjectService,
   createAuditService,
+  createGitHubService,
   createIdentityService,
   createJobService,
   createOrganizationService,
@@ -17,7 +18,14 @@ import {
 // Subpath imports keep worker-only code (BullMQ, Mastra, AI SDK) out of the web bundle.
 import { loadIntegrationsConfig } from '@pipeline/integrations/config';
 import { createEmailProvider } from '@pipeline/integrations/email';
-import { createSecretBox, createTotp, tokens } from '@pipeline/integrations/security';
+import { createGitHubAppClient } from '@pipeline/integrations/github';
+import {
+  createGitHubWebhookVerifier,
+  createSecretBox,
+  createSigner,
+  createTotp,
+  tokens,
+} from '@pipeline/integrations/security';
 
 // The web composition root: the only place that builds the Prisma client, unit of work, adapters and services.
 function build() {
@@ -35,6 +43,16 @@ function build() {
     seal: (p) => (box ??= createSecretBox(process.env.ENCRYPTION_KEY ?? '')).seal(p),
     open: (s) => (box ??= createSecretBox(process.env.ENCRYPTION_KEY ?? '')).open(s),
   };
+  const gh = integrations.github;
+  const github = createGitHubService({
+    uow,
+    clock,
+    github: gh ? createGitHubAppClient(gh) : null,
+    // Lazy-safe: AUTH_SECRET is required by Auth.js anyway; the fallback only keeps builds working.
+    signer: createSigner(process.env.AUTH_SECRET ?? 'dev-only-insecure-signer-secret'),
+    verifier: createGitHubWebhookVerifier(gh?.webhookSecret ?? ''),
+    appSlug: gh?.slug,
+  });
   const organizations = createOrganizationService({ uow, clock, tokens, email, appUrl });
   const projects = createProjectService({ uow, clock, tokens, email, appUrl });
   return {
@@ -54,6 +72,7 @@ function build() {
       // No screener in the web process: screening runs in the worker.
       admission: createAdmissionService({ uow, clock }),
       invitations: createInvitationService({ uow, tokens, organizations, projects }),
+      github,
     },
   };
 }

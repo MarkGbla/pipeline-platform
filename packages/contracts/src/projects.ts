@@ -68,3 +68,15 @@ export const ModerationBody = z.object({
   to: z.enum(['SUSPENDED', 'APPROVED', 'ARCHIVED']),
   reason: z.string().trim().min(10).max(2000),
 });
+
+export const GitHubInstallCompleteBody = z.object({
+  state: z.string().min(10).max(2000),
+  code: z.string().min(1).max(200),
+  installationId: z.coerce.number().int().positive(),
+});
+export const LinkRepositoriesBody = z.object({
+  linkToken: z.string().min(10).max(4000),
+  repoIds: z.array(z.number().int().positive()).min(1).max(20),
+  primaryRepoId: z.number().int().positive().optional(),
+});
+export const RepositoryParams = z.object({ id: z.uuid(), repositoryId: z.uuid() });
