@@ -30,3 +30,5 @@ export * from './projects/admission.service';
 export * from './projects/invitation.service';
 export type * from './ports/eligibility-screener';
 export * from './notifications/notification.service';
+export * from './github/inventory';
+export * from './github/github.service';
