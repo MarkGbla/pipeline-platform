@@ -14,5 +14,90 @@
     "reject": "Reject draft",
     "requestFailed": "Request failed",
     "reviewFailed": "Review failed"
+  },
+  "Admin": {
+    "nav": "Admin",
+    "admissions": "Admissions",
+    "queueTitle": "Admission queue",
+    "filters": "Filters",
+    "filter": {
+      "pending": "Pending",
+      "review": "Ready for review",
+      "harm": "Harm concerns",
+      "approved": "Accepted"
+    },
+    "queueEmpty": "Nothing here.",
+    "colProject": "Project",
+    "colState": "State",
+    "colScreening": "Screening",
+    "colSubmitted": "Submitted",
+    "state": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "SCREENING": "Screening",
+      "UNDER_REVIEW": "Under review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "APPROVED": "Accepted into Pipeline",
+      "REJECTED": "Not accepted",
+      "SUSPENDED": "Suspended",
+      "ARCHIVED": "Archived"
+    },
+    "screening": {
+      "COMPLETED": "Completed",
+      "UNAVAILABLE": "Unavailable"
+    },
+    "harmFlag": "Harm concern",
+    "revision": "Revision {n}",
+    "submission": "Submission",
+    "summary": "Summary",
+    "category": "Category",
+    "problem": "Problem",
+    "intendedUsers": "Intended users",
+    "maturity": "Maturity",
+    "license": "License",
+    "sdgs": "SDGs",
+    "attestation": "Owner attestation",
+    "screeningTitle": "AI screening",
+    "screeningAdvisory": "Advisory only. The decision is yours.",
+    "screeningPending": "Screening has not finished yet.",
+    "screeningUnavailable": "Screening was unavailable (AI off or failed). Review the submission directly.",
+    "section": {
+      "publicPurpose": "Public purpose",
+      "sdgRelevance": "SDG relevance",
+      "maturity": "Maturity",
+      "openSourceIntent": "Open-source intent",
+      "ownershipSignals": "Ownership",
+      "harmfulUseConcerns": "Harmful-use concerns",
+      "dpgPathway": "Path toward the DPG Standard"
+    },
+    "confidence": {
+      "low": "low confidence",
+      "medium": "medium confidence",
+      "high": "high confidence"
+    },
+    "missing": "Missing evidence: {items}",
+    "history": "Review history",
+    "historyEmpty": "No decisions yet.",
+    "decision": {
+      "APPROVE": "Accept",
+      "REQUEST_CHANGES": "Request changes",
+      "REJECT": "Reject",
+      "ESCALATE": "Escalate"
+    },
+    "decide": "Decision",
+    "rationaleRequired": "Rationale (required, shared with the owner)",
+    "rationaleOptional": "Note to the owner (optional)",
+    "approveNote": "Accepting means \"Accepted into Pipeline\". It is not DPG recognition or certification.",
+    "submitDecision": "Record decision",
+    "moderation": "Moderation",
+    "moderationReason": "Reason (required, shared with the owner)",
+    "suspend": "Suspend",
+    "reinstate": "Reinstate",
+    "archive": "Archive",
+    "actionFailed": "That did not work ({code}).",
+    "stepUpPrompt": "This action needs a fresh check. Enter the 6-digit code from your authenticator app.",
+    "stepUpCode": "Authenticator code",
+    "stepUpSubmit": "Verify",
+    "stepUpFailed": "Verification failed ({code})."
   }
 }
