@@ -1,3 +1,5 @@
 export * from './errors';
 export * from './sdg';
 export * from './jobs';
+export * from './identity';
+export * from './orgs';
