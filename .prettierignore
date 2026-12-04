@@ -3,3 +3,4 @@ packages/db/src/generated
 docs/architecture/stack-diagram
 *.md
 packages/dpg-standard/upstream/
+next-env.d.ts
