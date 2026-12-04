@@ -1,0 +1,18 @@
+{
+  "Home": {
+    "title": "Pipeline",
+    "summary": "Reference slice: {count, plural, one {# SDG} other {# SDGs}} loaded through service → repository.",
+    "tryDemo": "Try the job flow demo"
+  },
+  "Demo": {
+    "title": "Job flow demo",
+    "description": "Web → outbox → worker → Mastra structured workflow → human review → result, polled from the job API.",
+    "textLabel": "Text to summarize",
+    "submit": "Summarize",
+    "status": "Status: {status} · {attempts, plural, one {# attempt} other {# attempts}}",
+    "approve": "Approve draft",
+    "reject": "Reject draft",
+    "requestFailed": "Request failed",
+    "reviewFailed": "Review failed"
+  }
+}
