@@ -1,14 +1,20 @@
 import 'server-only';
 import { createAuthAdapter, createPrismaClient, createUnitOfWork } from '@pipeline/db';
 import {
+  createAccessService,
+  createAuditService,
+  createIdentityService,
   createJobService,
+  createOrganizationService,
   createSdgService,
-  createSessionService,
   createSummaryService,
+  systemClock,
+  type SecretBox,
 } from '@pipeline/domain';
 // Subpath imports keep worker-only code (BullMQ, Mastra, AI SDK) out of the web bundle.
 import { loadIntegrationsConfig } from '@pipeline/integrations/config';
 import { createEmailProvider } from '@pipeline/integrations/email';
+import { createSecretBox, createTotp, tokens } from '@pipeline/integrations/security';
 
 // The web composition root: the only place that builds the Prisma client, unit of work, adapters and services.
 function build() {
@@ -17,16 +23,28 @@ function build() {
   const integrations = loadIntegrationsConfig(process.env);
   const prisma = createPrismaClient(url);
   const uow = createUnitOfWork(prisma);
+  const clock = systemClock;
+  const email = createEmailProvider(integrations.email);
+  const appUrl = process.env.AUTH_URL ?? 'http://localhost:3000';
+  // Lazy, so a missing ENCRYPTION_KEY only breaks TOTP, not every request.
+  let box: SecretBox | undefined;
+  const secretBox: SecretBox = {
+    seal: (p) => (box ??= createSecretBox(process.env.ENCRYPTION_KEY ?? '')).seal(p),
+    open: (s) => (box ??= createSecretBox(process.env.ENCRYPTION_KEY ?? '')).open(s),
+  };
   return {
     prisma,
     uow,
     authAdapter: createAuthAdapter(prisma),
-    email: createEmailProvider(integrations.email),
+    email,
     services: {
       sdgs: createSdgService({ uow }),
       jobs: createJobService({ uow }),
-      sessions: createSessionService({ uow }),
       summaries: createSummaryService({ uow }),
+      identity: createIdentityService({ uow, clock, totp: createTotp(), secretBox }),
+      access: createAccessService({ uow, clock }),
+      audit: createAuditService({ uow }),
+      organizations: createOrganizationService({ uow, clock, tokens, email, appUrl }),
     },
   };
 }

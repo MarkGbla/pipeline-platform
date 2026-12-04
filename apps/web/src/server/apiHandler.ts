@@ -1,9 +1,9 @@
 import 'server-only';
 import { ERROR_KINDS, type ErrorBody } from '@pipeline/contracts';
-import { ANONYMOUS, DomainError, type Actor } from '@pipeline/domain';
+import { DomainError, type Actor, type RequestMeta } from '@pipeline/domain';
+import { createHash } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { auth } from './auth';
 import { getContainer, type Container } from './container';
 
 type Schemas<P, Q, B> = { params?: z.ZodType<P>; query?: z.ZodType<Q>; body?: z.ZodType<B> };
@@ -15,14 +15,33 @@ type Ctx<P, Q, B> = {
   body: B;
   services: Container['services'];
   correlationId: string;
+  meta: RequestMeta;
 };
 type Result = { status?: number; body?: unknown };
 
-/** Session → Actor. Roles come from the database session, so a role change applies on the next request. */
-async function resolveActor(): Promise<Actor> {
-  const session = await auth();
-  if (!session?.user?.id) return ANONYMOUS;
-  return { kind: 'user', userId: session.user.id, platformRoles: session.user.platformRoles };
+// Auth.js database-session cookie (the `__Host-` name is used on HTTPS, see auth.ts).
+const SESSION_COOKIES = ['__Host-authjs.session-token', 'authjs.session-token'];
+
+/** Session cookie → Actor, re-read from the database on every request (revocation, roles, step-up, suspension). */
+const resolveActor = (req: NextRequest): Promise<Actor> =>
+  getContainer().services.identity.actorForSessionToken(
+    SESSION_COOKIES.map((n) => req.cookies.get(n)?.value).find(Boolean),
+  );
+
+/** Audit metadata. The IP is stored only as a keyed hash. */
+function requestMeta(req: NextRequest, correlationId: string): RequestMeta {
+  const ip =
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? req.headers.get('x-real-ip') ?? undefined;
+  return {
+    correlationId,
+    ipHash: ip
+      ? createHash('sha256')
+          .update(`${process.env.AUTH_SECRET ?? ''}:${ip}`)
+          .digest('hex')
+          .slice(0, 32)
+      : undefined,
+    userAgent: req.headers.get('user-agent')?.slice(0, 300) ?? undefined,
+  };
 }
 
 const errorResponse = (
@@ -69,7 +88,7 @@ export function apiHandler<P = unknown, Q = unknown, B = unknown>(
       const body = schemas.body
         ? parse(schemas.body, await req.json().catch(() => undefined), 'body')
         : (undefined as B);
-      const actor = await resolveActor();
+      const actor = await resolveActor(req);
       const res = await fn({
         req,
         actor,
@@ -78,6 +97,7 @@ export function apiHandler<P = unknown, Q = unknown, B = unknown>(
         body,
         services: getContainer().services,
         correlationId,
+        meta: requestMeta(req, correlationId),
       });
       const status = res.status ?? 200;
       return status === 204
