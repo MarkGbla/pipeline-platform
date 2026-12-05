@@ -3,7 +3,7 @@ import { createPrismaClient } from '../src/client';
 
 /**
  * Runs after the end-to-end tests (apps/web/e2e/teardown.ts) so a local database isn't left full of test data:
- * deletes the projects the journey test registers and hides the fixture project from public pages.
+ * deletes the projects and accounts the journey tests create and hides the fixture project from public pages.
  * e2e-fixture.ts makes it public again before the next run. Local databases only.
  */
 const url = process.env.MIGRATE_DATABASE_URL ?? process.env.DATABASE_URL ?? '';
@@ -29,5 +29,11 @@ await prisma.$transaction([
   prisma.project.deleteMany({ where: { id: { in: ids } } }),
 ]);
 await prisma.project.updateMany({ where: { slug: 'e2e-water' }, data: { visibility: 'UNLISTED' } });
-console.log(`e2e cleanup: removed ${ids.length} journey project(s), hid the fixture project`);
+// Accounts the magic-link journey creates (journey-<timestamp>@e2e.test); sessions and links go with them.
+const { count: accounts } = await prisma.user.deleteMany({
+  where: { email: { startsWith: 'journey-', endsWith: '@e2e.test' } },
+});
+console.log(
+  `e2e cleanup: removed ${ids.length} journey project(s) and ${accounts} journey account(s), hid the fixture project`,
+);
 await prisma.$disconnect();
