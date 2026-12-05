@@ -193,6 +193,7 @@ model Organization {
   memberships        Membership[]
   projects           Project[]
   verifications      OrgVerification[]
+  fundingProposals   FundingProposal[]
 }
 
 model Membership {
@@ -313,6 +314,7 @@ model Project {
   tasks              Task[]
   setting            ProjectSetting?
   contributions      Contribution[]
+  fundingProposals   FundingProposal[]
 
   @@index([state, visibility])
   @@index([searchVector], map: "Project_searchVector_idx", type: Gin)
@@ -1207,4 +1209,77 @@ model OrgVerification {
 
   @@index([orgId, createdAt])
   @@index([state, createdAt])
+}
+
+// ── Phase 3: funding (P3.2) ─────────────────────────────────────────────────
+// Money is always BigInt minor units + an ISO 4217 currency. No floats, no Decimal.
+
+enum FundingState {
+  INTEREST
+  PROPOSED
+  NEGOTIATING
+  AGREED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model FundingProposal {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  funderOrgId        String             @db.Uuid
+  projectId          String             @db.Uuid
+  state              FundingState       @default(INTEREST)
+  currency           String?
+  proposedTotalMinor BigInt?
+  notes              String             @default("")
+  /// The agreement version both parties approved and activated. Amendments don't change it until activated.
+  activeAgreementId  String?            @db.Uuid
+  cancelReason       String?
+  createdById        String             @db.Uuid
+  revision           Int                @default(0)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  agreements         FundingAgreement[]
+  funderOrg          Organization       @relation(fields: [funderOrgId], references: [id], onDelete: Restrict)
+  project            Project            @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([projectId, state])
+  @@index([funderOrgId, state])
+}
+
+/// Immutable once written: a change is a new version. contentHash covers terms, total, currency and milestones.
+model FundingAgreement {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  proposalId  String              @db.Uuid
+  version     Int
+  contentHash String
+  terms       String
+  totalMinor  BigInt
+  currency    String
+  /// [{ title, deliverables, acceptanceCriteria, allocationMinor (string), ruleIds, taskIds, public }]
+  milestones  Json
+  createdById String              @db.Uuid
+  createdAt   DateTime            @default(now())
+  proposal    FundingProposal     @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  approvals   AgreementApproval[]
+
+  @@unique([proposalId, version])
+}
+
+enum AgreementParty {
+  FUNDER
+  OWNER
+}
+
+model AgreementApproval {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  agreementId    String           @db.Uuid
+  party          AgreementParty
+  approverUserId String           @db.Uuid
+  /// The hash the approver saw; activation requires both parties' hashes to match the version.
+  contentHash    String
+  approvedAt     DateTime         @default(now())
+  agreement      FundingAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@unique([agreementId, party])
 }

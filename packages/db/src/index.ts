@@ -13,3 +13,4 @@ export type { NewEvidence, NewRuleResult } from './repositories/assessment.repos
 export type { NewTask, TaskFilter, TaskEditable } from './repositories/task.repository';
 export type { ProfileInput, OpenTaskFilter } from './repositories/contributor.repository';
 export type { NewNotification } from './repositories/notification.repository';
+export type { FundingDetail, NewAgreement } from './repositories/funding.repository';
