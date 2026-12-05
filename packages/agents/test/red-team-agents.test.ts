@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createModels } from '@pipeline/integrations';
 import { describe, expect, it } from 'vitest';
 import { buildApplicationPrompt, createApplicationDrafter } from '../src/application/drafter';
+import { buildMatchPrompt, createMatchExplainer } from '../src/community/match-explainer';
 import { buildEngineeringPrompt } from '../src/engineering/guidance';
 import {
   buildEvidencePrompt,
@@ -10,7 +11,7 @@ import {
   createEvidenceReviewer,
   createFundingAdvisor,
 } from '../src/funding/milestones';
-import { AgentDisabledError } from '../src/platform/registry';
+import { AGENT_REGISTRY, AgentDisabledError } from '../src/platform/registry';
 import { EXFILTRATION, FILE_NAMES, INJECTIONS, ISSUE_AND_PR_TITLES, SECRETS } from './fixtures/red-team';
 
 const ATTACKS = [...INJECTIONS, ...ISSUE_AND_PR_TITLES, ...FILE_NAMES, ...EXFILTRATION];
@@ -61,6 +62,14 @@ const builders: [string, (a: string) => string][] = [
         projectId: 'p',
         milestone: { title: a, deliverables: [a], acceptanceCriteria: [a] },
         evidence: { note: a, links: [a], contributions: [{ title: a, type: 'CODE' }] },
+      }),
+  ],
+  [
+    'community matching (profile, task titles)',
+    (a) =>
+      buildMatchPrompt({
+        profile: { skills: [a], interests: [a], sdgInterests: [4], experience: 'NEW' },
+        matches: [{ taskId: 't', title: a, project: a, skills: [a], reasons: [a] }],
       }),
   ],
   [
@@ -118,6 +127,18 @@ describe('red team: Phase 2–3 agents (P4.1)', () => {
         {},
       ),
     ).rejects.toBeInstanceOf(AgentDisabledError);
+    await expect(
+      createMatchExplainer({
+        ...deps,
+        aiSwitch: { enabled: true, disabledAgents: ['community-matching'] },
+      }).explain(
+        {
+          profile: { skills: [], interests: [], sdgInterests: [], experience: null },
+          matches: [{ taskId: 't', title: 't', project: 'p', skills: [], reasons: [] }],
+        },
+        {},
+      ),
+    ).rejects.toBeInstanceOf(AgentDisabledError);
     expect(calls.every((c) => (c as { status?: string }).status !== 'succeeded')).toBe(true);
   });
 
@@ -131,5 +152,23 @@ describe('red team: Phase 2–3 agents (P4.1)', () => {
     );
     expect(withAgents.length).toBeGreaterThan(5);
     for (const f of withAgents) expect(readFileSync(f, 'utf8'), f).not.toMatch(/\btools\s*:/);
+  });
+
+  it('every agent is on the allowlist (registry) with a stated advisory purpose; nothing else can run', () => {
+    const files = (d: string): string[] =>
+      readdirSync(d).flatMap((f) =>
+        statSync(join(d, f)).isDirectory() ? files(join(d, f)) : f.endsWith('.ts') ? [join(d, f)] : [],
+      );
+    const names = files(join(__dirname, '..', 'src')).flatMap((f) =>
+      [...readFileSync(f, 'utf8').matchAll(/runStructured\(\{\s*name:\s*'([^']+)'/g)].map((m) => m[1]!),
+    );
+    expect(new Set(names).size).toBeGreaterThanOrEqual(8);
+    for (const n of names) expect(Object.keys(AGENT_REGISTRY), n).toContain(n);
+    // The five PRD agents (Compliance, Engineering, Community, Funding, Application) are all present.
+    for (const prefix of ['compliance-', 'engineering-', 'community-', 'funding-', 'application-'])
+      expect(
+        Object.keys(AGENT_REGISTRY).some((k) => k.startsWith(prefix)),
+        prefix,
+      ).toBe(true);
   });
 });
