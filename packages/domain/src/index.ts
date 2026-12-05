@@ -61,3 +61,4 @@ export * from './funding/funding.service';
 export type * from './ports/funding-advisor';
 export * from './funding/milestone-state';
 export * from './funding/milestone.service';
+export * from './funding/reward.service';

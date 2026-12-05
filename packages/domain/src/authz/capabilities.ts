@@ -23,5 +23,6 @@ export const CAPABILITIES = [
   'moderation.decide',
   'admin.jobs.manage',
   'org.verify',
+  'project.sponsorship',
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
