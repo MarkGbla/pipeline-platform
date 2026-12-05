@@ -1,5 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { MEDIA_LIMIT, createProjectMediaService, type ImageNormalizer, type ObjectStorage } from '../src';
+import {
+  MEDIA_LIMIT,
+  createProjectMediaService,
+  thumbKey,
+  type ImageNormalizer,
+  type ObjectStorage,
+} from '../src';
 import { startHarness, type Harness } from './harness';
 
 let h: Harness;
@@ -10,11 +16,12 @@ const storage: ObjectStorage = {
   },
   put: async (key, body) => void objects.set(key, body),
   presignDownload: async (key) => `memory://${key}`,
-  head: async () => null,
+  head: async (key) => (objects.has(key) ? {} : null),
   delete: async (key) => void objects.delete(key),
 };
 const images: ImageNormalizer = {
-  normalize: async (input) => {
+  normalize: async (input, opts) => {
+    if (opts?.maxEdge) return { bytes: new Uint8Array([9]), width: 640, height: 400 }; // thumbnail of clean bytes
     if (input[0] !== 0x89) throw new Error('not an image');
     return { bytes: new Uint8Array([1, 2, 3]), width: 1600, height: 1000 };
   },
@@ -52,7 +59,9 @@ describe('project showcase media', () => {
       height: 1000,
       position: 0,
     });
-    expect(objects.size).toBe(1);
+    expect(objects.size).toBe(2); // the image and its thumbnail
+    const [full] = [...objects.keys()].filter((k) => !k.endsWith('-thumb.webp'));
+    expect(objects.has(thumbKey(full!))).toBe(true);
 
     await svc.update(owner, id, m.id, { caption: 'Sign-up', position: 3 });
     const listed = await svc.listForOwner(owner, id);
@@ -61,6 +70,7 @@ describe('project showcase media', () => {
 
     // Public serving only while the project is public.
     expect(await svc.servingKey(m.id)).toMatch(/^projects\/.+\.webp$/);
+    expect(await svc.servingKey(m.id, 'thumb')).toMatch(/-thumb\.webp$/);
     await h.prisma.project.update({ where: { id }, data: { visibility: 'UNLISTED' } });
     expect(await svc.servingKey(m.id)).toBeNull();
 
