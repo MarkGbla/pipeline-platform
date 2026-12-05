@@ -1,23 +1,120 @@
 {
   "Home": {
-    "headline": "Help open projects become digital public goods.",
-    "lede": "Pipeline assesses open-source projects against the Digital Public Goods Standard, shows owners what is missing, and connects them with contributors and funders.",
-    "explore": "Explore projects",
+    "headline": "Get your open-source project ready to be a <em>digital public good</em>.",
+    "lede": "Pipeline checks your repository against the nine indicators of the Digital Public Goods Standard, tells you in plain words what's missing, and helps you find people to fix it.",
     "register": "Register a project",
-    "howTitle": "How it works",
-    "step1": {
-      "title": "Register",
-      "body": "Describe your project, link its GitHub repository and the SDGs it advances."
+    "explore": "Explore projects",
+    "trust": "Free and open source. Built by Christex Foundation.",
+    "hero": {
+      "example": "Example",
+      "project": "Community clinic records",
+      "checking": "Checking the repository against the DPG Standard…",
+      "done": "Assessment finished",
+      "replay": "Run again",
+      "met": "met",
+      "footnote": "Internal readiness, not DPG certification.",
+      "MET": "Met",
+      "PARTIAL": "Partly met",
+      "HUMAN": "Needs a person"
     },
-    "step2": {
-      "title": "Get assessed",
-      "body": "After review, Pipeline checks your project against the nine DPG indicators and lists concrete next steps."
+    "howTitle": "How a project moves through Pipeline",
+    "howLede": "Five steps. Your dashboard shows which one you're on and what to do next.",
+    "stages": {
+      "register": {
+        "title": "Register",
+        "body": "Describe the project, link the GitHub repository and pick the goals it serves."
+      },
+      "review": {
+        "title": "Review",
+        "body": "Someone on the Pipeline team checks that it fits. You get a decision with reasons."
+      },
+      "assess": {
+        "title": "Assess",
+        "body": "Pipeline reads the repository and scores it against all nine indicators."
+      },
+      "improve": {
+        "title": "Improve",
+        "body": "Each gap becomes a task. Contributors pick them up, and every push is checked again."
+      },
+      "apply": {
+        "title": "Apply",
+        "body": "Pipeline drafts the application from your evidence. You review it and send it."
+      }
     },
-    "step3": {
-      "title": "Close the gaps",
-      "body": "Track readiness on your dashboard and reassess as you improve."
+    "standardTitle": "What the DPG Standard asks for",
+    "standardBody": "The Digital Public Goods Alliance keeps a registry of open projects that help reach the Sustainable Development Goals. To get listed, a project has to meet nine indicators. None of them is hard on its own, but they're spread across licenses, docs and policies, and it's easy to miss one. Pipeline checks each against your repository.",
+    "standardLink": "Read the full standard",
+    "indicators": {
+      "1": "Say which Sustainable Development Goals the project helps with, and how.",
+      "2": "Use an approved open license: OSI for code, Creative Commons for content, Open Data Commons for data.",
+      "3": "Make it public who owns the project and its name.",
+      "4": "If the project needs closed software to run, show that an open alternative works too.",
+      "5": "Write docs good enough for a stranger to install it and run it.",
+      "6": "Let people export non-personal data in an open format.",
+      "7": "Protect personal data and follow the laws that apply where you work.",
+      "8": "Follow open standards and good engineering practice.",
+      "9": "Think ahead about misuse: keep data safe, deal with harmful content and protect people from harassment."
     },
-    "latest": "Recently accepted"
+    "rolesTitle": "Not a maintainer? There's work here for you too.",
+    "contributors": {
+      "label": "For contributors",
+      "title": "Find work that counts",
+      "body": "Every task comes from a real gap in a project's readiness: a missing license file, setup docs nobody can follow, a privacy policy that was never written. Pick one that fits your skills. When the maintainer accepts your work, it goes on your public profile.",
+      "cta": "Browse open tasks"
+    },
+    "funders": {
+      "label": "For funders",
+      "title": "Fund progress you can check",
+      "body": "Verified organizations can back a project in milestones tied to the indicators. A milestone is approved only when the evidence is there. Pipeline records the commitment; the money moves outside the platform.",
+      "cta": "Find projects to fund"
+    },
+    "latest": "Projects on Pipeline",
+    "seeAll": "See all projects",
+    "limitsTitle": "What Pipeline won't do",
+    "limits": {
+      "certify": {
+        "title": "It won't certify you",
+        "body": "Only the Digital Public Goods Alliance decides who gets listed. Our readiness score is an estimate to help you prepare."
+      },
+      "money": {
+        "title": "It won't hold money",
+        "body": "Funding is recorded as commitments and milestones. Payments happen between you and the funder."
+      },
+      "submit": {
+        "title": "It won't apply for you",
+        "body": "Pipeline drafts the application. You read it, change what you like and submit it yourself."
+      }
+    },
+    "openSource": "Pipeline is open source under the MIT license, and we hold it to the same standard it checks. <link>Read the code on GitHub</link>.",
+    "faqTitle": "Questions",
+    "faq": {
+      "what": {
+        "q": "What is Pipeline?",
+        "a": "A free tool that helps open-source projects get ready to apply to the Digital Public Goods Registry. It checks your project against the DPG Standard, explains what is missing and connects you with contributors and funders who can help."
+      },
+      "who": {
+        "q": "Who is it for?",
+        "a": "People who run open projects that serve the public: software, data, content or AI models. Also developers, designers and writers looking for useful work, and organizations that want to fund it."
+      },
+      "certify": {
+        "q": "Does Pipeline certify my project?",
+        "a": "No. Pipeline gives you an internal readiness score. Only the Digital Public Goods Alliance decides whether a project is recognized. Pipeline prepares a draft application, and you submit it yourself."
+      },
+      "contribute": {
+        "q": "How can I contribute?",
+        "a": "Sign in, add your skills and browse the open tasks. Each one comes from a real gap in a project's readiness, so the work matters. When a maintainer accepts it, it's recorded on your public profile."
+      },
+      "registry": {
+        "q": "What is the DPG Registry?",
+        "a": "A public list of digital public goods kept by the Digital Public Goods Alliance. To be listed, a project has to meet the nine indicators of the DPG Standard and pass the Alliance's own review."
+      },
+      "openSource": {
+        "q": "Why does it have to be open source?",
+        "a": "Anyone can use, study, change and share open-source work. The DPG Standard requires it, and it means a tool built for one country can be picked up in another without starting from scratch."
+      }
+    },
+    "closeTitle": "Start with your repository.",
+    "closeBody": "Register your project. Once it's accepted, you get a first assessment and a list of what to do next."
   },
   "Demo": {
     "title": "Job flow demo",
@@ -148,7 +245,9 @@
     "skip": "Skip to content",
     "tasks": "Tasks",
     "inbox": "Inbox",
-    "unread": "unread"
+    "unread": "unread",
+    "menu": "Menu",
+    "register": "Register a project"
   },
   "Status": {
     "MET": "Met",
@@ -1319,5 +1418,21 @@
     "complete": "Mark done",
     "completeDeletion": "Delete and anonymize",
     "reject": "Decline"
+  },
+  "Footer": {
+    "blurb": "Helping open-source projects meet the Digital Public Goods Standard.",
+    "product": "Product",
+    "explore": "Explore projects",
+    "tasks": "Open tasks",
+    "register": "Register a project",
+    "about": "About",
+    "aboutPipeline": "About Pipeline",
+    "guidelines": "Community guidelines",
+    "source": "Source code",
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "owner": "© Christex Foundation. MIT licensed.",
+    "notCertified": "Pipeline readiness is an internal estimate, not DPG certification."
   }
 }
