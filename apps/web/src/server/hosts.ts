@@ -1,0 +1,46 @@
+/**
+ * Admin subdomain (ADMIN_HOST, e.g. `admin.pipeline.example` or `admin.localhost:3000`). Unset: admin lives at /admin
+ * on the main host, as before. Set: the admin area and admin API only answer on that host, and it has its own sign-in
+ * (session cookies are host-only), so a main-site session never reaches admin pages.
+ */
+/** `authUrl`: AUTH_URL is set, so Auth.js pins every link to it and the Host header can't redirect sign-in links. */
+export type Hosts = { app: URL | null; admin: string | null; authUrl: boolean };
+
+export function hostsFromEnv(env: Record<string, string | undefined> = process.env): Hosts {
+  const raw = env.APP_URL ?? env.AUTH_URL;
+  return {
+    app: raw ? new URL(raw) : null,
+    admin: env.ADMIN_HOST?.trim().toLowerCase() || null,
+    authUrl: !!env.AUTH_URL,
+  };
+}
+
+/**
+ * Hosts we answer on whenever Auth.js trusts the Host header (no AUTH_URL): the main site and the admin host.
+ * Anything else could make sign-in emails link to an attacker's domain.
+ */
+export const allowedHosts = (h: Hosts) =>
+  h.app && !h.authUrl ? [h.app.host, ...(h.admin ? [h.admin] : [])] : null;
+
+const ADMIN_HOST_PATHS = ['/admin', '/api/', '/signin', '/account'];
+
+export type Route = { kind: 'next' } | { kind: 'redirect'; url: string } | { kind: 'deny'; status: number };
+
+export function routeForHost(h: Hosts, host: string | null, path: string, search = ''): Route {
+  const allowed = allowedHosts(h);
+  const here = (host ?? '').toLowerCase();
+  if (allowed && !allowed.includes(here)) return { kind: 'deny', status: 421 }; // misdirected: not a host we serve
+  if (!h.admin || !h.app) return { kind: 'next' };
+  const adminOrigin = `${h.app.protocol}//${h.admin}`;
+  if (here === h.admin) {
+    if (path === '/') return { kind: 'redirect', url: `${adminOrigin}/admin/admissions` };
+    if (ADMIN_HOST_PATHS.some((p) => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`)))
+      return { kind: 'next' };
+    // Not a redirect to the main site: Next.js makes same-origin-looking redirects relative, which can loop locally.
+    return { kind: 'deny', status: 404 };
+  }
+  if (path.startsWith('/api/v1/admin/') || path === '/api/v1/admin') return { kind: 'deny', status: 404 };
+  if (path === '/admin' || path.startsWith('/admin/'))
+    return { kind: 'redirect', url: `${adminOrigin}${path}${search}` };
+  return { kind: 'next' };
+}

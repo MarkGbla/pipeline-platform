@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { hostsFromEnv, routeForHost } from './server/hosts';
 
 /**
  * P4.1: per-request CSP nonce plus secure headers, and an Origin check on state-changing API calls.
@@ -45,6 +46,18 @@ export function crossSite(req: Pick<NextRequest, 'method' | 'headers' | 'nextUrl
 }
 
 export function proxy(req: NextRequest) {
+  const route = routeForHost(
+    hostsFromEnv(),
+    req.headers.get('x-forwarded-host') ?? req.headers.get('host'),
+    req.nextUrl.pathname,
+    req.nextUrl.search,
+  );
+  if (route.kind === 'redirect') return NextResponse.redirect(route.url, 307);
+  if (route.kind === 'deny')
+    return NextResponse.json(
+      { error: { code: route.status === 421 ? 'host.unknown' : 'not_found' } },
+      { status: route.status },
+    );
   if (crossSite(req))
     return NextResponse.json(
       { error: { code: 'csrf.origin', message: 'Cross-site request refused' } },
