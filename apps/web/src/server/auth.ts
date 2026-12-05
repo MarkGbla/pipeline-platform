@@ -1,6 +1,5 @@
 import { hashIp } from './apiHandler';
 import 'server-only';
-import type { PlatformRole } from '@pipeline/domain';
 import NextAuth, { type NextAuthConfig } from 'next-auth';
 import GitHub from 'next-auth/providers/github';
 import Google from 'next-auth/providers/google';
@@ -11,7 +10,6 @@ declare module 'next-auth' {
   interface Session {
     user: {
       id: string;
-      platformRoles: PlatformRole[];
       name?: string | null;
       email?: string | null;
       image?: string | null;
@@ -85,7 +83,7 @@ export function buildAuthConfig(): NextAuthConfig {
       // Return an explicit whitelist: with database sessions the incoming object is the raw Session row
       // (including sessionToken), which must never reach /api/auth/session or the client.
       session({ session, user }) {
-        const u = user as typeof user & { platformRoles?: PlatformRole[] };
+        const u = user;
         return {
           expires: session.expires,
           user: {
@@ -93,7 +91,6 @@ export function buildAuthConfig(): NextAuthConfig {
             name: u.name ?? null,
             email: u.email ?? null,
             image: u.image ?? null,
-            platformRoles: u.platformRoles ?? [],
           },
         } as typeof session;
       },
