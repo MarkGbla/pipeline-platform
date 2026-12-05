@@ -90,6 +90,7 @@ const daily = setInterval(() => {
     ...(new Date().getUTCDay() === 1 ? [c.services.notifications.digest('WEEKLY')] : []),
     c.uow.run((r) => r.rateLimits.prune(new Date(Date.now() - 2 * DAY_MS))),
     c.services.assistant.purgeExpired(),
+    c.services.retention.purge(),
   ];
   Promise.all(jobs)
     .then((r) => logger.info({ r }, 'daily jobs done'))
