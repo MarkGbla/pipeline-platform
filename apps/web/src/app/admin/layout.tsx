@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 /** Only platform admins and moderators see the admin area; everyone else gets a 404. Services still enforce RBAC. */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const actor = await currentActor();
-  if (actor.kind !== 'user') redirect('/api/auth/signin?callbackUrl=/admin/admissions');
+  if (actor.kind !== 'user') redirect('/signin?callbackUrl=/admin/admissions');
   if (actor.platformRoles.length === 0) notFound();
   const t = await getTranslations('Admin');
   return (
@@ -17,6 +17,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <nav aria-label={t('nav')} className="mb-6 flex gap-4 border-b pb-3 text-sm">
         <Link href="/admin/admissions" className="font-medium hover:underline">
           {t('admissions')}
+        </Link>
+        <Link href="/admin/audit" className="font-medium hover:underline">
+          {t('audit')}
         </Link>
       </nav>
       {children}

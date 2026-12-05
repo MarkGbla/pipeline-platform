@@ -8,7 +8,7 @@ import { api, ApiError } from '@/lib/api';
 import { StepUp } from '../../step-up';
 
 /** Runs an admin action; if the session needs step-up, asks for the code and retries once. */
-function useAdminAction() {
+export function useAdminAction() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<(() => Promise<void>) | null>(null);
@@ -155,5 +155,122 @@ export function ModerationForm({ projectId, state }: { projectId: string; state:
       </div>
       {stepUp}
     </section>
+  );
+}
+
+export function VerifyAnswer({ projectId, questionId }: { projectId: string; questionId: string }) {
+  const t = useTranslations('Admin');
+  const { run, error, busy, stepUp } = useAdminAction();
+  return (
+    <span className="inline-flex flex-col gap-1">
+      <Button
+        size="xs"
+        variant="outline"
+        disabled={busy}
+        onClick={() =>
+          void run(() =>
+            api(`/api/v1/admin/projects/${projectId}/answers/${questionId}/verify`, { method: 'POST' }),
+          )
+        }
+      >
+        {t('verify')}
+      </Button>
+      {error && (
+        <span role="alert" className="text-xs text-destructive">
+          {t('actionFailed', { code: error })}
+        </span>
+      )}
+      {stepUp}
+    </span>
+  );
+}
+
+const OVERRIDE_STATUSES = ['MET', 'PARTIAL', 'NOT_MET', 'HUMAN_VERIFICATION_REQUIRED'] as const;
+
+export function OverrideRule({
+  ruleResultId,
+  evidence,
+}: {
+  ruleResultId: string;
+  evidence: { id: string; ref: string }[];
+}) {
+  const t = useTranslations('Admin');
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<(typeof OVERRIDE_STATUSES)[number]>('MET');
+  const [rationale, setRationale] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const { run, error, busy, stepUp } = useAdminAction();
+  if (!open)
+    return (
+      <Button size="xs" variant="ghost" onClick={() => setOpen(true)}>
+        {t('override')}
+      </Button>
+    );
+  return (
+    <form
+      className="mt-2 space-y-2 rounded-md border p-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void run(() =>
+          api(`/api/v1/admin/rule-results/${ruleResultId}/override`, {
+            method: 'POST',
+            body: { status, rationale, evidenceIds: picked },
+          }),
+        );
+      }}
+    >
+      <label className="block text-xs">
+        {t('overrideStatus')}
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value as typeof status)}
+          className="ml-2 rounded border bg-background px-1"
+        >
+          {OVERRIDE_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </label>
+      <fieldset className="text-xs">
+        <legend>{t('overrideEvidence')}</legend>
+        {evidence.length === 0 && <p className="text-muted-foreground">{t('noEvidence')}</p>}
+        {evidence.map((ev) => (
+          <label key={ev.id} className="mr-3 inline-flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={picked.includes(ev.id)}
+              onChange={(e) =>
+                setPicked(e.target.checked ? [...picked, ev.id] : picked.filter((x) => x !== ev.id))
+              }
+            />
+            {ev.ref}
+          </label>
+        ))}
+      </fieldset>
+      <label htmlFor={`${id}-r`} className="block text-xs">
+        {t('rationaleRequired')}
+      </label>
+      <textarea
+        id={`${id}-r`}
+        value={rationale}
+        onChange={(e) => setRationale(e.target.value)}
+        minLength={10}
+        required
+        rows={2}
+        className="w-full rounded-md border bg-background p-1 text-xs"
+      />
+      {error && (
+        <p role="alert" className="text-xs text-destructive">
+          {t('actionFailed', { code: error })}
+        </p>
+      )}
+      <Button size="xs" type="submit" disabled={busy || picked.length === 0 || rationale.trim().length < 10}>
+        {t('applyOverride')}
+      </Button>
+      {stepUp}
+    </form>
   );
 }

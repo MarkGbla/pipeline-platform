@@ -1,5 +1,6 @@
 import { DomainError, type ProjectState } from '@pipeline/domain';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
@@ -22,6 +23,7 @@ export default async function AdmissionsPage({ searchParams }: { searchParams: P
     rows = await getContainer().services.admission.queue(await currentActor(), filter);
   } catch (e) {
     if (e instanceof DomainError && e.code === 'auth.step_up_required') return <StepUp />;
+    if (e instanceof DomainError && e.kind === 'FORBIDDEN') notFound();
     throw e;
   }
   return (
