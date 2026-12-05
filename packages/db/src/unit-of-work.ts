@@ -11,6 +11,13 @@ import { createOrganizationRepository } from './repositories/organization.reposi
 import { createAuditRepository } from './repositories/audit.repository';
 import { createJobRecordRepository } from './repositories/job-record.repository';
 import { createOutboxRepository } from './repositories/outbox.repository';
+import { createTaskRepository } from './repositories/task.repository';
+import { createContributorRepository } from './repositories/contributor.repository';
+import { createRateLimitRepository } from './repositories/rate-limit.repository';
+import { createNotificationRepository } from './repositories/notification.repository';
+import { createAssistantRepository } from './repositories/assistant.repository';
+import { createModerationRepository } from './repositories/moderation.repository';
+import { createActivityRepository } from './repositories/activity.repository';
 import { createSdgRepository } from './repositories/sdg.repository';
 import { createSessionRepository } from './repositories/session.repository';
 import { createUserRepository } from './repositories/user.repository';
@@ -31,6 +38,13 @@ export const createRepositories = (db: DbClient) => ({
   github: createGitHubRepository(db),
   assessment: createAssessmentRepository(db),
   publicProjects: createPublicProjectRepository(db),
+  tasks: createTaskRepository(db),
+  contributors: createContributorRepository(db),
+  rateLimits: createRateLimitRepository(db),
+  notifications: createNotificationRepository(db),
+  assistant: createAssistantRepository(db),
+  moderation: createModerationRepository(db),
+  activity: createActivityRepository(db),
 });
 export type Repositories = ReturnType<typeof createRepositories>;
 

@@ -13,6 +13,7 @@ import {
   UnauthenticatedError,
   ValidationError,
 } from '../shared/errors';
+import { securityEvent } from '../notifications/notification.service';
 import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
 import { uniqueSlug } from '../shared/slug';
 
@@ -231,6 +232,7 @@ export function createOrganizationService({ uow, clock, tokens, email, appUrl }:
           throw new ForbiddenError('organization.owner_only');
         await r.organizations.setRole(orgId, userId, role);
         await assertHasOwner(r, orgId);
+        await securityEvent(r, userId, 'role_changed', clock.now(), { scope: org.name });
         await record(r, actor, 'organization.member.role_change', orgId, meta, {
           userId,
           from: target.role,

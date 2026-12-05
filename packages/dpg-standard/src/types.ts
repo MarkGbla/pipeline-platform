@@ -83,11 +83,19 @@ export const ApplicationQuestion = z.object({
 });
 export type ApplicationQuestion = z.infer<typeof ApplicationQuestion>;
 
+/** Repository path globs → rules a change there can affect. `**` = any depth, `*` = within a segment; case-insensitive. */
+export const ImpactEntry = z.object({
+  paths: z.array(z.string().min(1)),
+  rules: z.array(z.string()).min(1),
+});
+export type ImpactEntry = z.infer<typeof ImpactEntry>;
+
 export const StandardVersion = z.object({
   version: z.string(),
   upstreamCommit: z.string().length(40),
   indicators: z.array(Indicator),
   rules: z.array(Rule),
   questions: z.array(ApplicationQuestion),
+  impact: z.array(ImpactEntry),
 });
 export type StandardVersion = z.infer<typeof StandardVersion>;

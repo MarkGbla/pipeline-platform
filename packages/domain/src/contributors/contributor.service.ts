@@ -1,0 +1,146 @@
+import type { ProfileInput, UnitOfWork } from '@pipeline/db';
+import { authorize } from '../authz/guard';
+import type { Clock } from '../ports/clock';
+import type { Actor } from '../shared/actor';
+import { ConflictError, NotFoundError, UnauthenticatedError, ValidationError } from '../shared/errors';
+import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
+import { spamSignals } from '../shared/spam';
+
+export const PUBLIC_PROFILE_FIELDS = [
+  'name',
+  'headline',
+  'skills',
+  'interests',
+  'sdgInterests',
+  'portfolioLinks',
+] as const;
+const HANDLE = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
+const RESERVED = new Set([
+  'admin',
+  'api',
+  'pipeline',
+  'support',
+  'help',
+  'me',
+  'new',
+  'settings',
+  'moderator',
+]);
+
+/** Contributor profiles (P2.4). Public portfolios show only opted-in fields and verified work; never an email. */
+export function createContributorService({ uow, clock }: { uow: UnitOfWork; clock: Clock }) {
+  const userId = (actor: Actor) => {
+    if (actor.kind !== 'user') throw new UnauthenticatedError();
+    return actor.userId;
+  };
+
+  return {
+    async getMine(actor: Actor) {
+      const id = userId(actor);
+      const [profile, skills, githubUserId, contributions, assignments] = await Promise.all([
+        uow.read.contributors.findProfile(id),
+        uow.read.contributors.listSkills(),
+        uow.read.contributors.githubUserId(id),
+        uow.read.contributors.myContributions(id),
+        uow.read.contributors.myAssignments(id),
+      ]);
+      const tasks = await uow.read.tasks.byIds(assignments.map((a) => a.taskId));
+      return {
+        profile,
+        skills,
+        tasks,
+        githubLinked: githubUserId !== null,
+        claimable: githubUserId === null ? 0 : await uow.read.contributors.countClaimable(githubUserId),
+        contributions,
+        assignments,
+      };
+    },
+
+    async updateMine(actor: Actor, input: ProfileInput, meta?: RequestMeta) {
+      const id = userId(actor);
+      const handle = input.handle.toLowerCase();
+      if (!HANDLE.test(handle) || RESERVED.has(handle))
+        throw new ValidationError('contributor.invalid_handle');
+      if (spamSignals(input.headline).length)
+        throw new ValidationError('contributor.headline_looks_like_spam');
+      if (input.publicFields?.some((f) => !(PUBLIC_PROFILE_FIELDS as readonly string[]).includes(f)))
+        throw new ValidationError('contributor.invalid_public_field');
+      if (input.sdgInterests?.some((n) => n < 1 || n > 17))
+        throw new ValidationError('contributor.invalid_sdg');
+      return uow.run(async (r) => {
+        if (await r.contributors.handleTaken(handle, id)) throw new ConflictError('contributor.handle_taken');
+        if (input.skills?.length) {
+          const known = await r.contributors.existingSkills(input.skills);
+          const unknown = input.skills.filter((s) => !known.has(s));
+          if (unknown.length) throw new ValidationError('contributor.unknown_skill', { unknown });
+        }
+        const p = await r.contributors.upsertProfile(id, { ...input, handle });
+        await r.audit.record({
+          ...auditActor(actor),
+          ...auditMeta(meta),
+          action: 'contributor.profile.update',
+          targetType: 'user',
+          targetId: id,
+        });
+        return p;
+      });
+    },
+
+    /** Public portfolio: opted-in fields only, plus verified contributions if the contributor opted in. */
+    async publicPortfolio(handle: string) {
+      const p = await uow.read.contributors.findProfileByHandle(handle.toLowerCase());
+      if (!p || p.user.status !== 'ACTIVE' || p.hiddenAt) throw new NotFoundError('contributor.not_found');
+      const show = new Set(p.publicFields);
+      return {
+        handle: p.handle,
+        name: show.has('name') ? (p.user.profile?.displayName ?? null) : null,
+        headline: show.has('headline') ? p.headline : null,
+        skills: show.has('skills') ? p.skills : [],
+        interests: show.has('interests') ? p.interests : [],
+        sdgInterests: show.has('sdgInterests') ? p.sdgInterests : [],
+        portfolioLinks: show.has('portfolioLinks')
+          ? (p.portfolioLinks as { label: string; url: string }[])
+          : [],
+        contributions: p.publicAttribution ? await uow.read.contributors.publicContributions(p.userId) : [],
+      };
+    },
+
+    /** Attach unclaimed merged-PR records to the signed-in user via their linked GitHub account. */
+    async claim(actor: Actor, meta?: RequestMeta) {
+      const id = userId(actor);
+      const gh = await uow.read.contributors.githubUserId(id);
+      if (gh === null) throw new ValidationError('contributor.github_not_linked');
+      return uow.run(async (r) => {
+        const { count } = await r.contributors.claim(gh, id);
+        if (count)
+          await r.audit.record({
+            ...auditActor(actor),
+            ...auditMeta(meta),
+            action: 'contribution.claim',
+            targetType: 'user',
+            targetId: id,
+            summary: { count },
+          });
+        return { claimed: count };
+      });
+    },
+
+    listSkills: () => uow.read.contributors.listSkills(),
+
+    async addSkill(actor: Actor, s: { slug: string; name: string; category?: string }, meta?: RequestMeta) {
+      authorize(actor, 'admin.skills.manage', { now: clock.now() });
+      return uow.run(async (r) => {
+        const skill = await r.contributors.addSkill(s);
+        await r.audit.record({
+          ...auditActor(actor),
+          ...auditMeta(meta),
+          action: 'skill.add',
+          targetType: 'skill',
+          targetId: s.slug,
+        });
+        return skill;
+      });
+    },
+  };
+}
+export type ContributorService = ReturnType<typeof createContributorService>;

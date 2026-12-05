@@ -1,5 +1,5 @@
 import type { Repositories, UnitOfWork } from '@pipeline/db';
-import { CURRENT_STANDARD, type StandardVersion } from '@pipeline/dpg-standard';
+import { CURRENT_STANDARD, impactedRules, type StandardVersion } from '@pipeline/dpg-standard';
 import { authorize } from '../authz/guard';
 import type { AssessmentInterpreter } from '../ports/assessment-interpreter';
 import type { Clock } from '../ports/clock';
@@ -31,6 +31,12 @@ export const ASSESSMENT_REQUESTED = 'assessment.requested';
 export const ASSESSOR_VERSION = '1.0.0';
 export const REASSESS_COOLDOWN_MS = 10 * 60 * 1000;
 export const REASSESS_DAILY_QUOTA = 5;
+export const ASSESSMENT_UPDATED = 'assessment.updated';
+export const REPOSITORY_CHANGED = 'repository.changed';
+/** Repository changes wait this long for more changes before a targeted run starts; each change resets it. */
+export const REASSESS_DEBOUNCE_MS = 5 * 60 * 1000;
+export const CHANGE_RUNS_PER_HOUR = 6;
+const RUNNING_RETRY_MS = 60_000;
 const MAX_ANSWER_CHARS = 10_000;
 
 type Deps = {
@@ -75,21 +81,60 @@ export function createAssessmentService({
     trigger: string,
     key: string,
     correlationId?: string,
+    opts: { targetRules?: string[]; notBefore?: Date } = {},
   ) {
     const run = await r.assessment.createRun({
       projectId,
       standardVersion: standard.version,
       assessorVersion: ASSESSOR_VERSION,
       trigger,
+      ...opts,
     });
     await r.outbox.add({
       type: ASSESSMENT_REQUESTED,
       aggregateId: run.id,
       dedupeKey: `${ASSESSMENT_REQUESTED}:${projectId}:${key}`,
       correlationId,
+      availableAt: opts.notBefore,
     });
     return run.id;
   }
+
+  /** Re-publish a queued run's job for later (debounce extended, or another run of the project is running). */
+  const defer = (runId: string, at: Date, correlationId?: string) =>
+    uow.run((r) =>
+      r.outbox.add({
+        type: ASSESSMENT_REQUESTED,
+        aggregateId: runId,
+        dedupeKey: `${ASSESSMENT_REQUESTED}:${runId}:${at.getTime()}:${clock.now().getTime()}`,
+        correlationId,
+        availableAt: at,
+      }),
+    );
+
+  type RunRule = NonNullable<
+    Awaited<ReturnType<UnitOfWork['read']['assessment']['currentRun']>>
+  >['rules'][number];
+  const fromResult = (x: RunRule): RuleOutcome & { applicable: boolean; rationale?: string } => ({
+    status: x.status,
+    confidence: (x.confidence ?? undefined) as RuleOutcome['confidence'],
+    findings: x.findings ?? undefined,
+    gaps: x.gaps,
+    actions: x.recommendedActions,
+    evidence: x.evidence.map(({ evidence: e }) => ({
+      ref: e.ref,
+      sourceType: e.sourceType as EvidenceRef['sourceType'], // runs only create these three kinds
+      path: e.path ?? undefined,
+      sha: e.sha ?? undefined,
+      commitSha: e.commitSha ?? undefined,
+      lineStart: e.lineStart ?? undefined,
+      lineEnd: e.lineEnd ?? undefined,
+      excerpt: e.excerpt ?? undefined,
+      visibility: e.visibility,
+    })),
+    applicable: x.applicability === 'APPLICABLE',
+    rationale: x.applicabilityRationale ?? undefined,
+  });
 
   async function loadInput(projectId: string): Promise<AssessmentInput & { repoHealthy: boolean }> {
     const project = await uow.read.projects.findById(projectId);
@@ -138,9 +183,66 @@ export function createAssessmentService({
       return uow.run(async (r) => {
         const project = await r.projects.findById(projectId);
         if (project?.state !== 'APPROVED') return null;
-        const last = await r.assessment.latestRun(projectId);
-        if (last && (last.status === 'QUEUED' || last.status === 'RUNNING')) return null;
+        // One pending run per project: a queued targeted run is widened to a full one. A run that is already
+        // running doesn't block: the new run waits for it (see execute), so the change is never lost.
+        const queued = await r.assessment.queuedRun(projectId);
+        if (queued) {
+          if (queued.targetRules.length) await r.assessment.updateQueued(queued.id, { targetRules: [] });
+          return null;
+        }
         return enqueue(r, projectId, trigger, `${trigger}:${key}`, correlationId);
+      });
+    },
+
+    /**
+     * Repository changed (after a sync): queue a targeted, debounced run for the rules the paths affect.
+     * Later changes merge into the same queued run and push its start back; unmatched paths do nothing.
+     */
+    async onRepositoryChanged(
+      projectId: string,
+      changedPaths: string[],
+      commitSha: string,
+      correlationId?: string,
+    ) {
+      const rules = impactedRules(standard, changedPaths);
+      return this.requestRulesRun(projectId, rules, REPOSITORY_CHANGED, commitSha, correlationId);
+    },
+
+    /**
+     * Targeted, debounced run for specific rules (repository changes, accepted tasks). Merges into a queued
+     * run and pushes its start back; at most CHANGE_RUNS_PER_HOUR runs per trigger an hour.
+     */
+    async requestRulesRun(
+      projectId: string,
+      ruleIds: string[],
+      trigger: string,
+      key: string,
+      correlationId?: string,
+    ) {
+      const known = new Set(standard.rules.map((x) => x.id));
+      const rules = ruleIds.filter((x) => known.has(x));
+      if (!rules.length) return null;
+      return uow.run(async (r) => {
+        const project = await r.projects.findById(projectId);
+        if (project?.state !== 'APPROVED') return null;
+        const now = clock.now().getTime();
+        const queued = await r.assessment.queuedRun(projectId);
+        if (queued) {
+          // A queued full run (manual, baseline) already covers everything; don't delay it.
+          if (queued.notBefore)
+            await r.assessment.updateQueued(queued.id, {
+              targetRules: queued.targetRules.length ? [...new Set([...queued.targetRules, ...rules])] : [],
+              notBefore: new Date(now + REASSESS_DEBOUNCE_MS),
+            });
+          return queued.id;
+        }
+        const recent = await r.assessment.countRunsSince(projectId, new Date(now - 3600_000), [trigger]);
+        // shortcut: past the hourly cap the run waits a full hour rather than until the oldest run leaves the window; refine if busy repositories need it.
+        const delay = recent >= CHANGE_RUNS_PER_HOUR ? 3600_000 : REASSESS_DEBOUNCE_MS;
+        return enqueue(r, projectId, trigger, `${key}:${now}`, correlationId, {
+          targetRules: rules,
+          notBefore: new Date(now + delay),
+        });
       });
     },
 
@@ -148,18 +250,52 @@ export function createAssessmentService({
     async execute(
       runId: string,
       opts: { correlationId?: string } = {},
-    ): Promise<'completed' | 'skipped' | 'failed'> {
+    ): Promise<'completed' | 'skipped' | 'failed' | 'deferred'> {
       const run = await uow.read.assessment.findRun(runId);
       if (!run || run.status !== 'QUEUED') return 'skipped';
+      const startAt = clock.now();
+      if (run.notBefore && run.notBefore > startAt) {
+        await defer(runId, run.notBefore, opts.correlationId);
+        return 'deferred';
+      }
+      // shortcut: check-then-start, so two runs released in the same instant could overlap; the stale-write guard keeps results consistent. Use an advisory lock if it shows up.
+      if (await uow.read.assessment.hasRunning(run.projectId, runId)) {
+        await defer(runId, new Date(startAt.getTime() + RUNNING_RETRY_MS), opts.correlationId);
+        return 'deferred';
+      }
       if ((await uow.run((r) => r.assessment.markRunning(runId, clock.now()))).count !== 1) return 'skipped';
       try {
         // A sync failure leaves the last inventory in place; the run still assesses what we have.
         await syncProject?.(run.projectId).catch(() => undefined);
         const input = await loadInput(run.projectId);
         const catalog = evidenceCatalog(input);
+        const prev = await uow.read.assessment.currentRun(run.projectId);
+        // Targeted run: carry forward untouched rules, unless overridden (the raw status isn't stored) or any of
+        // their repository evidence changed or disappeared (the impact map is an optimisation, this is the check).
+        const fileSha = new Map(input.repo?.files.map((f) => [`repo:${f.path}`, f.sha]) ?? []);
+        const carry = new Map(
+          run.targetRules.length && prev?.standardVersion === standard.version
+            ? prev.rules
+                .filter(
+                  (x) =>
+                    !run.targetRules.includes(x.ruleId) &&
+                    !x.overrideId &&
+                    x.evidence.every(
+                      ({ evidence: e }) =>
+                        e.sourceType !== 'REPO_FILE' || (e.sha && fileSha.get(e.ref) === e.sha),
+                    ),
+                )
+                .map((x) => [x.ruleId, x] as const)
+            : [],
+        );
         const outcomes = new Map<string, RuleOutcome & { applicable: boolean; rationale?: string }>();
         const aiRules: typeof standard.rules = [];
         for (const rule of standard.rules) {
+          const kept = carry.get(rule.id);
+          if (kept) {
+            outcomes.set(rule.id, fromResult(kept));
+            continue;
+          }
           const app = applicability(rule, input);
           if (!app.applicable) {
             outcomes.set(rule.id, {
@@ -187,7 +323,8 @@ export function createAssessmentService({
             });
           }
         }
-        let aiAvailable = false;
+        // No AI rule re-evaluated (all carried forward): keep the previous run's AI availability.
+        let aiAvailable = !aiRules.length && carry.size > 0 && !!prev?.aiAvailable;
         if (aiRules.length) {
           const unavailable = (why: string): RuleOutcome => ({
             status: 'NOT_ASSESSED',
@@ -313,6 +450,19 @@ export function createAssessmentService({
             )?.lastSyncedCommitSha ?? null;
           if ((input.repo?.commitSha ?? null) === latestSha)
             await r.assessment.promoteIfLatest(runId, run.projectId, run.createdAt);
+          await r.outbox.add({
+            type: ASSESSMENT_UPDATED,
+            aggregateId: run.projectId,
+            dedupeKey: `${ASSESSMENT_UPDATED}:${runId}`,
+            correlationId: opts.correlationId,
+            payload: {
+              runId,
+              readiness: agg.readiness,
+              previousReadiness: prev?.readiness ?? null,
+              metCount: agg.metCount,
+              targetRules: run.targetRules,
+            },
+          });
           await record(r, system, 'assessment.complete', run.projectId, opts, {
             runId,
             metCount: agg.metCount,

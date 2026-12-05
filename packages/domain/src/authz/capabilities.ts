@@ -19,5 +19,8 @@ export const CAPABILITIES = [
   'org.manageMembers',
   'org.update',
   'admin.audit.view',
+  'admin.skills.manage',
+  'moderation.decide',
+  'admin.jobs.manage',
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];

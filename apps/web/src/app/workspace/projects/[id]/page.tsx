@@ -1,4 +1,5 @@
 import { ANONYMOUS, DomainError } from '@pipeline/domain';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
@@ -7,6 +8,7 @@ import { Dashboard } from './dashboard';
 import { Members } from './members';
 import { Repositories } from './repositories';
 import { Wizard } from './wizard';
+import { ActivityFeed } from '@/components/activity-feed';
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,11 +24,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     if (e instanceof DomainError && e.code === 'project.not_found') notFound();
     throw e;
   }
-  const [team, history, sdgs, repos] = await Promise.all([
+  const [team, history, sdgs, repos, activity] = await Promise.all([
     s.projects.listMembers(actor, id),
     s.admission.history(actor, id),
     s.sdgs.list(ANONYMOUS),
     s.github.listRepositories(actor, id).catch(() => []),
+    s.activity.projectFeed(actor, id).catch(() => null),
   ]);
   const me = actor.kind === 'user' ? project.members.find((m) => m.userId === actor.userId)?.role : undefined;
   const editable = project.state === 'DRAFT' || project.state === 'CHANGES_REQUESTED';
@@ -38,6 +41,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <header>
         <p className="text-sm text-muted-foreground">{ts(project.state)}</p>
         <h1 className="text-2xl font-semibold">{project.name}</h1>
+        {(project.state === 'APPROVED' || project.state === 'SUSPENDED') && (
+          <Link href={`/workspace/projects/${id}/roadmap`} className="text-sm font-medium underline">
+            {t('roadmap')}
+          </Link>
+        )}
+        {(project.state === 'APPROVED' || project.state === 'SUSPENDED') && (
+          <Link href={`/workspace/projects/${id}/assistant`} className="ml-4 text-sm font-medium underline">
+            {t('assistant')}
+          </Link>
+        )}
       </header>
 
       {project.state === 'CHANGES_REQUESTED' && lastReview?.rationale && (
@@ -117,6 +130,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </ol>
         </section>
       )}
+      {activity && project.state !== 'DRAFT' && <ActivityFeed feed={activity} />}
     </main>
   );
 }

@@ -2,12 +2,16 @@ import {
   createAgentRuntime,
   createAssessmentInterpreter,
   createEligibilityScreener,
+  createEngineeringAdvisor,
+  createProjectAssistant,
   parseAiSwitch,
 } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
 import {
   createAdmissionService,
   createAssessmentService,
+  createEngineeringService,
+  createAssistantService,
   createGitHubService,
   createJobService,
   createNotificationService,
@@ -21,6 +25,7 @@ import {
 import {
   createBullJobQueue,
   createEmailProvider,
+  createSigner,
   createGitHubAppClient,
   createModels,
   createRedisConnection,
@@ -59,7 +64,7 @@ export function createContainer(cfg: WorkerConfig) {
       },
       verify: () => null,
     },
-    onSynced: (projectId, sha) => assessmentRef!.requestSystemRun(projectId, 'repository.changed', sha),
+    onSynced: (projectId, sha, paths) => assessmentRef!.onRepositoryChanged(projectId, paths, sha),
   });
   const assessment = (assessmentRef = createAssessmentService({
     uow,
@@ -89,12 +94,39 @@ export function createContainer(cfg: WorkerConfig) {
         recordRun: recordRun('project.submitted'),
       }),
     }),
-    notifications: createNotificationService({ uow, email, appUrl: cfg.appUrl }),
+    notifications: createNotificationService({
+      uow,
+      email,
+      appUrl: cfg.appUrl,
+      clock: systemClock,
+      signer: cfg.authSecret ? createSigner(cfg.authSecret) : undefined,
+      readinessThreshold: cfg.readinessThreshold,
+    }),
     github,
     assessment,
+    assistant: createAssistantService({
+      uow,
+      clock: systemClock,
+      assistant: createProjectAssistant({
+        model: models.fast,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('assistant.requested'),
+      }),
+    }),
+    engineering: createEngineeringService({
+      uow,
+      advisor: createEngineeringAdvisor({
+        model: models.reasoning,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('assessment.updated'),
+      }),
+    }),
   };
 
   return {
+    uow,
     prisma,
     redis,
     queue,

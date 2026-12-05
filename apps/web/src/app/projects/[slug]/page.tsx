@@ -3,7 +3,9 @@ import { DomainError } from '@pipeline/domain';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { ActivityFeed } from '@/components/activity-feed';
 import { Readiness } from '@/components/readiness';
+import { Report } from '@/components/report';
 import { StatusBadge } from '@/components/status';
 import { getContainer } from '@/server/container';
 
@@ -37,6 +39,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
       <header>
         <p className="text-sm text-muted-foreground">{t('acceptedLabel')}</p>
         <h1 className="mt-1 text-3xl font-semibold">{p.name}</h1>
+        <Report targetType="PROJECT" targetId={p.slug} />
         {p.summary && <p className="mt-2 text-lg text-muted-foreground">{p.summary}</p>}
         <p className="mt-2 text-sm">
           {p.ownerOrg && <>{t('by', { org: p.ownerOrg.name })} · </>}
@@ -131,6 +134,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           </ul>
         )}
       </section>
+      <ActivityFeed feed={await getContainer().services.activity.publicFeed(p.slug)} />
     </main>
   );
 }

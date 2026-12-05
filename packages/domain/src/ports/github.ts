@@ -11,9 +11,14 @@ export type GitHubTreeEntry = { path: string; sha: string; size: number };
 /** GitHub App access with installation tokens. A user token is used only to prove access during install. */
 export interface GitHubClient {
   listInstallationRepositories(installationId: number): Promise<GitHubRepository[]>;
-  getInstallation(
-    installationId: number,
-  ): Promise<{ id: number; accountLogin: string; accountType: string; suspended: boolean } | null>;
+  getInstallation(installationId: number): Promise<{
+    id: number;
+    accountLogin: string;
+    accountType: string;
+    suspended: boolean;
+    /** Granted app permissions, e.g. { issues: 'write' }. */
+    permissions: Record<string, string>;
+  } | null>;
   /** Repository plus the head commit of its default branch; null if gone or no longer accessible. */
   getRepository(
     installationId: number,
@@ -38,4 +43,11 @@ export interface GitHubClient {
    * repositories that this user can access. The user token is discarded immediately.
    */
   userAccessibleRepositoryIds(code: string, installationId: number): Promise<number[]>;
+  /** Number of a recent issue whose body contains `marker` (scans the newest issues; no search-index lag). */
+  findIssueByMarker(installationId: number, fullName: string, marker: string): Promise<number | null>;
+  createIssue(
+    installationId: number,
+    fullName: string,
+    issue: { title: string; body: string; labels: string[] },
+  ): Promise<{ number: number }>;
 }

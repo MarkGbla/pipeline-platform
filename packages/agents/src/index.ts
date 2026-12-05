@@ -19,3 +19,9 @@ export {
   AssessmentOutputSchema,
   buildAssessmentPrompt,
 } from './compliance/assessment';
+export {
+  createEngineeringAdvisor,
+  EngineeringOutputSchema,
+  buildEngineeringPrompt,
+} from './engineering/guidance';
+export { createProjectAssistant, AssistantOutputSchema, buildAssistantPrompt } from './assistant/assistant';

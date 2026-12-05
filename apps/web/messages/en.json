@@ -126,7 +126,8 @@
     "overrideStatus": "New status",
     "overrideEvidence": "Evidence supporting the override",
     "noEvidence": "This rule has no evidence to cite yet.",
-    "applyOverride": "Apply override"
+    "applyOverride": "Apply override",
+    "jobs": "Jobs"
   },
   "Nav": {
     "main": "Main",
@@ -136,7 +137,10 @@
     "admin": "Admin",
     "account": "Account",
     "signIn": "Sign in",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "tasks": "Tasks",
+    "inbox": "Inbox",
+    "unread": "unread"
   },
   "Status": {
     "MET": "Met",
@@ -211,7 +215,7 @@
     },
     "guidelines": {
       "title": "Community guidelines",
-      "body": "Be respectful and constructive. Harassment, discrimination and spam are not allowed.\n\nOnly submit projects you are authorized to represent. Do not attempt to manipulate assessments or reviewers.\n\nReport problems to the maintainers listed in the repository. Moderators may suspend projects or accounts that break these guidelines.",
+      "body": "Be respectful and constructive. Harassment, discrimination and spam are not allowed.\n\nOnly submit projects you are authorized to represent, and describe your work truthfully. Do not claim DPG recognition or certification, and do not attempt to manipulate assessments, reviewers or AI agents.\n\nUse the Report link on any public project or contributor page. Reports are private. Moderators review them, state a reason for every decision, and may suspend a project or hide a profile. You will be told why and can appeal once; a different moderator decides the appeal.",
       "note": "Draft text pending legal review."
     }
   },
@@ -246,7 +250,51 @@
     "organization_owner_required": "An organization must keep at least one owner.",
     "organization_owner_only": "Only an owner can do this.",
     "totp_invalid_code": "That code is not valid. Check your authenticator app’s clock and try again.",
-    "request_invalid_body": "Some fields are invalid."
+    "request_invalid_body": "Some fields are invalid.",
+    "task_not_found": "This task no longer exists or you can’t see it.",
+    "task_revision_conflict": "This task was changed elsewhere. Reload to get the latest version.",
+    "task_invalid_transition": "That step isn’t possible from the task’s current state.",
+    "task_state_changed": "The task changed in the meantime. Reload and try again.",
+    "task_unknown_rule": "That rule doesn’t exist in the DPG Standard.",
+    "task_merge_self": "A task can’t be merged into itself.",
+    "task_issue_publishing_not_authorized": "The project owner hasn’t turned on issue publishing.",
+    "task_not_publishable": "Only open or in-progress tasks can be published.",
+    "assignment_already_requested": "You’ve already asked to work on this task.",
+    "assignment_already_decided": "This request was already decided.",
+    "assignment_not_found": "This request no longer exists.",
+    "task_not_open": "This task isn’t open for requests right now.",
+    "task_submission_evidence_required": "Add a link to the work, or link a merged pull request to the task first.",
+    "contributor_handle_taken": "That handle is taken.",
+    "contributor_invalid_handle": "Use 3–30 lowercase letters, numbers or dashes.",
+    "contributor_unknown_skill": "One of the skills isn’t in the list.",
+    "contributor_headline_looks_like_spam": "The headline looks like spam. Please rephrase it.",
+    "contributor_github_not_linked": "Link your GitHub account first.",
+    "correction_already_open": "A correction request is already open for this contribution.",
+    "correction_already_decided": "This request was already decided.",
+    "contribution_not_found": "This contribution no longer exists.",
+    "correction_not_found": "This request no longer exists.",
+    "rate_limited_assignmentRequest": "You’ve sent many requests today. Try again tomorrow.",
+    "notification_essential": "Account and safety notices can’t be turned off.",
+    "notification_unknown_type": "Unknown notification type.",
+    "notification_bad_token": "This unsubscribe link is invalid or expired.",
+    "rate_limited_assistant": "You’ve asked a lot of questions this hour. Try again later.",
+    "assistant_not_found": "That answer wasn’t found.",
+    "assistant_no_such_task": "That suggested task wasn’t found.",
+    "task_duplicate": "A task like this is already on the roadmap.",
+    "rate_limited_report": "You’ve sent many reports this hour. Try again later.",
+    "rate_limited_signInEmail": "Too many sign-in emails for this address. Try again in an hour.",
+    "report_bad_reason": "Pick a reason.",
+    "report_target_not_found": "That page can’t be reported.",
+    "report_not_found": "Report not found.",
+    "report_already_decided": "Someone already decided this report.",
+    "moderation_not_found": "Not found.",
+    "appeal_exists": "You already appealed this decision.",
+    "appeal_already_reversed": "This decision was already reversed.",
+    "appeal_not_found": "Appeal not found.",
+    "appeal_self_review": "A different moderator must decide this appeal.",
+    "appeal_already_decided": "Someone already decided this appeal.",
+    "job_not_found": "Job not found.",
+    "job_already_closed": "This job was already retried or discarded."
   },
   "Account": {
     "title": "Account",
@@ -306,7 +354,8 @@
     "projectName": "Project name",
     "owner": "Owner",
     "ownerMe": "Me",
-    "createDraft": "Create draft"
+    "createDraft": "Create draft",
+    "profile": "Contributor profile"
   },
   "Project": {
     "changesRequested": "A reviewer asked for changes",
@@ -341,7 +390,9 @@
     "unhealthy": "Disconnected ({reason}); not scanned",
     "sync": "Sync now",
     "unlink": "Unlink",
-    "connectGitHub": "Connect GitHub"
+    "connectGitHub": "Connect GitHub",
+    "roadmap": "Roadmap",
+    "assistant": "Ask the assistant"
   },
   "Wizard": {
     "title": "Project details",
@@ -453,7 +504,6 @@
     "cooldown": "Available again in {minutes} min",
     "comingSoon": "Coming in a later phase",
     "soon": {
-      "tasks": "Tasks",
       "contributors": "Contributors",
       "funding": "Funding",
       "application": "DPG application"
@@ -529,5 +579,356 @@
     "target": "Target",
     "reason": "Reason",
     "older": "Older entries"
+  },
+  "Roadmap": {
+    "title": "Roadmap",
+    "back": "Project",
+    "help": "Tasks that close readiness gaps. AI suggestions start as proposals; a maintainer decides which become open work. Finishing a task never marks a rule met by itself: a new assessment checks the evidence.",
+    "filters": "Filter tasks",
+    "indicator": "Indicator",
+    "priority": "Priority",
+    "skill": "Skill",
+    "any": "Any",
+    "apply": "Filter",
+    "empty": "No tasks yet. Suggestions appear after each assessment.",
+    "newTask": "Add a task",
+    "taskTitle": "Title",
+    "taskDescription": "Description",
+    "linkedRule": "Linked rule",
+    "none": "None",
+    "create": "Create task",
+    "cancel": "Cancel",
+    "aiSuggested": "AI-suggested",
+    "complexity": "Size {n}/5",
+    "guidance": "Guidance",
+    "why": "Why it matters:",
+    "requirement": "Read the requirement",
+    "proposedChange": "Proposed change:",
+    "affectedFiles": "Files:",
+    "acceptanceCriteria": "Acceptance criteria",
+    "evidenceNeeded": "Evidence a reviewer will look for",
+    "acceptNote": "Accepting finished work queues a reassessment of the linked rules.",
+    "priorities": {
+      "HIGH": "High",
+      "MEDIUM": "Medium",
+      "LOW": "Low"
+    },
+    "states": {
+      "PROPOSED": "Proposed",
+      "OPEN": "Open",
+      "ASSIGNED": "Assigned",
+      "IN_PROGRESS": "In progress",
+      "IN_REVIEW": "In review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "DEFERRED": "Deferred",
+      "ACCEPTED": "Accepted",
+      "CLOSED": "Closed"
+    },
+    "actions": {
+      "accept": "Accept",
+      "defer": "Defer",
+      "reject": "Reject",
+      "start": "Start",
+      "close": "Close",
+      "review": "Ready for review",
+      "acceptWork": "Accept work",
+      "requestChanges": "Request changes",
+      "reopen": "Reopen"
+    },
+    "issue": "Issue #{n}",
+    "publishIssue": "Publish to GitHub",
+    "publishing": "Publishing…",
+    "issuePublishing": "Publish tasks as GitHub issues",
+    "issuePublishingHelp": "Owner only. Pipeline creates issues on your primary repository; the GitHub App also needs the “Issues: read and write” permission, which the installer must accept on GitHub. Closing an issue never marks a rule met.",
+    "someone": "A contributor",
+    "assignee": "is working on this",
+    "wantsIt": "asked to work on this",
+    "submission": "submitted work",
+    "approve": "Approve",
+    "decline": "Decline",
+    "contributionType": "Contribution type",
+    "types": {
+      "CODE": "Code",
+      "DOCS": "Documentation",
+      "DESIGN": "Design",
+      "TRANSLATION": "Translation",
+      "RESEARCH": "Research",
+      "COMMUNITY": "Community",
+      "OTHER": "Other"
+    },
+    "corrections": "Correction requests",
+    "correctionKinds": {
+      "CORRECTION": "Correction",
+      "APPEAL": "Appeal"
+    },
+    "proposals": {
+      "revoke": "revoke",
+      "restore": "restore",
+      "hide": "hide from public page",
+      "show": "show on public page",
+      "change_type": "change type"
+    },
+    "decisionNote": "Reason for your decision"
+  },
+  "Tasks": {
+    "title": "Open tasks",
+    "lead": "Help digital public goods get ready. Every task is linked to a gap in a real project’s readiness assessment.",
+    "recommended": "Recommended for you",
+    "addProfile": "Add skills and interests to your contributor profile to get recommendations.",
+    "filters": "Filter tasks",
+    "skill": "Skill",
+    "sdg": "SDG",
+    "indicatorFilter": "Indicator",
+    "any": "Any",
+    "apply": "Filter",
+    "all": "All open tasks ({n})",
+    "empty": "No open tasks match these filters.",
+    "size": "Size {n}/5",
+    "indicator": "Indicator {n}",
+    "signInToHelp": "Sign in to help",
+    "request": "I’d like to work on this",
+    "message": "Message to the maintainers (optional)",
+    "send": "Send request",
+    "requested": "Request sent. The maintainers will reply."
+  },
+  "Contributor": {
+    "skills": "Skills: {list}",
+    "interests": "Interests: {list}",
+    "sdgs": "SDG interests: {list}",
+    "verified": "Verified contributions",
+    "verifiedHelp": "Work accepted by project maintainers or merged on GitHub. Counts are not a ranking.",
+    "none": "No public contributions yet.",
+    "types": {
+      "CODE": "Code",
+      "DOCS": "Documentation",
+      "DESIGN": "Design",
+      "TRANSLATION": "Translation",
+      "RESEARCH": "Research",
+      "COMMUNITY": "Community",
+      "OTHER": "Other"
+    }
+  },
+  "Profile": {
+    "title": "Contributor profile",
+    "help": "Your contributor profile is private until you choose fields to publish. Your email is never shown.",
+    "viewPublic": "View public page",
+    "profile": "Profile",
+    "handle": "Handle",
+    "handleHelp": "3–30 lowercase letters, numbers or dashes. Your public page is /contributors/your-handle.",
+    "headline": "Headline",
+    "skills": "Skills",
+    "interests": "Interests",
+    "interestsHelp": "Comma-separated, e.g. health, maps, accessibility",
+    "sdgInterests": "SDG interests",
+    "experience": "Experience",
+    "levels": {
+      "NEW": "New to open source",
+      "SOME": "Some experience",
+      "EXPERIENCED": "Experienced"
+    },
+    "availability": "Hours per week",
+    "links": "Portfolio links",
+    "linkLabel": "Label",
+    "linkUrl": "URL (https)",
+    "addLink": "Add link",
+    "remove": "Remove",
+    "publicTitle": "What to show publicly",
+    "publicHelp": "Only ticked fields appear on your public page.",
+    "fields": {
+      "name": "Display name",
+      "headline": "Headline",
+      "skills": "Skills",
+      "interests": "Interests",
+      "sdgInterests": "SDG interests",
+      "portfolioLinks": "Portfolio links"
+    },
+    "publicAttribution": "Show my verified contributions publicly",
+    "save": "Save profile",
+    "saved": "Saved",
+    "linkGitHub": "Sign in with GitHub once (same email) to link your account and claim credit for merged pull requests.",
+    "claimable": "{n, plural, one {# merged pull request is} other {# merged pull requests are}} waiting to be credited to you.",
+    "claim": "Claim them",
+    "myWork": "My tasks",
+    "noWork": "You’re not working on any task yet.",
+    "findTasks": "Find open tasks",
+    "awaiting": "waiting for a maintainer",
+    "taskStates": {
+      "PROPOSED": "Proposed",
+      "OPEN": "Open",
+      "ASSIGNED": "Assigned",
+      "IN_PROGRESS": "In progress",
+      "IN_REVIEW": "In review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "DEFERRED": "Deferred",
+      "ACCEPTED": "Accepted",
+      "CLOSED": "Closed"
+    },
+    "start": "Start",
+    "submit": "Submit for review",
+    "submissionUrl": "Link to the work (https), or leave empty if a merged PR is linked",
+    "prsLinked": "{n, plural, one {# PR linked} other {# PRs linked}}",
+    "withdraw": "Withdraw",
+    "contributions": "My contributions",
+    "noContributions": "None yet.",
+    "contributionStatus": {
+      "VERIFIED": "Verified",
+      "UNCLAIMED": "Unclaimed",
+      "REVOKED": "Revoked"
+    },
+    "correctionPending": "correction pending",
+    "requestCorrection": "Request a correction",
+    "appeal": "Appeal",
+    "appealReason": "Why should this be restored?",
+    "correctionReason": "What is wrong? (this asks to hide it from your public page)",
+    "requestHide": "Send request"
+  },
+  "Inbox": {
+    "title": "Inbox ({n} unread)",
+    "preferences": "Notification settings",
+    "empty": "Nothing here yet.",
+    "unread": "Unread:",
+    "markRead": "Mark read",
+    "markAll": "Mark all read"
+  },
+  "NotificationSettings": {
+    "title": "Notification settings",
+    "type": "Notification",
+    "inApp": "In app",
+    "email": "Email",
+    "essential": "Always on: account and safety notices",
+    "inAppFor": "In-app notifications for {type}",
+    "emailFor": "Email for {type}",
+    "freq": {
+      "IMMEDIATE": "Right away",
+      "DAILY": "Daily digest",
+      "WEEKLY": "Weekly digest",
+      "NEVER": "Never"
+    },
+    "types": {
+      "project_decision": "Admission decisions",
+      "assessment_completed": "Assessment finished",
+      "assessment_readiness_changed": "Readiness score changed",
+      "task_assignment_requested": "Someone asks to work on a task",
+      "task_assignment": "Replies to my task requests",
+      "task_review_requested": "Work ready for review",
+      "contribution_verified": "My contribution was verified",
+      "moderation_action": "Moderation decisions about my content",
+      "security_event": "Sign-ins, signed-out sessions and role changes"
+    },
+    "suppressed": "Emails to your address stopped because of a {reason}. Check the address on your account, then turn email back on.",
+    "resume": "Turn email back on"
+  },
+  "Unsubscribe": {
+    "title": "Unsubscribe",
+    "help": "Stop this kind of email? You can change it any time in your notification settings.",
+    "confirm": "Unsubscribe",
+    "done": "Done. You won’t get this kind of email any more.",
+    "invalid": "This link is invalid.",
+    "manage": "Manage notification settings"
+  },
+  "Assistant": {
+    "back": "Back to project",
+    "title": "Project assistant",
+    "disclaimer": "Answers are AI-generated from your latest assessment and roadmap. Check the cited rules and tasks; nothing here changes your results. Your conversation is private and deleted after 90 days.",
+    "you": "You",
+    "aiLabel": "AI-generated",
+    "thinking": "Writing an answer…",
+    "failed": "The assistant couldn’t answer. Try again later.",
+    "ask": "Your question",
+    "placeholder": "e.g. What should we fix first to raise readiness?",
+    "send": "Ask",
+    "noRef": "interpretation, no cited data",
+    "recommendations": "Recommendations",
+    "proposedTasks": "Suggested tasks",
+    "addTask": "Add to roadmap as proposed",
+    "added": "Added: view roadmap"
+  },
+  "Report": {
+    "open": "Report",
+    "reason": "Reason",
+    "details": "Details (optional)",
+    "send": "Send report",
+    "thanks": "Thanks. A moderator will review it.",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment",
+      "misleading": "Misleading or impersonation",
+      "illegal": "Illegal content",
+      "privacy": "Someone’s private data",
+      "other": "Other"
+    }
+  },
+  "Moderation": {
+    "reports": "Reports ({n} open)",
+    "appeals": "Appeals ({n} open)",
+    "none": "No open reports.",
+    "why": "Reason (shown to the affected person)",
+    "target": {
+      "PROJECT": "project",
+      "CONTRIBUTOR": "contributor"
+    },
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment",
+      "misleading": "Misleading or impersonation",
+      "illegal": "Illegal content",
+      "privacy": "Someone’s private data",
+      "other": "Other"
+    },
+    "act": {
+      "PROJECT": "Suspend project",
+      "CONTRIBUTOR": "Hide profile"
+    },
+    "dismiss": "Dismiss",
+    "reverse": "Reverse",
+    "uphold": "Uphold",
+    "action": {
+      "suspend_project": "Project suspended",
+      "hide_profile": "Profile hidden"
+    }
+  },
+  "Appeal": {
+    "title": "Moderation decision",
+    "action": {
+      "suspend_project": "A moderator suspended your project.",
+      "hide_profile": "A moderator hid your public contributor profile."
+    },
+    "reason": "Reason",
+    "reversed": "This decision was reversed.",
+    "status": {
+      "OPEN": "Your appeal is waiting for a moderator.",
+      "UPHELD": "Your appeal was reviewed and the decision stands.",
+      "REVERSED": "Your appeal was accepted."
+    },
+    "explain": "Explain why the decision should be reversed",
+    "send": "Send appeal",
+    "policy": "Community guidelines"
+  },
+  "Activity": {
+    "title": "Activity",
+    "active": "{n, plural, =0 {No active contributors} one {# active contributor} other {# active contributors}} in the last {days} days (people with a verified contribution).",
+    "empty": "No activity yet.",
+    "someone": "a contributor",
+    "kind": {
+      "task": "Task “{text}”: {detail}",
+      "assessment": "Assessment finished: {text} ready",
+      "contribution": "Verified contribution by {who}: {text}"
+    }
+  },
+  "Jobs": {
+    "title": "Job monitor",
+    "backlog": "Waiting to be queued (outbox)",
+    "noBacklog": "Nothing waiting.",
+    "type": "Event",
+    "count": "Waiting",
+    "oldest": "Oldest",
+    "failed": "Failed jobs ({n})",
+    "retry": "Retry",
+    "discard": "Discard",
+    "ai": "AI usage, last {days} days",
+    "project": "Project",
+    "runs": "Agent runs",
+    "tokensIn": "Input tokens",
+    "tokensOut": "Output tokens"
   }
 }

@@ -14,6 +14,10 @@ export function loadWorkerConfig(env: NodeJS.ProcessEnv = process.env) {
     outboxPollMs: Number(env.OUTBOX_POLL_MS ?? 1000),
     /** How long a job lock lives without renewal; a crashed worker's job is retried after this. */
     lockMs: Number(env.WORKER_LOCK_MS ?? 30_000),
+    /** Signs one-click unsubscribe links (the web app verifies them with the same secret). */
+    authSecret: env.AUTH_SECRET,
+    /** Readiness change (percentage points) that triggers a notification. */
+    readinessThreshold: Number(env.READINESS_CHANGE_THRESHOLD ?? 10),
     integrations: loadIntegrationsConfig(env),
   };
 }

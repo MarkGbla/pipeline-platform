@@ -40,6 +40,7 @@ model User {
   totp               TotpCredential?
   memberships        Membership[]
   projectMemberships ProjectMembership[]
+  contributorProfile ContributorProfile?
 }
 
 model Account {
@@ -308,6 +309,9 @@ model Project {
   overrides          HumanOverride[]
   /// Generated column (see migration 20261205010000): weighted tsvector over name, summary and problem.
   searchVector       Unsupported("tsvector")?
+  tasks              Task[]
+  setting            ProjectSetting?
+  contributions      Contribution[]
 
   @@index([state, visibility])
   @@index([searchVector], map: "Project_searchVector_idx", type: Gin)
@@ -498,9 +502,12 @@ model OutboxEvent {
   publishedAt   DateTime?
   attempts      Int       @default(0)
   lastError     String?
+  /// The relay publishes the event only from this time on (delayed and debounced jobs).
+  availableAt   DateTime  @default(now())
   createdAt     DateTime  @default(now())
 
   @@index([publishedAt, createdAt])
+  @@index([publishedAt, availableAt])
 }
 
 enum WebhookDeliveryStatus {
@@ -635,6 +642,10 @@ model AssessmentRun {
   assessorVersion String
   commitSha       String?
   trigger         String
+  /// Empty = full run. Otherwise only these rules are re-evaluated; the rest carry forward from the current run.
+  targetRules     String[]            @default([])
+  /// Debounce: a queued run does not start before this time (pushed back by later changes).
+  notBefore       DateTime?
   status          AssessmentRunStatus @default(QUEUED)
   isCurrent       Boolean             @default(false)
   metCount        Int?
@@ -747,4 +758,412 @@ model AttestationAnswer {
   project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, questionId])
+}
+
+// ── Phase 2: task roadmap (P2.2) ────────────────────────────────────────────
+
+enum TaskState {
+  PROPOSED
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  IN_REVIEW
+  ACCEPTED
+  CHANGES_REQUESTED
+  CLOSED
+  DEFERRED
+}
+
+enum TaskSource {
+  AI
+  MAINTAINER
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+/// A unit of work on a project's roadmap. AI tasks start PROPOSED; only a maintainer can open them.
+model Task {
+  id                      String          @id @default(uuid(7)) @db.Uuid
+  projectId               String          @db.Uuid
+  title                   String
+  description             String          @default("")
+  /// Engineering guidance: why, requirement reference, proposed change, affected files, acceptance criteria, evidence needed.
+  guidance                Json?
+  state                   TaskState       @default(PROPOSED)
+  priority                TaskPriority    @default(MEDIUM)
+  labels                  String[]        @default([])
+  skills                  String[]        @default([])
+  /// 1 (small) to 5 (large).
+  complexity              Int?
+  dependsOn               String[]        @default([])
+  source                  TaskSource
+  /// AI tasks: hash of rule id + normalized title, so the same suggestion is never proposed twice.
+  dedupeHash              String?
+  duplicateOfId           String?         @db.Uuid
+  githubIssueNumber       Int?
+  /// The repository the issue was published to (webhooks resolve tasks by repository + issue number).
+  githubIssueRepositoryId String?         @db.Uuid
+  githubPrNumbers         Int[]           @default([])
+  revision                Int             @default(0)
+  createdByUserId         String?         @db.Uuid
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+  project                 Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  indicators              TaskIndicator[]
+  events                  TaskEvent[]
+
+  @@unique([projectId, dedupeHash])
+  @@index([projectId, state])
+  @@index([githubIssueRepositoryId, githubIssueNumber])
+}
+
+model TaskIndicator {
+  taskId    String @db.Uuid
+  ruleId    String
+  indicator String
+  task      Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, ruleId])
+  @@index([ruleId])
+}
+
+/// Task history (append-only).
+model TaskEvent {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  taskId      String     @db.Uuid
+  actorUserId String?    @db.Uuid
+  kind        String
+  fromState   TaskState?
+  toState     TaskState?
+  note        String?
+  createdAt   DateTime   @default(now())
+  task        Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+}
+
+/// Per-project settings that need an explicit, recorded owner decision.
+model ProjectSetting {
+  projectId                     String    @id @db.Uuid
+  /// Owner opted in to publishing tasks as GitHub issues (needs the app's issues: write permission).
+  issuePublishingAuthorizedAt   DateTime?
+  issuePublishingAuthorizedById String?   @db.Uuid
+  updatedAt                     DateTime  @updatedAt
+  project                       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+// ── Phase 2: contributors (P2.4, P2.5) ──────────────────────────────────────
+
+/// Skill taxonomy (seeded; admins can add). Profiles and tasks reference skills by slug.
+model Skill {
+  slug      String   @id
+  name      String
+  category  String?
+  createdAt DateTime @default(now())
+}
+
+enum ExperienceLevel {
+  NEW
+  SOME
+  EXPERIENCED
+}
+
+/// A contributor's public-facing profile. Only fields listed in `publicFields` are ever shown publicly; email never is.
+model ContributorProfile {
+  userId            String           @id @db.Uuid
+  handle            String           @unique
+  headline          String?
+  skills            String[]         @default([])
+  interests         String[]         @default([])
+  sdgInterests      Int[]            @default([])
+  experience        ExperienceLevel?
+  availabilityHours Int?
+  portfolioLinks    Json             @default("[]")
+  /// Subset of: name, headline, skills, interests, sdgInterests, portfolioLinks.
+  publicFields      String[]         @default([])
+  /// Opt-in: show verified contributions on the public portfolio.
+  publicAttribution Boolean          @default(false)
+  /// Set by a moderator: the public portfolio is hidden until an appeal reverses it.
+  hiddenAt          DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([skills], type: Gin)
+}
+
+enum AssignmentStatus {
+  REQUESTED
+  APPROVED
+  DECLINED
+  WITHDRAWN
+}
+
+model TaskAssignment {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  taskId         String           @db.Uuid
+  userId         String           @db.Uuid
+  status         AssignmentStatus @default(REQUESTED)
+  message        String?
+  decidedById    String?          @db.Uuid
+  decidedAt      DateTime?
+  /// Non-code work: a link to the deliverable (code work links merged PRs to the task instead).
+  submissionUrl  String?
+  submissionNote String?
+  submittedAt    DateTime?
+  createdAt      DateTime         @default(now())
+
+  @@index([taskId, status])
+  @@index([userId, createdAt])
+}
+
+enum ContributionType {
+  CODE
+  DOCS
+  DESIGN
+  TRANSLATION
+  RESEARCH
+  COMMUNITY
+  OTHER
+}
+
+enum ContributionStatus {
+  VERIFIED
+  UNCLAIMED
+  REVOKED
+}
+
+/// A verified piece of work. Uniques stop inflation: one per merged PR per project, one per accepted task per person.
+model Contribution {
+  id                String                   @id @default(uuid(7)) @db.Uuid
+  projectId         String                   @db.Uuid
+  taskId            String?                  @db.Uuid
+  contributorUserId String?                  @db.Uuid
+  githubUserId      BigInt?
+  githubLogin       String?
+  githubPrId        BigInt?
+  type              ContributionType
+  title             String
+  /// [{ kind: 'pr' | 'url' | 'issue', ref: string }]
+  evidence          Json                     @default("[]")
+  status            ContributionStatus
+  verifiedById      String?                  @db.Uuid
+  verifiedAt        DateTime
+  publicAttribution Boolean                  @default(true)
+  createdAt         DateTime                 @default(now())
+  project           Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  corrections       ContributionCorrection[]
+
+  @@unique([projectId, githubPrId])
+  @@unique([taskId, contributorUserId])
+  @@index([contributorUserId, status])
+  @@index([githubUserId, status])
+  @@index([projectId, verifiedAt])
+}
+
+enum CorrectionStatus {
+  OPEN
+  APPROVED
+  REJECTED
+}
+
+model ContributionCorrection {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  contributionId String           @db.Uuid
+  requestedById  String           @db.Uuid
+  /// CORRECTION (owner or contributor) or APPEAL (contributor, against a revocation).
+  kind           String
+  reason         String
+  /// Requested outcome: { action: 'revoke' | 'restore' | 'change_type' | 'hide' | 'show', type? }
+  proposal       Json
+  status         CorrectionStatus @default(OPEN)
+  decidedById    String?          @db.Uuid
+  decidedAt      DateTime?
+  decisionNote   String?
+  createdAt      DateTime         @default(now())
+  contribution   Contribution     @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+
+  @@index([contributionId])
+  @@index([status, createdAt])
+}
+
+/// Fixed-window counters for anti-abuse limits (sign-in emails, reports, assignment requests, assistant).
+model RateLimitBucket {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+}
+
+// ── Phase 2: notifications (P2.7) ───────────────────────────────────────────
+
+/// In-app notification. Text is safe to show and email: no private evidence or credentials, only a link back.
+model Notification {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  recipientUserId String    @db.Uuid
+  type            String
+  title           String
+  body            String    @default("")
+  /// App-relative path, e.g. /workspace/projects/<id>.
+  link            String
+  dedupeKey       String    @unique
+  readAt          DateTime?
+  emailedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([recipientUserId, readAt, createdAt])
+  @@index([emailedAt, createdAt])
+}
+
+enum EmailFrequency {
+  IMMEDIATE
+  DAILY
+  WEEKLY
+  NEVER
+}
+
+/// Per user and notification type. Missing row = the type's defaults.
+model NotificationPreference {
+  userId    String         @db.Uuid
+  type      String
+  inApp     Boolean        @default(true)
+  email     EmailFrequency @default(IMMEDIATE)
+  updatedAt DateTime       @updatedAt
+
+  @@id([userId, type])
+}
+
+enum EmailDeliveryStatus {
+  SENT
+  FAILED
+  SUPPRESSED
+  BOUNCED
+  COMPLAINED
+}
+
+model EmailDelivery {
+  id                String              @id @default(uuid(7)) @db.Uuid
+  /// One row per notification email or digest (digest:<user>:<window>).
+  key               String              @unique
+  toAddress         String
+  subject           String
+  providerMessageId String?
+  status            EmailDeliveryStatus
+  attempts          Int                 @default(0)
+  lastError         String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([providerMessageId])
+}
+
+/// Addresses that bounced or complained: never emailed again until the user fixes it.
+model EmailSuppression {
+  email     String   @id
+  reason    String
+  createdAt DateTime @default(now())
+}
+
+// ── Phase 2: project assistant (P2.8) ───────────────────────────────────────
+
+enum AssistantRole {
+  USER
+  ASSISTANT
+}
+
+enum AssistantStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+/// Private, project-scoped assistant thread per user. Deleted after the retention period.
+model AssistantMessage {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  projectId String          @db.Uuid
+  userId    String          @db.Uuid
+  role      AssistantRole
+  /// USER: { text }. ASSISTANT: { facts: [{ text, refs }], recommendations: [], proposedTasks: [] }.
+  content   Json
+  status    AssistantStatus @default(DONE)
+  error     String?
+  createdAt DateTime        @default(now())
+  expiresAt DateTime
+
+  @@index([projectId, userId, createdAt])
+  @@index([expiresAt])
+}
+
+// ── Phase 2: moderation (P2.9) ──────────────────────────────────────────────
+
+enum ReportTarget {
+  PROJECT
+  CONTRIBUTOR
+}
+
+enum ReportStatus {
+  OPEN
+  ACTIONED
+  DISMISSED
+}
+
+/// A signed-in user's report about public content. Reporter identity is visible to moderators only.
+model AbuseReport {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  targetType     ReportTarget
+  /// Project id, or the contributor's user id.
+  targetId       String       @db.Uuid
+  reason         String
+  details        String       @default("")
+  reporterUserId String       @db.Uuid
+  status         ReportStatus @default(OPEN)
+  actionId       String?      @db.Uuid
+  decidedById    String?      @db.Uuid
+  decidedAt      DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+model ModerationAction {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  targetType     ReportTarget
+  targetId       String       @db.Uuid
+  /// suspend_project | hide_profile
+  action         String
+  reason         String
+  affectedUserId String       @db.Uuid
+  decidedById    String       @db.Uuid
+  reversedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  appeal         Appeal?
+}
+
+enum AppealStatus {
+  OPEN
+  UPHELD
+  REVERSED
+}
+
+/// One appeal per action, decided by a moderator other than the one who acted.
+model Appeal {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  actionId    String           @unique @db.Uuid
+  userId      String           @db.Uuid
+  text        String
+  status      AppealStatus     @default(OPEN)
+  note        String?
+  decidedById String?          @db.Uuid
+  decidedAt   DateTime?
+  createdAt   DateTime         @default(now())
+  action      ModerationAction @relation(fields: [actionId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
 }

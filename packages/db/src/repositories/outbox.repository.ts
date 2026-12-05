@@ -7,6 +7,7 @@ export type NewOutboxEvent = {
   dedupeKey: string;
   payload?: Prisma.InputJsonValue;
   correlationId?: string;
+  availableAt?: Date;
 };
 
 export type ClaimedOutboxEvent = {
@@ -25,11 +26,11 @@ export function createOutboxRepository(db: DbClient) {
      * Locks up to `limit` unpublished rows. Call inside a transaction: concurrent relays skip locked rows,
      * so each event is claimed by one relay at a time.
      */
-    claimUnpublished: (limit: number) =>
+    claimUnpublished: (limit: number, now: Date) =>
       db.$queryRaw<ClaimedOutboxEvent[]>`
         SELECT id, type, "aggregateId", "dedupeKey", payload, "correlationId"
         FROM "OutboxEvent"
-        WHERE "publishedAt" IS NULL
+        WHERE "publishedAt" IS NULL AND "availableAt" <= ${now}
         ORDER BY "createdAt"
         LIMIT ${limit}
         FOR UPDATE SKIP LOCKED`,

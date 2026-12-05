@@ -222,11 +222,11 @@ export async function Dashboard({ data, canEdit }: { data: Data; canEdit: boolea
       )}
 
       {placeholders && (
-        <section aria-labelledby="soon-h" className="grid gap-3 sm:grid-cols-4">
+        <section aria-labelledby="soon-h" className="grid gap-3 sm:grid-cols-3">
           <h2 id="soon-h" className="sr-only">
             {t('comingSoon')}
           </h2>
-          {(['tasks', 'contributors', 'funding', 'application'] as const).map((k) => (
+          {(['contributors', 'funding', 'application'] as const).map((k) => (
             <div key={k} className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
               <p className="font-medium text-foreground">{t(`soon.${k}`)}</p>
               <p className="text-xs">{t('comingSoon')}</p>

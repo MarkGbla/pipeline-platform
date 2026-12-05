@@ -33,6 +33,7 @@ export function buildAuthConfig(): NextAuthConfig {
       name: 'Email',
       maxAge: 15 * 60,
       async sendVerificationRequest({ identifier, url }) {
+        await c.services.identity.allowSignInEmail(identifier); // throws when rate limited: Auth.js shows its error page
         const host = new URL(url).host;
         await c.email.send({
           to: identifier,
@@ -62,6 +63,12 @@ export function buildAuthConfig(): NextAuthConfig {
           },
         }
       : undefined,
+    events: {
+      // Security notice for every new sign-in; never blocks signing in.
+      async signIn({ user }) {
+        if (user.id) await c.services.identity.recordSignIn(user.id).catch(() => undefined);
+      },
+    },
     callbacks: {
       // Return an explicit whitelist: with database sessions the incoming object is the raw Session row
       // (including sessionToken), which must never reach /api/auth/session or the client.

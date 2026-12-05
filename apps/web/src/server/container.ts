@@ -4,6 +4,15 @@ import {
   createAccessService,
   createAdmissionService,
   createAssessmentService,
+  createTaskService,
+  createContributorService,
+  createContributionService,
+  createTaskDiscoveryService,
+  createNotificationService,
+  createAssistantService,
+  createModerationService,
+  createActivityService,
+  createJobMonitorService,
   createPublicDiscoveryService,
   createInvitationService,
   createProjectService,
@@ -57,6 +66,8 @@ function build() {
   });
   const organizations = createOrganizationService({ uow, clock, tokens, email, appUrl });
   const projects = createProjectService({ uow, clock, tokens, email, appUrl });
+  // No screener in the web process: screening runs in the worker.
+  const admission = createAdmissionService({ uow, clock });
   return {
     prisma,
     uow,
@@ -71,12 +82,27 @@ function build() {
       audit: createAuditService({ uow }),
       organizations,
       projects,
-      // No screener in the web process: screening runs in the worker.
-      admission: createAdmissionService({ uow, clock }),
+      admission,
+      moderation: createModerationService({ uow, clock, admission }),
+      activity: createActivityService({ uow, clock }),
+      jobMonitor: createJobMonitorService({ uow, clock }),
       invitations: createInvitationService({ uow, tokens, organizations, projects }),
       github,
       // No interpreter or sync here: runs execute in the worker.
       assessment: createAssessmentService({ uow, clock }),
+      tasks: createTaskService({ uow, clock }),
+      contributors: createContributorService({ uow, clock }),
+      contributions: createContributionService({ uow, clock }),
+      discovery: createTaskDiscoveryService({ uow }),
+      // Web side: asks and reads; the worker answers.
+      assistant: createAssistantService({ uow, clock }),
+      // Web side: inbox, preferences, unsubscribe and bounces. Emails are sent by the worker.
+      notifications: createNotificationService({
+        uow,
+        clock,
+        appUrl,
+        signer: createSigner(process.env.AUTH_SECRET ?? 'dev-only-insecure-signer-secret'),
+      }),
       publicDiscovery: createPublicDiscoveryService({ uow }),
     },
   };

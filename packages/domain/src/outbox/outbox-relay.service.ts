@@ -19,7 +19,7 @@ export function createOutboxRelayService({
   return {
     async relayBatch(limit = 100): Promise<{ published: number; failed: number }> {
       return uow.run(async (r) => {
-        const events = await r.outbox.claimUnpublished(limit);
+        const events = await r.outbox.claimUnpublished(limit, clock.now());
         const published: string[] = [];
         let failed = 0;
         for (const e of events) {
