@@ -20,6 +20,7 @@ import {
   createApplicationService,
   createApplicationPopulationService,
   createExternalApplicationService,
+  createRateLimitService,
   createPublicDiscoveryService,
   createInvitationService,
   createProjectService,
@@ -101,6 +102,7 @@ function build() {
       application,
       applicationPopulation: createApplicationPopulationService({ uow, clock, application }),
       externalApplication: createExternalApplicationService({ uow, clock, application }),
+      rateLimits: createRateLimitService({ uow, clock }),
       invitations: createInvitationService({ uow, tokens, organizations, projects }),
       github,
       // No interpreter or sync here: runs execute in the worker.

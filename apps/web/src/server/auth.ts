@@ -1,3 +1,4 @@
+import { hashIp } from './apiHandler';
 import 'server-only';
 import type { PlatformRole } from '@pipeline/domain';
 import NextAuth, { type NextAuthConfig } from 'next-auth';
@@ -32,8 +33,9 @@ export function buildAuthConfig(): NextAuthConfig {
       type: 'email',
       name: 'Email',
       maxAge: 15 * 60,
-      async sendVerificationRequest({ identifier, url }) {
-        await c.services.identity.allowSignInEmail(identifier); // throws when rate limited: Auth.js shows its error page
+      async sendVerificationRequest({ identifier, url, request }) {
+        const ip = request?.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+        await c.services.identity.allowSignInEmail(identifier, ip ? hashIp(ip) : undefined); // throws when rate limited: Auth.js shows its error page
         const host = new URL(url).host;
         await c.email.send({
           to: identifier,
