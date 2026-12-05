@@ -15,6 +15,7 @@ export async function SiteHeader() {
   const main = [
     { href: '/explore', label: t('explore') },
     { href: '/tasks', label: t('tasks') },
+    { href: '/tour', label: t('tour') },
     { href: '/about', label: t('about') },
   ];
   const badge = unread > 0 && (
