@@ -3,6 +3,7 @@ import {
   createAssessmentInterpreter,
   createEligibilityScreener,
   createEngineeringAdvisor,
+  createProjectAssistant,
   parseAiSwitch,
 } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
@@ -10,6 +11,7 @@ import {
   createAdmissionService,
   createAssessmentService,
   createEngineeringService,
+  createAssistantService,
   createGitHubService,
   createJobService,
   createNotificationService,
@@ -102,6 +104,16 @@ export function createContainer(cfg: WorkerConfig) {
     }),
     github,
     assessment,
+    assistant: createAssistantService({
+      uow,
+      clock: systemClock,
+      assistant: createProjectAssistant({
+        model: models.fast,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('assistant.requested'),
+      }),
+    }),
     engineering: createEngineeringService({
       uow,
       advisor: createEngineeringAdvisor({

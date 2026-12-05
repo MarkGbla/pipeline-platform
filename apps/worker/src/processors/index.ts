@@ -1,6 +1,7 @@
 import {
   ASSESSMENT_REQUESTED,
   ASSESSMENT_UPDATED,
+  ASSISTANT_REQUESTED,
   ASSIGNMENT_DECIDED,
   ASSIGNMENT_REQUESTED,
   CONTRIBUTION_VERIFIED,
@@ -113,6 +114,14 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
     [REVIEW_REQUESTED]: notice,
     [CONTRIBUTION_VERIFIED]: notice,
     [SECURITY_EVENT]: notice,
+    [ASSISTANT_REQUESTED]: {
+      timeoutMs: 120_000,
+      run: (job, ctx) =>
+        c.services.assistant.process(job.data.aggregateId, {
+          correlationId: job.data.correlationId,
+          finalAttempt: ctx.finalAttempt,
+        }),
+    },
     [EMAIL_SEND]: {
       timeoutMs: 60_000,
       run: (job) => c.services.notifications.sendEmail(job.data.aggregateId),
