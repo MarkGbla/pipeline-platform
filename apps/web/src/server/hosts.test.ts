@@ -40,6 +40,13 @@ describe('admin subdomain routing', () => {
     expect(allowedHosts(on)).toEqual(['pipeline.example', 'admin.pipeline.example']);
   });
 
+  it('EXTRA_HOSTS adds main-site hosts (a dev tunnel) and nothing else', () => {
+    const tunnel = hostsFromEnv({ APP_URL: 'http://localhost:3000', EXTRA_HOSTS: ' Demo.ngrok-free.app , ' });
+    expect(allowedHosts(tunnel)).toEqual(['localhost:3000', 'demo.ngrok-free.app']);
+    expect(routeForHost(tunnel, 'demo.ngrok-free.app', '/explore')).toEqual({ kind: 'next' });
+    expect(routeForHost(tunnel, 'evil.example', '/')).toEqual({ kind: 'deny', status: 421 });
+  });
+
   it('without AUTH_URL the host check applies even when there is no admin subdomain', () => {
     const plain = hostsFromEnv({ APP_URL: 'http://localhost:3000' });
     expect(routeForHost(plain, 'localhost:3000', '/admin/jobs')).toEqual({ kind: 'next' });

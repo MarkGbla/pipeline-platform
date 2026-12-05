@@ -104,15 +104,15 @@ pnpm dev        # web on http://localhost:3000 + worker in watch mode
 
 ### Testing from a phone or another machine (ngrok)
 
-The app only answers on the host in `APP_URL` (sign-in emails can't be pointed at another domain), so a tunnel
-address needs to become `APP_URL` while you test:
+The app only answers on known hosts (so sign-in emails can't be pointed at another domain). Add the tunnel:
 
-1. `ngrok http 3000` and copy the `https://….ngrok-free.app` address.
-2. In `apps/web/.env.local`, set `APP_URL` to that address and comment out `ADMIN_HOST` (admin is then at `/admin`).
-3. Restart `pnpm dev`. `http://localhost:3000` answers 421 until you put `APP_URL` back.
+1. `ngrok http 3000` and copy the `….ngrok-free.app` host.
+2. In `apps/web/.env.local`, set `EXTRA_HOSTS=<that host>` (no `https://`). `localhost:3000` keeps working.
+3. Restart `pnpm dev`.
 
-Email sign-in works through the tunnel. GitHub and Google sign-in only work if the tunnel's callback URL is added
-to those OAuth apps.
+Email sign-in works through the tunnel: the link opens on the address you asked from. The admin subdomain
+(`admin.localhost`) only works on this machine. GitHub and Google sign-in only work through the tunnel if its callback
+URL is added to those OAuth apps.
 
 ## AI
 
