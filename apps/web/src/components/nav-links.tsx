@@ -19,7 +19,13 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
     setBar(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
   }, [path]);
   return (
-    <ul ref={list} className="relative flex items-center gap-1 overflow-x-auto">
+    // The underline sits `offset` px below the links. Padding takes the box down to it (and the negative margin
+    // gives the space back), so the list overflows only sideways: otherwise overflow-x-auto makes it scroll vertically.
+    <ul
+      ref={list}
+      className="relative flex items-center gap-1 overflow-x-auto"
+      style={{ paddingBottom: -offset, marginBottom: offset }}
+    >
       {items.map((i) => (
         <li key={i.href}>
           <Link
@@ -35,7 +41,7 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
         aria-hidden
         className="pointer-events-none absolute left-0 h-0.5 rounded-full bg-primary transition-[transform,width,opacity] duration-500 ease-(--ease-out-expo)"
         style={{
-          bottom: offset,
+          bottom: 0,
           width: bar?.w ?? 0,
           transform: `translateX(${bar?.x ?? 0}px)`,
           opacity: bar ? 1 : 0,
