@@ -33,7 +33,13 @@ describe('admin subdomain routing', () => {
       kind: 'redirect',
       url: 'https://admin.pipeline.example/admin/signin?sent=1',
     });
-    for (const p of ['/admin/jobs', '/admin/signin', '/api/v1/admin/audit', '/api/auth/callback/email', '/account'])
+    for (const p of [
+      '/admin/jobs',
+      '/admin/signin',
+      '/api/v1/admin/audit',
+      '/api/auth/callback/email',
+      '/account',
+    ])
       expect(routeForHost(on, 'admin.pipeline.example', p), p).toEqual({ kind: 'next' });
     expect(routeForHost(on, 'admin.pipeline.example', '/explore')).toEqual({ kind: 'deny', status: 404 });
   });

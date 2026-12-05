@@ -23,7 +23,10 @@ export function createAdminOverviewService({ uow, clock }: { uow: UnitOfWork; cl
         [...new Set(recent.filter((r) => r.targetType === 'project').map((r) => r.targetId))],
       );
       // Projects by DPG indicators met (0..9): the shape of the live catalogue.
-      const byMet = Array.from({ length: 10 }, (_, met) => snap.readiness.filter((r) => r.metCount === met).length);
+      const byMet = Array.from(
+        { length: 10 },
+        (_, met) => snap.readiness.filter((r) => r.metCount === met).length,
+      );
       const scored = snap.readiness.length;
       return {
         stats: {
