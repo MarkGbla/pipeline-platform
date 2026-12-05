@@ -83,8 +83,11 @@ export function createIdentityService({ uow, clock, totp, secretBox }: Deps) {
     },
 
     /** Magic-link requests per address (anti-abuse: stops mail bombing someone's inbox). */
-    async allowSignInEmail(email: string) {
-      await uow.run((r) => enforceLimit(r, 'signInEmail', email.trim().toLowerCase(), clock.now()));
+    async allowSignInEmail(email: string, ip?: string) {
+      await uow.run(async (r) => {
+        if (ip) await enforceLimit(r, 'signInIp', ip, clock.now());
+        await enforceLimit(r, 'signInEmail', email.trim().toLowerCase(), clock.now());
+      });
     },
 
     /** Auth.js sign-in event: tell the user (security notice). */
