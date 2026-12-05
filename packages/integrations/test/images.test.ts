@@ -16,6 +16,9 @@ describe('sharp image normalizer', () => {
     expect(meta.format).toBe('webp');
     expect(meta.exif).toBeUndefined();
     expect([out.width, out.height]).toEqual([2400, 1200]);
+    const thumb = await n.normalize(out.bytes, { maxEdge: 640, quality: 72 });
+    expect([thumb.width, thumb.height]).toEqual([640, 320]);
+    expect(thumb.bytes.length).toBeLessThan(out.bytes.length);
   });
 
   it('rejects anything that is not a PNG, JPEG or WebP image', async () => {

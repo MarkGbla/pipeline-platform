@@ -23,7 +23,7 @@ export function ProjectCard({ p }: { p: Card }) {
         <div className="relative -mx-6 -mt-6 mb-5 aspect-[16/9] overflow-hidden rounded-t-2xl border-b border-border bg-[#0b0b0b]">
           {/* eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route */}
           <img
-            src={`/api/v1/public/media/${cover.id}`}
+            src={`/api/v1/public/media/${cover.id}?size=thumb`}
             alt=""
             loading="lazy"
             decoding="async"

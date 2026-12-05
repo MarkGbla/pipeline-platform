@@ -9,6 +9,10 @@ import { ConflictError, NotFoundError, UnauthenticatedError, ValidationError } f
 import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
 import { loadProjectForAuthz } from './project.service';
 
+/** A small copy for cards and previews, stored next to the full image (a dozen covers on Explore stay light). */
+export const thumbKey = (key: string) => key.replace(/\.webp$/, '-thumb.webp');
+const THUMB = { maxEdge: 640, quality: 72 };
+
 export const MEDIA_LIMIT = 12;
 /** Uploads go through the web server (re-encoded there), so they stay under serverless body limits. */
 export const MEDIA_MAX_INPUT_BYTES = 4 * 1024 * 1024;
@@ -90,7 +94,9 @@ export function createProjectMediaService({ uow, clock, storage, images }: Deps)
         throw new ValidationError('media.not_an_image');
       }
       const key = `projects/${projectId}/media/${crypto.randomUUID()}.webp`;
+      const thumb = await images.normalize(img.bytes, THUMB);
       await storage.put(key, img.bytes, 'image/webp');
+      await storage.put(thumbKey(key), thumb.bytes, 'image/webp');
       try {
         const row = await uow.run(async (r) => {
           const created = await r.projectMedia.create({
@@ -116,7 +122,8 @@ export function createProjectMediaService({ uow, clock, storage, images }: Deps)
         });
         return row;
       } catch (e) {
-        await storage.delete(key).catch(() => undefined); // no orphaned object if the row wasn't written
+        // no orphaned objects if the row wasn't written
+        await Promise.all([key, thumbKey(key)].map((k) => storage.delete(k).catch(() => undefined)));
         throw e;
       }
     },
@@ -168,7 +175,8 @@ export function createProjectMediaService({ uow, clock, storage, images }: Deps)
           reason,
         });
       });
-      await storage.delete(m.key).catch(() => undefined); // the row is gone; a leftover object is unreachable
+      // the row is gone; a leftover object is unreachable
+      await Promise.all([m.key, thumbKey(m.key)].map((k) => storage.delete(k).catch(() => undefined)));
     },
 
     async setDemoVideo(actor: Actor, projectId: string, url: string | null, meta?: RequestMeta) {
@@ -208,6 +216,11 @@ export function createProjectMediaService({ uow, clock, storage, images }: Deps)
     },
 
     /** Storage key for the public image route; null unless the project is public. */
-    servingKey: async (mediaId: string) => (await uow.read.projectMedia.findForServing(mediaId))?.key ?? null,
+    /** The object to serve for a public image; `thumb` falls back to the full image for uploads made before thumbnails. */
+    async servingKey(mediaId: string, size?: 'thumb') {
+      const key = (await uow.read.projectMedia.findForServing(mediaId))?.key;
+      if (!key || size !== 'thumb') return key ?? null;
+      return (await storage.head(thumbKey(key))) ? thumbKey(key) : key;
+    },
   };
 }
