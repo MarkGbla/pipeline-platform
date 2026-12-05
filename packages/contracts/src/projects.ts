@@ -103,3 +103,15 @@ export const PublicProjectsQuery = z.object({
 });
 export const SlugParams = z.object({ slug: z.string().regex(/^[a-z0-9-]{1,140}$/) });
 export const ProjectInvitationParams = z.object({ id: z.uuid(), invitationId: z.uuid() });
+
+// ---- showcase media ----
+export const MediaKindEnum = z.enum(['DESKTOP', 'MOBILE', 'PHOTO']);
+export const ProjectMediaParams = z.object({ id: z.uuid(), mediaId: z.uuid() });
+export const ProjectMediaPatchBody = z
+  .object({
+    kind: MediaKindEnum.optional(),
+    caption: z.string().max(200).optional(),
+    position: z.number().int().min(0).max(100).optional(),
+  })
+  .strict();
+export const DemoVideoBody = z.object({ url: z.string().max(500).nullable() }).strict();
