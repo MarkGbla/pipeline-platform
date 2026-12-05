@@ -322,7 +322,12 @@
     "searchPlaceholder": "Search by name or what it does",
     "clear": "Clear filters",
     "emptyTitle": "No projects match these filters",
-    "emptyBody": "Try fewer filters or a different search."
+    "emptyBody": "Try fewer filters or a different search.",
+    "images": "{n, plural, one {# image} other {# images}}",
+    "tabsLabel": "Project sections",
+    "overview": "Overview",
+    "showcaseTab": "Showcase",
+    "seeAllImages": "See all {n, plural, one {# image} other {# images}}"
   },
   "Static": {
     "privacy": {
