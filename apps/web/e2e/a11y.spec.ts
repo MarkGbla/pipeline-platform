@@ -69,6 +69,7 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     '/admin/moderation',
     '/admin/recognition',
     '/admin/verifications',
+    '/admin/privacy',
   ],
 };
 

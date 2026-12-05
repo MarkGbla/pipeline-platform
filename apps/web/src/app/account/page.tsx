@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { currentActor } from '@/server/actor';
 import { signOut } from '@/server/auth';
 import { getContainer } from '@/server/container';
-import { DeletionRequest, ProfileForm, SessionList, TotpSetup } from './forms';
+import { DataRequests, DeletionRequest, ProfileForm, SessionList, TotpSetup } from './forms';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +14,11 @@ export default async function Account() {
   const t = await getTranslations('Account');
   const format = await getFormatter();
   const s = getContainer().services.identity;
-  const [me, sessions] = await Promise.all([s.getMe(actor), s.listSessions(actor)]);
+  const [me, sessions, dataRequests] = await Promise.all([
+    s.getMe(actor),
+    s.listSessions(actor),
+    getContainer().services.privacy.myRequests(actor),
+  ]);
   return (
     <main className="mx-auto max-w-2xl space-y-10 px-6 py-8">
       <header className="flex items-center justify-between">
@@ -78,6 +82,13 @@ export default async function Account() {
           {me.totpEnrolled ? <p className="text-sm">{t('totpOn')}</p> : <TotpSetup />}
         </section>
       )}
+
+      <section aria-labelledby="data-h" className="space-y-3">
+        <h2 id="data-h" className="text-lg font-semibold">
+          {t('yourData')}
+        </h2>
+        <DataRequests requests={JSON.parse(JSON.stringify(dataRequests))} />
+      </section>
 
       <section aria-labelledby="delete-h" className="space-y-3">
         <h2 id="delete-h" className="text-lg font-semibold">

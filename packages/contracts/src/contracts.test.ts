@@ -17,8 +17,12 @@ describe('money strings', () => {
 
 describe('URL fields (P4.1)', () => {
   it('refuse javascript: and data: URLs', () => {
-    expect(OrgCreateBody.safeParse({ name: 'Org', type: 'FUNDER', website: 'javascript:alert(1)' }).success).toBe(false);
-    expect(OrgCreateBody.safeParse({ name: 'Org', type: 'FUNDER', website: 'https://org.example' }).success).toBe(true);
+    expect(
+      OrgCreateBody.safeParse({ name: 'Org', type: 'FUNDER', website: 'javascript:alert(1)' }).success,
+    ).toBe(false);
+    expect(
+      OrgCreateBody.safeParse({ name: 'Org', type: 'FUNDER', website: 'https://org.example' }).success,
+    ).toBe(true);
     const p = ProjectCreateBody.safeParse({ name: 'P', links: { website: 'data:text/html,<script>' } });
     expect(p.success).toBe(false);
   });
