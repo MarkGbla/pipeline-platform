@@ -43,3 +43,20 @@ Docker with the compose plugin, the AWS CLI, cosign, the SSM agent, and an insta
 (`security-extended`) and produces a CycloneDX SBOM artifact, on every PR and weekly. Reviewed OSV exceptions live
 in `osv-scanner.toml` with an expiry date. Dependabot groups related packages; `ci` enforces the lockfile with
 `--frozen-lockfile`.
+
+## Main site and admin host
+
+| Variable | Example | Meaning |
+| --- | --- | --- |
+| `APP_URL` | `https://pipeline.example` | Public URL of the main site: links in emails, secure cookies on https |
+| `ADMIN_HOST` | `admin.pipeline.example` | Optional. The admin area and admin API answer only on this host, with their own sign-in |
+
+- With `ADMIN_HOST`, `/admin/*` on the main site redirects to the admin host, `/api/v1/admin/*` on the main site
+  returns 404, and the admin host serves only `/admin`, `/api`, `/signin` and `/account`. Session cookies are
+  host-only, so an admin signs in separately on the admin host.
+- **Don't set `AUTH_URL`** (the app refuses to start with both): Auth.js must build sign-in links from each request's
+  host. To make that safe, the app answers only on `APP_URL`'s host and `ADMIN_HOST` (others get 421) and refuses to
+  email a sign-in link for any other host. Point both DNS names at the web app (on Vercel: add both domains).
+- Vercel preview deployments have their own hostnames: set `APP_URL` to the preview URL in the Preview environment, or
+  set `AUTH_URL` there instead (and no `ADMIN_HOST`).
+- Admins are granted with `pnpm db:seed:admin <email>` (records who, when and why in `PlatformAdmin`, audited).

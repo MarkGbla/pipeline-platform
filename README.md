@@ -20,6 +20,10 @@ pnpm db:migrate && pnpm db:seed
 pnpm dev            # web on :3000, worker in watch mode
 ```
 
+Sign in at http://localhost:3000 with an email link (read it in Mailpit at http://localhost:8025). Make yourself an
+admin with `pnpm db:seed:admin you@example.org`; with `ADMIN_HOST=admin.localhost:3000` the admin area is at
+http://admin.localhost:3000 and has its own sign-in.
+
 Everything in containers, no cloud credentials: `docker compose --profile app up --build`.
 
 ## Scripts

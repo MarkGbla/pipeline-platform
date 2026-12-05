@@ -21,7 +21,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pipeline
       MIGRATE_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pipeline
       AUTH_SECRET: e2e-only-secret-not-used-anywhere-else
-      AUTH_URL: http://localhost:3100
+      APP_URL: http://localhost:3100
       SMTP_URL: smtp://localhost:1025 # sign-in emails are not sent by the smoke tests
     steps:
       - uses: actions/checkout@v7
