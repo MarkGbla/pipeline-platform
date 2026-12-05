@@ -5,18 +5,26 @@ import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { QuestionCard, Refresh } from './question';
+import { ExternalStatus } from './status';
 
 export default async function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const actor = await requireUser(`/workspace/projects/${id}/application`);
   const t = await getTranslations('Application');
-  let data;
+  const s = getContainer().services;
+  let data, project, ext;
   try {
-    data = await getContainer().services.application.get(actor, id);
+    [data, project, ext] = await Promise.all([
+      s.application.get(actor, id),
+      s.projects.getForOwner(actor, id),
+      s.externalApplication.status(actor, id),
+    ]);
   } catch (e) {
     if (e instanceof DomainError && e.code === 'project.not_found') notFound();
     throw e;
   }
+  const isOwner =
+    actor.kind === 'user' && project.members.some((m) => m.userId === actor.userId && m.role === 'OWNER');
   const { check } = data;
   const asked = data.questions.filter((q) => q.asked);
   const textOf = new Map(data.questions.map((q) => [q.id, q.text]));
@@ -56,6 +64,43 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
           ) : null;
         })}
         <Refresh projectId={id} />
+      </section>
+
+      <section aria-labelledby="exp-h" className="space-y-2 rounded-md border p-4 text-sm">
+        <h2 id="exp-h" className="font-semibold">
+          {t('submitTitle')}
+        </h2>
+        <p>
+          {t.rich('portalGuide', {
+            portal: (chunks) => (
+              <a href={ext.portalUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                {chunks}
+              </a>
+            ),
+          })}
+        </p>
+        {isOwner ? (
+          <p className="flex gap-3">
+            {(['md', 'txt', 'json'] as const).map((f) => (
+              <a
+                key={f}
+                href={`/api/v1/projects/${id}/application/export?format=${f}`}
+                download
+                className="font-medium underline"
+              >
+                {t(`export.${f}`)}
+              </a>
+            ))}
+          </p>
+        ) : (
+          <p className="text-muted-foreground">{t('ownerExports')}</p>
+        )}
+        <ExternalStatus
+          projectId={id}
+          canEdit={isOwner}
+          status={ext.status ? JSON.parse(JSON.stringify(ext.status)) : null}
+          verified={ext.verification ? { url: ext.verification.url } : null}
+        />
       </section>
 
       <ol className="space-y-4">

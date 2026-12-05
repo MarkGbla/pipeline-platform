@@ -21,6 +21,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <Link href="/admin/verifications" className="font-medium hover:underline">
           {t('verifications')}
         </Link>
+        <Link href="/admin/recognition" className="font-medium hover:underline">
+          {t('recognition')}
+        </Link>
         <Link href="/admin/moderation" className="font-medium hover:underline">
           {t('moderation')}
         </Link>

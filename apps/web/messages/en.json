@@ -133,7 +133,8 @@
     "sponsorshipOn": "On: the owner can fund task rewards from their own budget.",
     "sponsorshipOff": "Off (default).",
     "enableSponsorship": "Turn on",
-    "disableSponsorship": "Turn off"
+    "disableSponsorship": "Turn off",
+    "recognition": "Recognition"
   },
   "Nav": {
     "main": "Main",
@@ -203,7 +204,9 @@
       "source": "Source code"
     },
     "fundedMilestones": "Funded milestones",
-    "fundedNote": "Shown with both parties’ consent. Amounts and terms are private."
+    "fundedNote": "Shown with both parties’ consent. Amounts and terms are private.",
+    "recognized": "Officially recognized digital public good (registry entry checked by Pipeline staff).",
+    "registryEntry": "View registry entry"
   },
   "Static": {
     "about": {
@@ -362,7 +365,13 @@
     "reward_not_cancellable": "This can’t be cancelled anymore.",
     "application_changed": "This answer changed since you opened it. Reload and try again.",
     "application_nothing_to_confirm": "Write an answer before confirming it.",
-    "application_no_suggestion": "There is no suggestion to apply."
+    "application_no_suggestion": "There is no suggestion to apply.",
+    "application_owner_only": "Only the project owner can do this.",
+    "application_date_in_future": "The submission date can’t be in the future.",
+    "application_registry_url_required": "Give the https link to your entry in the official DPG registry.",
+    "application_nothing_to_verify": "This project hasn’t reported recognition.",
+    "application_not_verified": "There is no verification to revoke.",
+    "application_reason_required": "Write a reason of at least 10 characters."
   },
   "Account": {
     "title": "Account",
@@ -1225,6 +1234,37 @@
     "save": "Save",
     "confirm": "Confirm",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "submitTitle": "Submit on the official portal",
+    "portalGuide": "Pipeline never submits for you. Copy each answer, or download the draft, and submit it on the <portal>official DPG application portal</portal>.",
+    "export": {
+      "md": "Download Markdown",
+      "txt": "Download text",
+      "json": "Download JSON"
+    },
+    "ownerExports": "Only the project owner can download the draft.",
+    "externalTitle": "Application status",
+    "notSubmitted": "Not reported as submitted yet.",
+    "submittedOn": "submitted {date}",
+    "verified": "Officially recognized: registry entry verified by Pipeline staff.",
+    "registryEntry": "View registry entry",
+    "pendingVerification": "Pipeline staff will check the registry entry before the project is shown as recognized.",
+    "externalState": "Status on the portal",
+    "submittedDate": "Submitted on",
+    "registryUrl": "Registry entry URL",
+    "note": "Note (optional)",
+    "saveStatus": "Save status",
+    "ext": {
+      "SUBMITTED": "Submitted",
+      "IN_REVIEW": "In review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "DECLINED": "Declined",
+      "RECOGNIZED_PENDING_VERIFICATION": "Recognized (awaiting verification)"
+    }
+  },
+  "Recognition": {
+    "queue": "{n, plural, =0 {No recognition claims to check} one {# recognition claim to check} other {# recognition claims to check}}",
+    "help": "Open each registry entry yourself. Verify only when it is this project. Pipeline never contacts the DPGA.",
+    "verify": "Verify registry entry"
   }
 }

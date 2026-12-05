@@ -37,6 +37,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
   );
   const tm = await getTranslations('Milestones');
   const publicMilestones = await getContainer().services.milestones.publicMilestones(p.slug);
+  const recognition = await getContainer().services.externalApplication.recognition(p.slug);
   const actor = await currentActor();
   const funderOrgs =
     actor.kind === 'user'
@@ -148,6 +149,14 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           </ul>
         )}
       </section>
+      {recognition && (
+        <p role="status" className="rounded-md border p-3 text-sm">
+          {t('recognized')}{' '}
+          <a href={recognition.url} target="_blank" rel="noopener noreferrer" className="underline">
+            {t('registryEntry')}
+          </a>
+        </p>
+      )}
       {publicMilestones.length > 0 && (
         <section aria-labelledby="ms-h" className="space-y-2">
           <h2 id="ms-h" className="text-lg font-semibold">
