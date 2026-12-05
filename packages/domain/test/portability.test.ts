@@ -66,7 +66,9 @@ describe('data portability (P4.4)', () => {
     await expect(exp.projectExport(maintainer, projectId)).rejects.toMatchObject({
       code: 'export.owner_only',
     });
-    const b = (await exp.projectExport(owner, projectId)) as { project: { slug: string; tasks: unknown[] } };
+    const b = (await exp.projectExport(owner, projectId)) as unknown as {
+      project: { slug: string; tasks: unknown[] };
+    };
     expect(b.project.slug).toBe('school');
     expect(b.project.tasks).toHaveLength(2);
     expect(JSON.stringify(b)).not.toMatch(/@example\.org/);
