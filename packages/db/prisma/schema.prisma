@@ -308,6 +308,7 @@ model Project {
   overrides          HumanOverride[]
   /// Generated column (see migration 20261205010000): weighted tsvector over name, summary and problem.
   searchVector       Unsupported("tsvector")?
+  tasks              Task[]
 
   @@index([state, visibility])
   @@index([searchVector], map: "Project_searchVector_idx", type: Gin)
@@ -754,4 +755,87 @@ model AttestationAnswer {
   project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, questionId])
+}
+
+// ── Phase 2: task roadmap (P2.2) ────────────────────────────────────────────
+
+enum TaskState {
+  PROPOSED
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  IN_REVIEW
+  ACCEPTED
+  CHANGES_REQUESTED
+  CLOSED
+  DEFERRED
+}
+
+enum TaskSource {
+  AI
+  MAINTAINER
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+/// A unit of work on a project's roadmap. AI tasks start PROPOSED; only a maintainer can open them.
+model Task {
+  id                String          @id @default(uuid(7)) @db.Uuid
+  projectId         String          @db.Uuid
+  title             String
+  description       String          @default("")
+  /// Engineering guidance: why, requirement reference, proposed change, affected files, acceptance criteria, evidence needed.
+  guidance          Json?
+  state             TaskState       @default(PROPOSED)
+  priority          TaskPriority    @default(MEDIUM)
+  labels            String[]        @default([])
+  skills            String[]        @default([])
+  /// 1 (small) to 5 (large).
+  complexity        Int?
+  dependsOn         String[]        @default([])
+  source            TaskSource
+  /// AI tasks: hash of rule id + normalized title, so the same suggestion is never proposed twice.
+  dedupeHash        String?
+  duplicateOfId     String?         @db.Uuid
+  githubIssueNumber Int?
+  githubPrNumbers   Int[]           @default([])
+  revision          Int             @default(0)
+  createdByUserId   String?         @db.Uuid
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  project           Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  indicators        TaskIndicator[]
+  events            TaskEvent[]
+
+  @@unique([projectId, dedupeHash])
+  @@index([projectId, state])
+}
+
+model TaskIndicator {
+  taskId    String @db.Uuid
+  ruleId    String
+  indicator String
+  task      Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, ruleId])
+  @@index([ruleId])
+}
+
+/// Task history (append-only).
+model TaskEvent {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  taskId      String     @db.Uuid
+  actorUserId String?    @db.Uuid
+  kind        String
+  fromState   TaskState?
+  toState     TaskState?
+  note        String?
+  createdAt   DateTime   @default(now())
+  task        Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
 }

@@ -10,3 +10,4 @@ export { createAuthAdapter } from './auth-adapter';
 export type { ProjectRow, ProjectDraftFields } from './repositories/project.repository';
 export type { RepositoryRow } from './repositories/github.repository';
 export type { NewEvidence, NewRuleResult } from './repositories/assessment.repository';
+export type { NewTask, TaskFilter, TaskEditable } from './repositories/task.repository';
