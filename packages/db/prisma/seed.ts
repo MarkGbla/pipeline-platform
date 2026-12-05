@@ -12,24 +12,6 @@ for (const s of SDGS) {
 }
 console.log(`seeded ${SDGS.length} SDGs`);
 
-// Dev-only bootstrap admin, linked to a GitHub account ID. Never runs in production.
-const githubId = process.env.DEV_ADMIN_GITHUB_ID;
-if (githubId && process.env.NODE_ENV !== 'production') {
-  const existing = await prisma.account.findUnique({
-    where: { provider_providerAccountId: { provider: 'github', providerAccountId: githubId } },
-  });
-  if (existing) {
-    await prisma.user.update({ where: { id: existing.userId }, data: { platformRoles: ['ADMIN'] } });
-  } else {
-    await prisma.user.create({
-      data: {
-        name: 'Dev admin',
-        platformRoles: ['ADMIN'],
-        accounts: { create: { type: 'oauth', provider: 'github', providerAccountId: githubId } },
-      },
-    });
-  }
-  console.log(`dev admin linked to GitHub ID ${githubId}`);
-}
+// Admins: `pnpm db:seed:admin <email>` (see prisma/seed-admin.ts).
 
 await prisma.$disconnect();

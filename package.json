@@ -17,6 +17,7 @@
     "db:generate": "pnpm --filter @pipeline/db generate",
     "db:migrate": "pnpm --filter @pipeline/db migrate",
     "db:seed": "pnpm --filter @pipeline/db seed",
+    "db:seed:admin": "pnpm --filter @pipeline/db seed:admin",
     "test:e2e": "pnpm --filter @pipeline/web test:e2e"
   },
   "devDependencies": {
