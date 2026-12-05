@@ -7,6 +7,7 @@ const EXTERNAL = process.env.E2E_BASE_URL;
 // Smoke tests against a production build. Needs DATABASE_URL (migrated + seeded) and AUTH_SECRET in the env.
 export default defineConfig({
   testDir: './e2e',
+  globalTeardown: './e2e/teardown.ts',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
