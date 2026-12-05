@@ -6,6 +6,7 @@ process.env.AUTH_GITHUB_ID = 'gh';
 process.env.AUTH_GITHUB_SECRET = 's';
 process.env.AUTH_GOOGLE_ID = 'g';
 process.env.AUTH_GOOGLE_SECRET = 's';
+process.env.AUTH_OIDC_ISSUER = 'https://sso.example.org/realms/x';
 const { buildAuthConfig } = await import('./auth');
 
 describe('auth config', () => {
@@ -19,6 +20,10 @@ describe('auth config', () => {
       };
       expect(merged.allowDangerousEmailAccountLinking ?? false).toBe(false);
     }
+  });
+
+  it('offers a generic OIDC provider when configured', () => {
+    expect(cfg.providers.some((p) => (typeof p === 'function' ? p() : p).id === 'oidc')).toBe(true);
   });
 
   it('asks GitHub for login scopes only', () => {

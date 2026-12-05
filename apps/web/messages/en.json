@@ -239,7 +239,8 @@
     "sendLink": "Email me a sign-in link",
     "sent": "Check your email for a sign-in link. It expires in 15 minutes.",
     "error": "Sign-in failed. Try again or use another method.",
-    "terms": "By signing in you agree to the terms of use and community guidelines."
+    "terms": "By signing in you agree to the terms of use and community guidelines.",
+    "oidc": "Continue with {name}"
   },
   "Errors": {
     "generic": "Something went wrong ({code}).",

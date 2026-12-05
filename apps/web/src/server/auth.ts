@@ -49,6 +49,16 @@ export function buildAuthConfig(): NextAuthConfig {
   if (process.env.AUTH_GITHUB_ID)
     providers.push(GitHub({ authorization: { params: { scope: 'read:user user:email' } } }));
   if (process.env.AUTH_GOOGLE_ID) providers.push(Google);
+  // Any standards OIDC provider (Keycloak, Authentik, Zitadel...) for self-hosters (P4.6).
+  if (process.env.AUTH_OIDC_ISSUER)
+    providers.push({
+      id: 'oidc',
+      name: process.env.AUTH_OIDC_NAME ?? 'SSO',
+      type: 'oidc',
+      issuer: process.env.AUTH_OIDC_ISSUER,
+      clientId: process.env.AUTH_OIDC_ID,
+      clientSecret: process.env.AUTH_OIDC_SECRET,
+    });
 
   return {
     adapter: c.authAdapter,
