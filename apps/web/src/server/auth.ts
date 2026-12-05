@@ -50,6 +50,7 @@ export function buildAuthConfig(): NextAuthConfig {
   return {
     adapter: c.authAdapter,
     providers,
+    pages: { signIn: '/signin', verifyRequest: '/signin?sent=1', error: '/signin' },
     session: { strategy: 'database', maxAge: SESSION_MAX_AGE, updateAge: 24 * 3600 },
     trustHost: true,
     useSecureCookies: secure,
