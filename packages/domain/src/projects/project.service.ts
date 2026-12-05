@@ -13,6 +13,7 @@ import {
   UnauthenticatedError,
   ValidationError,
 } from '../shared/errors';
+import { securityEvent } from '../notifications/notification.service';
 import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
 import { uniqueSlug } from '../shared/slug';
 
@@ -267,6 +268,7 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
         await r.projects.setMemberRole(projectId, userId, role);
         if ((await r.projects.countOwners(projectId)) < 1)
           throw new PreconditionFailedError('project.owner_required');
+        await securityEvent(r, userId, 'role_changed', clock.now(), { scope: project.name });
         await record(r, actor, 'project.member.role_change', projectId, meta, {
           userId,
           from: target.role,

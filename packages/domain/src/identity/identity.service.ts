@@ -10,6 +10,7 @@ import {
   UnauthenticatedError,
   ValidationError,
 } from '../shared/errors';
+import { securityEvent } from '../notifications/notification.service';
 import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
 
 export const SESSION_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
@@ -80,11 +81,17 @@ export function createIdentityService({ uow, clock, totp, secretBox }: Deps) {
       return rows.map(({ elevatedUntil: _e, ...r }) => ({ ...r, current: r.id === sessionId }));
     },
 
+    /** Auth.js sign-in event: tell the user (security notice). */
+    async recordSignIn(userId: string) {
+      await uow.run((r) => securityEvent(r, userId, 'sign_in', clock.now()));
+    },
+
     async revokeSession(actor: Actor, id: string, meta?: RequestMeta) {
       const { userId } = requireUser(actor);
       const n = await uow.read.sessions.deleteForUser(userId, id);
       if (!n) throw new NotFoundError('session.not_found');
       await audit(actor, 'session.revoke', userId, meta, { sessionId: id });
+      await uow.run((r) => securityEvent(r, userId, 'session_revoked', clock.now()));
     },
 
     /** Signs the actor out everywhere (FR-01 server-side revocation). */
@@ -92,6 +99,7 @@ export function createIdentityService({ uow, clock, totp, secretBox }: Deps) {
       const { userId } = requireUser(actor);
       return uow.run(async (r) => {
         const revoked = await r.sessions.deleteAllForUser(userId);
+        await securityEvent(r, userId, 'session_revoked', clock.now());
         await r.audit.record({
           ...auditActor(actor),
           ...auditMeta(meta),
