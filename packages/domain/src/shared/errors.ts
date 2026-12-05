@@ -1,6 +1,17 @@
 import type { ErrorKind } from '@pipeline/contracts';
 
+const BRAND = Symbol.for('pipeline.DomainError');
+
 export class DomainError extends Error {
+  readonly [BRAND] = true;
+  /**
+   * Bundlers can load this module more than once (e.g. separate Next.js route chunks), which breaks a plain
+   * `instanceof DomainError`. Match on a global brand instead; subclasses keep normal prototype checks.
+   */
+  static [Symbol.hasInstance](v: unknown): boolean {
+    if (this !== DomainError) return Function.prototype[Symbol.hasInstance].call(this, v);
+    return typeof v === 'object' && v !== null && (v as Record<symbol, unknown>)[BRAND] === true;
+  }
   constructor(
     readonly kind: ErrorKind,
     readonly code: string,
