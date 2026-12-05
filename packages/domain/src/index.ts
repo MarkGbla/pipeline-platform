@@ -39,3 +39,7 @@ export * from './assessment/engine';
 export * from './assessment/assessment.service';
 export type * from './ports/assessment-interpreter';
 export * from './discovery/public-discovery.service';
+export * from './tasks/state';
+export * from './tasks/task.service';
+export * from './tasks/engineering.service';
+export type * from './ports/engineering-advisor';

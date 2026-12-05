@@ -205,6 +205,22 @@ export function createAssessmentService({
       correlationId?: string,
     ) {
       const rules = impactedRules(standard, changedPaths);
+      return this.requestRulesRun(projectId, rules, REPOSITORY_CHANGED, commitSha, correlationId);
+    },
+
+    /**
+     * Targeted, debounced run for specific rules (repository changes, accepted tasks). Merges into a queued
+     * run and pushes its start back; at most CHANGE_RUNS_PER_HOUR runs per trigger an hour.
+     */
+    async requestRulesRun(
+      projectId: string,
+      ruleIds: string[],
+      trigger: string,
+      key: string,
+      correlationId?: string,
+    ) {
+      const known = new Set(standard.rules.map((x) => x.id));
+      const rules = ruleIds.filter((x) => known.has(x));
       if (!rules.length) return null;
       return uow.run(async (r) => {
         const project = await r.projects.findById(projectId);
@@ -220,12 +236,10 @@ export function createAssessmentService({
             });
           return queued.id;
         }
-        const recent = await r.assessment.countRunsSince(projectId, new Date(now - 3600_000), [
-          REPOSITORY_CHANGED,
-        ]);
+        const recent = await r.assessment.countRunsSince(projectId, new Date(now - 3600_000), [trigger]);
         // shortcut: past the hourly cap the run waits a full hour rather than until the oldest run leaves the window; refine if busy repositories need it.
         const delay = recent >= CHANGE_RUNS_PER_HOUR ? 3600_000 : REASSESS_DEBOUNCE_MS;
-        return enqueue(r, projectId, REPOSITORY_CHANGED, `${commitSha}:${now}`, correlationId, {
+        return enqueue(r, projectId, trigger, `${key}:${now}`, correlationId, {
           targetRules: rules,
           notBefore: new Date(now + delay),
         });
