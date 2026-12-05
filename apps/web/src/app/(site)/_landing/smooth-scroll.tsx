@@ -25,9 +25,23 @@ export function SmoothScroll() {
         roomy && !lenis.prefersReducedMotion
           ? new Snap(lenis, { type: 'proximity', distanceThreshold: '25%', duration: 0.9, debounce: 400 })
           : null;
-      snap?.add(0); // the page top, not the hero's top (which sits under the sticky header)
-      snap?.addElements([...document.querySelectorAll<HTMLElement>('[data-snap]')], { align: 'start' });
+      // Snap points sit 32px below the sticky header, so a section's heading is never covered by it. Lenis Snap has
+      // no offset option, so the points are computed here and again whenever the page reflows.
+      let removers: (() => void)[] = [];
+      const place = () => {
+        if (!snap) return;
+        removers.forEach((r) => r());
+        const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+        const tops = [...document.querySelectorAll<HTMLElement>('[data-snap]')].map(
+          (el) => el.getBoundingClientRect().top + window.scrollY - header - 32,
+        );
+        removers = [0, ...tops].map((y) => snap.add(Math.max(0, Math.round(y))));
+      };
+      place();
+      const reflow = new ResizeObserver(place);
+      reflow.observe(document.body);
       cleanup = () => {
+        reflow.disconnect();
         snap?.destroy();
         lenis.destroy();
       };
