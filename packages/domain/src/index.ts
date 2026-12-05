@@ -49,3 +49,5 @@ export * from './shared/rate-limit';
 export * from './shared/spam';
 export * from './contributors/matching';
 export * from './contributors/discovery.service';
+export * from './assistant/assistant.service';
+export type * from './ports/project-assistant';
