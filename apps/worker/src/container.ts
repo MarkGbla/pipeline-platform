@@ -5,6 +5,7 @@ import {
   createEngineeringAdvisor,
   createProjectAssistant,
   createFundingAdvisor,
+  createEvidenceReviewer,
   parseAiSwitch,
 } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
@@ -14,6 +15,7 @@ import {
   createEngineeringService,
   createAssistantService,
   createFundingService,
+  createMilestoneService,
   createGitHubService,
   createJobService,
   createNotificationService,
@@ -116,6 +118,15 @@ export function createContainer(cfg: WorkerConfig) {
         provider: models.provider,
         aiSwitch,
         recordRun: recordRun('funding.draft_requested'),
+      }),
+    }),
+    milestones: createMilestoneService({
+      uow,
+      reviewer: createEvidenceReviewer({
+        model: models.reasoning,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('milestone.evidence_submitted'),
       }),
     }),
     assistant: createAssistantService({

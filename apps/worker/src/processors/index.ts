@@ -6,6 +6,8 @@ import {
   ORG_VERIFICATION_DECIDED,
   FUNDING_UPDATED,
   FUNDING_DRAFT_REQUESTED,
+  MILESTONE_APPROVED,
+  MILESTONE_EVIDENCE_SUBMITTED,
   MODERATION_ACTION,
   ASSIGNMENT_DECIDED,
   ASSIGNMENT_REQUESTED,
@@ -128,6 +130,15 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
       run: (job) =>
         c.services.funding.processDraft(job.data.aggregateId, { correlationId: job.data.correlationId }),
     },
+    [MILESTONE_EVIDENCE_SUBMITTED]: {
+      timeoutMs: 180_000,
+      run: (job) =>
+        c.services.milestones.processEvidence(job.data.aggregateId, {
+          correlationId: job.data.correlationId,
+        }),
+    },
+    // shortcut: no consumer yet; the Application Agent (P3.7) refreshes the application draft on approval.
+    [MILESTONE_APPROVED]: { timeoutMs: 10_000, run: async () => 'noop' },
     [ASSISTANT_REQUESTED]: {
       timeoutMs: 120_000,
       run: (job, ctx) =>
