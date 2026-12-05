@@ -99,7 +99,7 @@ describe('Community Agent (P2.6)', () => {
     const privacy = createPrivacyService({ uow: h.uow, clock: h.clock });
     const bundle = (await privacy.exportMine(dev)) as unknown as { matchExplanations: unknown[] };
     expect(bundle.matchExplanations).toHaveLength(1);
-    await h.uow.run((r) => r.privacy.anonymizeUser(dev.userId, h.clock.now()));
+    await h.uow.run((r) => r.privacy.anonymizeUser(dev.userId));
     expect(await h.prisma.matchExplanation.count({ where: { userId: dev.userId } })).toBe(0);
   });
 });
