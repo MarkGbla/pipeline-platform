@@ -65,3 +65,4 @@ export const FundingApproveBody = z.object({
   version: z.number().int().min(1),
   contentHash: z.string().regex(/^[0-9a-f]{64}$/),
 });
+export const FundingDraftBody = z.object({ currency: CurrencyCode, totalMinor: MinorAmount });

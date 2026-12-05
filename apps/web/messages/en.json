@@ -1047,6 +1047,10 @@
     "asOrg": "As",
     "notesLabel": "Message to the project (optional)",
     "sendInterest": "Send",
-    "listTitle": "Funding"
+    "listTitle": "Funding",
+    "draft": "Draft milestones from open gaps",
+    "drafting": "Drafting…",
+    "draftAi": "AI draft: edit before saving",
+    "draftStandard": "Draft from the readiness standard: edit before saving"
   }
 }

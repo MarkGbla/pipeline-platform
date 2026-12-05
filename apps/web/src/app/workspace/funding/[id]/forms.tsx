@@ -52,6 +52,43 @@ export function Editor({
     return acc === null || m === null ? null : acc + BigInt(m);
   }, 0n);
   const balanced = totalMinor !== null && allocated !== null && BigInt(totalMinor) === allocated;
+  const [drafting, setDrafting] = useState(false);
+  const [aiDraft, setAiDraft] = useState<string | null>(null);
+  /** Ask for a draft, poll until it's ready, then load it into the rows for editing. */
+  async function draftMilestones() {
+    if (!totalMinor) return setError('funding.total_positive');
+    setDrafting(true);
+    const started = await run(
+      () =>
+        api<{ draftId: string }>(`/api/v1/funding/${id}/draft`, {
+          method: 'POST',
+          body: { currency, totalMinor },
+        }),
+      {
+        refresh: false,
+      },
+    );
+    for (let i = 0; started && i < 60; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const d = await api<{ id: string; status: string; source: string; milestones: M[] | null } | null>(
+        `/api/v1/funding/${id}/draft`,
+      ).catch(() => null);
+      if (d?.id === started.draftId && d.status === 'DONE' && d.milestones) {
+        setRows(
+          d.milestones.map((m) => ({
+            title: m.title,
+            amount: fromMinor(m.allocationMinor, currency),
+            deliverables: m.deliverables.join('\n'),
+            criteria: m.acceptanceCriteria.join('\n'),
+            public: false,
+          })),
+        );
+        setAiDraft(d.source);
+        break;
+      }
+    }
+    setDrafting(false);
+  }
   const set = (i: number, patch: Partial<Row>) =>
     setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const input = 'w-full rounded-md border bg-background px-2 py-1';
@@ -114,6 +151,22 @@ export function Editor({
       </label>
       <fieldset className="space-y-3">
         <legend className="text-sm font-medium">{t('milestones')}</legend>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={drafting || !totalMinor}
+            onClick={() => void draftMilestones()}
+          >
+            {drafting ? t('drafting') : t('draft')}
+          </Button>
+          {aiDraft && (
+            <span className="rounded border px-1.5 text-xs">
+              {t(aiDraft === 'AI' ? 'draftAi' : 'draftStandard')}
+            </span>
+          )}
+        </div>
         {rows.map((r, i) => (
           <div key={i} className="grid gap-2 rounded-md border p-2 sm:grid-cols-2">
             <label className="text-sm">
