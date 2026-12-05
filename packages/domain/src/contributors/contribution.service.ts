@@ -191,7 +191,7 @@ export function createContributionService({ uow, clock }: { uow: UnitOfWork; clo
           type: REVIEW_REQUESTED,
           aggregateId: task.id,
           dedupeKey: `${REVIEW_REQUESTED}:${task.id}:${clock.now().getTime()}`,
-          payload: { taskId: task.id, projectId: task.projectId, userId: by },
+          payload: { taskId: task.id, projectId: task.projectId, userId: by, at: clock.now().getTime() },
         });
         return { state: 'IN_REVIEW' };
       });
