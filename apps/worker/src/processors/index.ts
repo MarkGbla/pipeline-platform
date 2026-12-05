@@ -3,6 +3,7 @@ import {
   ASSESSMENT_UPDATED,
   ASSISTANT_REQUESTED,
   APPEAL_DECIDED,
+  ORG_VERIFICATION_DECIDED,
   MODERATION_ACTION,
   ASSIGNMENT_DECIDED,
   ASSIGNMENT_REQUESTED,
@@ -118,6 +119,7 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
     [SECURITY_EVENT]: notice,
     [MODERATION_ACTION]: notice,
     [APPEAL_DECIDED]: notice,
+    [ORG_VERIFICATION_DECIDED]: notice,
     [ASSISTANT_REQUESTED]: {
       timeoutMs: 120_000,
       run: (job, ctx) =>
