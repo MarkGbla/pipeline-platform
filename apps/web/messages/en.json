@@ -1983,5 +1983,27 @@
     "notAdminHelp": "Admin access is granted by another admin. Sign out and use the account that has it.",
     "signOut": "Sign out",
     "site": "Back to Pipeline"
+  },
+  "AdminPages": {
+    "waiting": "{n, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
+    "admissionsLede": "Projects asking to join Pipeline. Read the submission and the advisory screening, then decide.",
+    "admissionsEmpty": "No projects match this filter.",
+    "verificationsLede": "Organizations asking to be verified. Check the legal registration and that the official email is confirmed before verifying.",
+    "verificationsEmpty": "No organizations are waiting for verification.",
+    "submitted": "Submitted {date}",
+    "recognitionEmpty": "No owner has reported DPG recognition that still needs checking.",
+    "registry": "Registry entry",
+    "noRegistry": "The owner has not given a registry link yet.",
+    "moderationLede": "Reports about public content, and appeals against earlier decisions. Your reason is shown to the person affected.",
+    "appealsEmpty": "No open appeals.",
+    "reportedOn": "Reported {date}",
+    "privacyEmpty": "No open privacy requests.",
+    "jobsLede": "Background work that is waiting to run, has failed, or used AI.",
+    "failedEmpty": "No failed jobs.",
+    "aiEmpty": "No AI runs in this period.",
+    "auditLede": "Every decision and change, newest first. Filter by action, target or person.",
+    "auditEmpty": "No entries match these filters.",
+    "back": "Project reviews",
+    "decisions": "Decisions"
   }
 }

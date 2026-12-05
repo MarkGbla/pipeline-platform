@@ -1,13 +1,11 @@
-import { DomainError } from '@pipeline/domain';
 import { ArrowRight, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { getFormatter, getNow, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { CountUp } from '@/components/motion';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
-import { StepUp } from './step-up';
+import { guarded, Panel, STEP_UP, StepUpPage } from './ui';
 
 type Overview = Awaited<ReturnType<ReturnType<typeof getContainer>['services']['adminOverview']['overview']>>;
 
@@ -33,20 +31,8 @@ export default async function AdminHome() {
       </p>
     </header>
   );
-  let o: Overview;
-  try {
-    o = await getContainer().services.adminOverview.overview(await currentActor());
-  } catch (e) {
-    if (e instanceof DomainError && e.code === 'auth.step_up_required')
-      return (
-        <main className="space-y-8">
-          {header}
-          <StepUp />
-        </main>
-      );
-    if (e instanceof DomainError && e.kind === 'FORBIDDEN') notFound();
-    throw e;
-  }
+  const o = await guarded(async () => getContainer().services.adminOverview.overview(await currentActor()));
+  if (o === STEP_UP) return <StepUpPage title={t('title')} lede={t('lede')} />;
   const { stats } = o;
   const money = stats.committed.map((c) =>
     // shortcut: assumes 2-decimal minor units (true for USD, EUR, SLE); use Intl's currency digits if JPY-style funders arrive.
@@ -97,7 +83,7 @@ export default async function AdminHome() {
           {o.queue.length === 0 ? (
             <p className="px-6 pb-6 text-sm text-muted-foreground">{t('queueEmpty')}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('queue')}>
               <table className="w-full min-w-[36rem] text-left text-sm">
                 <thead className="text-muted-foreground">
                   <tr className="border-y border-border">
@@ -246,38 +232,6 @@ function Stat({
     </Link>
   ) : (
     <div className={box}>{body}</div>
-  );
-}
-
-function Panel({
-  title,
-  id,
-  more,
-  children,
-}: {
-  title: string;
-  id: string;
-  more?: { href: string; label: string };
-  children: ReactNode;
-}) {
-  return (
-    <section aria-labelledby={id} className="min-w-0 rounded-2xl border border-border bg-card">
-      <div className="flex items-center justify-between gap-4 px-6 pt-5 pb-4">
-        <h2 id={id} className="font-medium">
-          {title}
-        </h2>
-        {more && (
-          <Link
-            href={more.href}
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-          >
-            {more.label}
-            <ArrowRight aria-hidden className="size-3.5" />
-          </Link>
-        )}
-      </div>
-      {children}
-    </section>
   );
 }
 
