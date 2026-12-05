@@ -2,8 +2,7 @@ name: self-host
 # P4.6: the Compose stack boots on a clean runner with no Vercel, AWS, Cloudflare or Anthropic credentials
 # (mock model, Mailpit SMTP, RustFS S3) and the core journeys pass against it.
 on:
-  pull_request:
-    paths: ['docker-compose.yml', 'apps/*/Dockerfile', 'docker/**', '.github/workflows/selfhost.yml']
+  pull_request: # every change: shared packages and apps can break the self-hosted stack as much as Compose can
   push:
     branches: [main]
   workflow_dispatch:
@@ -43,9 +42,13 @@ jobs:
           MIGRATE_DATABASE_URL: postgresql://pipeline_migrator:migrator@localhost:5432/pipeline
       - run: pnpm --filter @pipeline/web exec playwright install --with-deps chromium
       - name: Core journeys against the Compose deployment
-        run: pnpm --filter @pipeline/web exec playwright test e2e/smoke.spec.ts e2e/a11y.spec.ts
+        # Journeys: magic-link sign-in through Mailpit; register, submit, worker screening (mock model), admission and
+        # public listing; task request and approval; application export. Plus smoke and the accessibility scan.
+        run: pnpm --filter @pipeline/web exec playwright test e2e/journeys.spec.ts e2e/smoke.spec.ts e2e/a11y.spec.ts
         env:
           E2E_BASE_URL: http://localhost:3000
+          E2E_FULL_STACK: '1'
+          MAILPIT_URL: http://localhost:8025
       - if: failure()
         run: docker compose --profile app logs --tail 300
       - if: failure()

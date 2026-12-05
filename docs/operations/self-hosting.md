@@ -2,8 +2,9 @@
 
 Pipeline runs on any machine with Docker. No Vercel, AWS, Cloudflare, Supabase, Upstash, Google or Anthropic account
 is needed: every provider sits behind an adapter with an open alternative. CI proves this on every change to the
-stack (`.github/workflows/selfhost.yml`): it boots Compose on a clean runner with no cloud credentials and runs the
-core journeys and accessibility suite against it.
+stack (`.github/workflows/selfhost.yml`): on every change it boots Compose on a clean runner with no cloud credentials
+and runs the core journeys (magic-link sign-in, registration through worker screening to admission and public
+listing, task requests, application export) and the accessibility suite against it.
 
 ## What runs
 
