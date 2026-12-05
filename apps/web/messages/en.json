@@ -942,7 +942,31 @@
     "message": "Message to the maintainers (optional)",
     "send": "Send request",
     "requested": "Request sent. The maintainers will reply.",
-    "aiLabel": "AI-generated"
+    "aiLabel": "AI-generated",
+    "detail": {
+      "breadcrumb": "Breadcrumb",
+      "posted": "Posted {date}",
+      "priority": {
+        "HIGH": "High priority",
+        "MEDIUM": "Medium priority",
+        "LOW": "Low priority"
+      },
+      "aiNote": "Drafted with AI from this project's readiness gaps. The evidence list comes from the DPG Standard itself.",
+      "why": "Why it matters",
+      "reference": "DPG Standard reference: {ref}",
+      "change": "What to change",
+      "files": "Files likely involved",
+      "done": "Done when",
+      "evidence": "Evidence a reviewer will look for",
+      "help": "Work on this",
+      "notOpen": "This task is no longer open for requests.",
+      "skills": "Skills",
+      "github": "On GitHub",
+      "issue": "{repo} issue #{n}",
+      "pull": "Pull request #{n}",
+      "noGithub": "Not published to GitHub yet.",
+      "referenceLink": "Read the requirement in the DPG Standard"
+    }
   },
   "Contributor": {
     "skills": "Skills: {list}",

@@ -2,6 +2,7 @@ import type { OpenTaskFilter, UnitOfWork } from '@pipeline/db';
 import type { Clock } from '../ports/clock';
 import type { MatchExplainer } from '../ports/match-explainer';
 import type { Actor } from '../shared/actor';
+import { NotFoundError } from '../shared/errors';
 import { matchTask } from './matching';
 
 export const MATCHES_EXPLAIN_REQUESTED = 'matches.explain_requested';
@@ -61,7 +62,53 @@ export function createTaskDiscoveryService({
     return { profile, rows };
   }
 
+  const strings = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 20) : [];
+  const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v : null);
+
   return {
+    /** A task's public page: the full brief and, when its repository is public, links to the GitHub issue and PRs. */
+    async detail(id: string) {
+      const t = await uow.read.contributors.publicTask(id);
+      if (!t) throw new NotFoundError('task.not_found');
+      const g = (t.guidance ?? {}) as Record<string, unknown>;
+      // Without AI the brief repeats the Standard's text; show each piece once.
+      const proposedChange = text(g.proposedChange);
+      const acceptanceCriteria = strings(g.acceptanceCriteria);
+      const gh = t.repo ? `https://github.com/${t.repo}` : null;
+      return {
+        id: t.id,
+        title: t.title,
+        description: t.description,
+        state: t.state,
+        open: t.state === 'OPEN',
+        priority: t.priority,
+        skills: t.skills,
+        complexity: t.complexity,
+        createdAt: t.createdAt,
+        indicators: t.indicators,
+        project: t.project,
+        guidance: {
+          why: text(g.why),
+          requirementRef: text(g.requirementRef),
+          proposedChange: proposedChange?.trim() === t.description.trim() ? null : proposedChange,
+          affectedFiles: strings(g.affectedFiles),
+          acceptanceCriteria,
+          evidenceNeeded: strings(g.evidenceNeeded).filter((e) => !acceptanceCriteria.includes(e)),
+          aiWritten: g.aiWritten === true,
+        },
+        github: gh
+          ? {
+              repo: t.repo!,
+              issue: t.githubIssueNumber
+                ? { number: t.githubIssueNumber, url: `${gh}/issues/${t.githubIssueNumber}` }
+                : null,
+              pulls: t.githubPrNumbers.map((n) => ({ number: n, url: `${gh}/pull/${n}` })),
+            }
+          : null,
+      };
+    },
+
     async list(filter: OpenTaskFilter = {}) {
       return (await uow.read.contributors.openTasks(filter)).map(shape);
     },

@@ -245,5 +245,42 @@ export function createContributorRepository(db: DbClient) {
         orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
         take: 300,
       }),
+
+    /** One published task of a public project, for its public page. `repo` only when the issue's repository is public. */
+    publicTask: async (id: string) => {
+      const task = await db.task.findFirst({
+        where: {
+          id,
+          state: { notIn: ['PROPOSED', 'DEFERRED'] },
+          duplicateOfId: null,
+          project: PUBLIC_PROJECT,
+        },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          guidance: true,
+          state: true,
+          priority: true,
+          skills: true,
+          complexity: true,
+          createdAt: true,
+          projectId: true,
+          githubIssueNumber: true,
+          githubIssueRepositoryId: true,
+          githubPrNumbers: true,
+          indicators: { select: { ruleId: true, indicator: true } },
+          project: { select: { name: true, slug: true } },
+        },
+      });
+      if (!task) return null;
+      const repo = task.githubIssueRepositoryId
+        ? await db.repository.findFirst({
+            where: { id: task.githubIssueRepositoryId, projectId: task.projectId, private: false },
+            select: { fullName: true },
+          })
+        : null;
+      return { ...task, repo: repo?.fullName ?? null };
+    },
   };
 }

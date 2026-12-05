@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FormError } from '@/components/form-error';
@@ -329,9 +330,9 @@ export function MyWork({ assignments }: { assignments: Assignment[] }) {
       {assignments.length === 0 ? (
         <p className="text-muted-foreground">
           {t('noWork')}{' '}
-          <a href="/tasks" className="underline">
+          <Link href="/tasks" className="underline">
             {t('findTasks')}
-          </a>
+          </Link>
         </p>
       ) : (
         <ul className="divide-y rounded-md border">
