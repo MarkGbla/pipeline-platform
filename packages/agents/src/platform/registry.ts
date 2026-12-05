@@ -26,6 +26,13 @@ export const AGENT_REGISTRY = {
     maxOutputTokens: 6000,
     timeoutMs: 180_000,
   },
+  'funding-evidence-review': {
+    purpose:
+      'Recommends approve/request changes on milestone evidence for the human funder reviewer (P3.4). Advisory.',
+    tier: 'reasoning',
+    maxOutputTokens: 3000,
+    timeoutMs: 120_000,
+  },
   'project-assistant': {
     purpose:
       'Answers maintainer questions from the project’s own assessment and roadmap, with refs (P2.8). Advisory.',

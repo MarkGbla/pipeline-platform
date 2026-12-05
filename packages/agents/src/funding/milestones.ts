@@ -1,6 +1,6 @@
 import { Agent } from '@mastra/core/agent';
 import type { LanguageModelV4 } from '@ai-sdk/provider';
-import type { AgentCall, FundingAdvisor } from '@pipeline/domain';
+import type { AgentCall, EvidenceReviewer, FundingAdvisor } from '@pipeline/domain';
 import { z } from 'zod';
 import type { AiSwitch } from '../platform/registry';
 import { runStructured } from '../platform/run-agent';
@@ -78,5 +78,65 @@ export function createFundingAdvisor(deps: {
       });
       return out.milestones;
     },
+  };
+}
+
+export const EvidenceReviewSchema = z.object({
+  recommendation: z.enum(['approve', 'request_changes']),
+  rationale: z.string().max(3000),
+  criteria: z
+    .array(
+      z.object({
+        criterion: z.string().max(500),
+        met: z.enum(['yes', 'no', 'unclear']),
+        note: z.string().max(1000),
+      }),
+    )
+    .max(20),
+});
+
+const REVIEW_INSTRUCTIONS = `You are the Funding Agent of Pipeline, helping a human funder review milestone evidence. For each
+acceptance criterion, say whether the submitted evidence shows it is met (yes, no or unclear) and why, then recommend
+approve or request_changes. You can't open links: judge only what is described, and say "unclear" when a link would
+need checking. Your output is a recommendation for the human reviewer, who decides; never claim payment. ${UNTRUSTED_POLICY}`;
+
+/** Funding Agent (P3.4): evidence review recommendation. Advisory only. */
+export function createEvidenceReviewer(deps: Parameters<typeof createFundingAdvisor>[0]): EvidenceReviewer {
+  const agent = new Agent({
+    id: 'funding-evidence-review',
+    name: 'Funding Agent (evidence)',
+    instructions: REVIEW_INSTRUCTIONS,
+    model: deps.model,
+  });
+  return {
+    reviewEvidence: (input, ctx) =>
+      runStructured({
+        name: 'funding-evidence-review',
+        agent,
+        prompt: [
+          wrapUntrusted(
+            'milestone',
+            `${input.milestone.title}\nDeliverables: ${input.milestone.deliverables.join('; ')}`,
+            4000,
+          ),
+          `Acceptance criteria:\n${input.milestone.acceptanceCriteria.map((c) => `- ${c}`).join('\n')}`,
+          wrapUntrusted('evidence-note', input.evidence.note, 8000),
+          wrapUntrusted('evidence-links', input.evidence.links.join('\n'), 3000),
+          wrapUntrusted(
+            'verified-contributions',
+            input.evidence.contributions.map((c) => `${c.type}: ${c.title}`).join('\n'),
+            4000,
+          ),
+        ].join('\n\n'),
+        schema: EvidenceReviewSchema,
+        aiSwitch: deps.aiSwitch,
+        meta: { provider: deps.provider, model: deps.model.modelId },
+        onCall: async (call) =>
+          void (await deps.recordRun({
+            ...call,
+            projectId: input.projectId,
+            correlationId: ctx.correlationId,
+          })),
+      }),
   };
 }
