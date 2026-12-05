@@ -359,7 +359,10 @@
     "reward_changed": "Someone else just changed this. Reload and try again.",
     "reward_note_required": "Add a note (e.g. a payment reference).",
     "reward_reason_required": "Write a reason of at least 10 characters.",
-    "reward_not_cancellable": "This can’t be cancelled anymore."
+    "reward_not_cancellable": "This can’t be cancelled anymore.",
+    "application_changed": "This answer changed since you opened it. Reload and try again.",
+    "application_nothing_to_confirm": "Write an answer before confirming it.",
+    "application_no_suggestion": "There is no suggestion to apply."
   },
   "Account": {
     "title": "Account",
