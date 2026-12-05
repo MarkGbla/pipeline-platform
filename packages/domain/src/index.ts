@@ -67,3 +67,4 @@ export * from './application/population.service';
 export type * from './ports/application-drafter';
 export * from './application/external.service';
 export * from './privacy/privacy.service';
+export * from './portability/export.service';
