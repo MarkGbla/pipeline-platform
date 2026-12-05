@@ -18,9 +18,15 @@ const week = new Date(Date.now() + 7 * 864e5);
 async function user(email: string, handle: string, roles: ('ADMIN' | 'MODERATOR')[] = [], elevated = false) {
   const u = await prisma.user.upsert({
     where: { email },
-    create: { email, emailVerified: new Date(), platformRoles: roles, name: handle },
+    create: { email, emailVerified: new Date(), name: handle },
     update: {},
   });
+  for (const role of roles)
+    await prisma.platformAdmin.upsert({
+      where: { userId: u.id },
+      create: { userId: u.id, role, grantReason: 'e2e fixture' },
+      update: { role, revokedAt: null },
+    });
   const token = randomBytes(24).toString('hex');
   await prisma.session.create({
     data: {
