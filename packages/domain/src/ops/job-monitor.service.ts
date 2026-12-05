@@ -65,6 +65,74 @@ export function createJobMonitorService({ uow, clock }: { uow: UnitOfWork; clock
       };
     },
 
+    /**
+     * Agent activity: per-agent totals over the window and the newest runs, filterable. Names only for projects;
+     * errors are the recorded (truncated) failure text, which never holds secrets (redacted before the model call).
+     */
+    async agents(
+      actor: Actor,
+      f: { agentName?: string; status?: string; projectId?: string; before?: Date } = {},
+    ) {
+      can(actor);
+      const windowDays = 30;
+      const since = new Date(clock.now().getTime() - windowDays * 86400_000);
+      const [groups, runs] = await Promise.all([
+        uow.read.agentRuns.summary(since),
+        uow.read.agentRuns.list({ ...f, limit: 50 }),
+      ]);
+      const byAgent = new Map<
+        string,
+        { runs: number; failed: number; tokens: number; latencyTotal: number; lastRunAt: Date | null }
+      >();
+      for (const g of groups) {
+        const a = byAgent.get(g.agentName) ?? {
+          runs: 0,
+          failed: 0,
+          tokens: 0,
+          latencyTotal: 0,
+          lastRunAt: null,
+        };
+        const n = g._count._all;
+        a.runs += n;
+        if (g.status === 'failed') a.failed += n;
+        a.tokens += (g._sum.inputTokens ?? 0) + (g._sum.outputTokens ?? 0);
+        a.latencyTotal += (g._avg.latencyMs ?? 0) * n;
+        if (g._max.createdAt && (!a.lastRunAt || g._max.createdAt > a.lastRunAt))
+          a.lastRunAt = g._max.createdAt;
+        byAgent.set(g.agentName, a);
+      }
+      const names = await uow.read.adminOverview.names(
+        [],
+        [...new Set(runs.flatMap((r) => (r.projectId ? [r.projectId] : [])))],
+      );
+      return {
+        windowDays,
+        agents: [...byAgent].map(([name, a]) => ({
+          name,
+          runs: a.runs,
+          failed: a.failed,
+          tokens: a.tokens,
+          avgLatencyMs: a.runs ? Math.round(a.latencyTotal / a.runs) : 0,
+          lastRunAt: a.lastRunAt,
+        })),
+        runs: runs.map((r) => ({
+          id: r.id,
+          agentName: r.agentName,
+          status: r.status,
+          trigger: r.trigger,
+          provider: r.provider,
+          model: r.model,
+          tokens: (r.inputTokens ?? 0) + (r.outputTokens ?? 0),
+          latencyMs: r.latencyMs,
+          error: r.error,
+          projectId: r.projectId,
+          project: r.projectId ? (names.projects.get(r.projectId) ?? null) : null,
+          createdAt: r.createdAt,
+        })),
+        nextBefore: runs.length === 50 ? runs.at(-1)!.createdAt : null,
+      };
+    },
+
     /** Re-run a failed job through the outbox with a fresh dedupe key (processors are idempotent). */
     async retry(actor: Actor, id: string, meta?: RequestMeta) {
       can(actor);

@@ -93,4 +93,41 @@ describe('job monitor (P2.10)', () => {
     expect((await jobs.overview(admin)).failed).toEqual([]);
     expect(await h.prisma.auditEvent.count({ where: { action: 'job.retry' } })).toBe(1);
   });
+
+  it('sums agent runs per agent and lists them with project names, for admins only', async () => {
+    const admin = {
+      ...(await h.user('agents-admin@example.org', ['ADMIN'])),
+      elevatedUntil: new Date(h.clock.now().getTime() + 600_000),
+    };
+    const jobs = createJobMonitorService({ uow: h.uow, clock: h.clock });
+    const base = {
+      agentName: 'compliance-eligibility',
+      trigger: 'screening',
+      provider: 'mock',
+      model: 'mock',
+    };
+    await h.uow.run(async (r) => {
+      await r.agentRuns.record({
+        ...base,
+        projectId,
+        latencyMs: 100,
+        status: 'succeeded',
+        inputTokens: 10,
+        outputTokens: 5,
+      });
+      await r.agentRuns.record({ ...base, projectId, latencyMs: 300, status: 'failed', error: 'bad output' });
+    });
+    await expect(jobs.agents(owner)).rejects.toMatchObject({ kind: 'FORBIDDEN' });
+    const a = await jobs.agents(admin);
+    expect(a.agents.find((x) => x.name === 'compliance-eligibility')).toMatchObject({
+      runs: 2,
+      failed: 1,
+      tokens: 15,
+      avgLatencyMs: 200,
+    });
+    expect(a.runs[0]).toMatchObject({ status: 'failed', error: 'bad output', project: expect.any(String) });
+    expect((await jobs.agents(admin, { status: 'succeeded' })).runs.map((r) => r.status)).toEqual([
+      'succeeded',
+    ]);
+  });
 });
