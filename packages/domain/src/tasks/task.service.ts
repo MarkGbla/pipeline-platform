@@ -18,6 +18,9 @@ import { taskStateMachine, type TaskState } from './state';
 
 export const TASK_ACCEPTED = 'task.accepted';
 export const TASK_PUBLISH_ISSUE = 'task.publish_issue';
+export const CONTRIBUTION_VERIFIED = 'contribution.verified';
+export type ContributionKind =
+  'CODE' | 'DOCS' | 'DESIGN' | 'TRANSLATION' | 'RESEARCH' | 'COMMUNITY' | 'OTHER';
 const PUBLISHABLE: readonly TaskState[] = [
   'OPEN',
   'ASSIGNED',
@@ -138,7 +141,14 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
      * Maintainer state change: accept a proposal (PROPOSED → OPEN), reject (→ CLOSED), defer, reopen, or
      * review work. Accepting work queues a reassessment of the linked rules; it never marks a rule met itself.
      */
-    async transition(actor: Actor, taskId: string, to: TaskState, note?: string, meta?: RequestMeta) {
+    async transition(
+      actor: Actor,
+      taskId: string,
+      to: TaskState,
+      note?: string,
+      meta?: RequestMeta,
+      opts: { contributionType?: ContributionKind } = {},
+    ) {
       const by = userId(actor);
       return uow.run(async (r) => {
         const { task } = await load(r, actor, taskId, 'task.manage');
@@ -153,6 +163,31 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
           toState: to,
           note,
         });
+        // Accepted work by an assignee becomes exactly one verified contribution (unique task + person).
+        const assignment = to === 'ACCEPTED' ? await r.contributors.approvedAssignment(task.id) : null;
+        if (assignment) {
+          const c = await r.contributors.createContribution({
+            projectId: task.projectId,
+            taskId: task.id,
+            contributorUserId: assignment.userId,
+            type: opts.contributionType ?? (task.githubPrNumbers.length ? 'CODE' : 'OTHER'),
+            title: task.title,
+            evidence: [
+              ...task.githubPrNumbers.map((n) => ({ kind: 'pr', ref: `#${n}` })),
+              ...(assignment.submissionUrl ? [{ kind: 'url', ref: assignment.submissionUrl }] : []),
+            ],
+            status: 'VERIFIED',
+            verifiedById: by,
+            verifiedAt: clock.now(),
+          });
+          if (c)
+            await r.outbox.add({
+              type: CONTRIBUTION_VERIFIED,
+              aggregateId: c.id,
+              dedupeKey: `${CONTRIBUTION_VERIFIED}:${c.id}`,
+              payload: { projectId: task.projectId, userId: assignment.userId, taskId: task.id },
+            });
+        }
         if (to === 'ACCEPTED' && task.indicators.length)
           await r.outbox.add({
             type: TASK_ACCEPTED,

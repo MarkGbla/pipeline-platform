@@ -48,9 +48,11 @@ type Hook = {
   pull_request?: {
     id: number;
     number: number;
+    title?: string;
+    html_url?: string;
     merged?: boolean;
     body?: string | null;
-    user?: { id: number; login: string };
+    user?: { id: number; login: string; type?: string };
   };
 };
 
@@ -330,15 +332,39 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
               const t = await r.tasks.findByIssue(repo.id, Number(n));
               if (t) taskIds.add(t.id);
             }
+            let linked = false;
             for (const id of taskIds) {
               const t = await r.tasks.find(id);
               if (t?.projectId !== repo.projectId) continue; // a marker can't link another project's task
+              linked = true;
               if (await r.tasks.addPr(t.id, p.pull_request.number))
                 await r.tasks.addEvent({
                   taskId: t.id,
                   kind: 'github.pr_merged',
                   note: `#${p.pull_request.number}`,
                 });
+            }
+            // A merged PR outside any task is credited on its own (the merge is the maintainer's review). Task-linked
+            // PRs are credited when the task is accepted. Unique (project, PR) stops redeliveries inflating it.
+            const author = p.pull_request.user;
+            const project = await r.projects.findById(repo.projectId);
+            if (!linked && author && author.type !== 'Bot' && project?.state === 'APPROVED') {
+              const ghId = BigInt(author.id);
+              const userId = await r.contributors.userByGitHubId(ghId);
+              await r.contributors.createContribution({
+                projectId: repo.projectId,
+                contributorUserId: userId,
+                githubUserId: ghId,
+                githubLogin: author.login,
+                githubPrId: BigInt(p.pull_request.id),
+                type: 'CODE',
+                title: (p.pull_request.title ?? `Pull request #${p.pull_request.number}`).slice(0, 300),
+                evidence: [
+                  { kind: 'pr', ref: p.pull_request.html_url ?? `${repo.fullName}#${p.pull_request.number}` },
+                ],
+                status: userId ? 'VERIFIED' : 'UNCLAIMED',
+                verifiedAt: now,
+              });
             }
           }
         }
