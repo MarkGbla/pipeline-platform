@@ -1,0 +1,185 @@
+import type { Repositories, TaskEditable, TaskFilter, UnitOfWork } from '@pipeline/db';
+import { CURRENT_STANDARD, type StandardVersion } from '@pipeline/dpg-standard';
+import { authorize } from '../authz/guard';
+import type { Clock } from '../ports/clock';
+import { loadProjectForAuthz } from '../projects/project.service';
+import type { Actor } from '../shared/actor';
+import { ConflictError, NotFoundError, UnauthenticatedError, ValidationError } from '../shared/errors';
+import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
+import { assertTransition } from '../shared/state-machine';
+import { taskStateMachine, type TaskState } from './state';
+
+export const TASK_ACCEPTED = 'task.accepted';
+
+type Deps = { uow: UnitOfWork; clock: Clock; standard?: StandardVersion };
+export type TaskInput = TaskEditable & { title: string; ruleIds?: string[] };
+
+export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: Deps) {
+  const userId = (actor: Actor) => {
+    if (actor.kind !== 'user') throw new UnauthenticatedError();
+    return actor.userId;
+  };
+  const rulesFor = (ruleIds: string[]) =>
+    ruleIds.map((id) => {
+      const rule = standard.rules.find((r) => r.id === id);
+      if (!rule) throw new ValidationError('task.unknown_rule', { ruleId: id });
+      return { ruleId: id, indicator: rule.indicator };
+    });
+
+  /** Loads a task and authorizes the capability on its project. Hidden projects and tasks look missing. */
+  async function load(
+    r: Repositories,
+    actor: Actor,
+    taskId: string,
+    capability: 'project.viewPrivate' | 'task.manage',
+  ) {
+    const task = await r.tasks.find(taskId);
+    if (!task) throw new NotFoundError('task.not_found');
+    const { ctx } = await loadProjectForAuthz(r, actor, task.projectId, clock.now());
+    authorize(actor, capability, ctx, { hideAs: 'not_found', notFoundCode: 'task.not_found' });
+    return { task, ctx };
+  }
+  const audit = (
+    r: Repositories,
+    actor: Actor,
+    action: string,
+    taskId: string,
+    meta?: RequestMeta,
+    summary?: object,
+  ) =>
+    r.audit.record({
+      ...auditActor(actor),
+      ...auditMeta(meta),
+      action,
+      targetType: 'task',
+      targetId: taskId,
+      summary,
+    });
+
+  return {
+    /** Roadmap: the project's tasks (private to the project team for now; public discovery comes in P2.6). */
+    async list(actor: Actor, projectId: string, filter: TaskFilter = {}) {
+      const { ctx } = await loadProjectForAuthz(uow.read, actor, projectId, clock.now());
+      authorize(actor, 'project.viewPrivate', ctx, {
+        hideAs: 'not_found',
+        notFoundCode: 'project.not_found',
+      });
+      let canManage = true;
+      try {
+        authorize(actor, 'task.manage', ctx);
+      } catch {
+        canManage = false;
+      }
+      return { tasks: await uow.read.tasks.list(projectId, filter), canManage };
+    },
+
+    async get(actor: Actor, taskId: string) {
+      return (await load(uow.read, actor, taskId, 'project.viewPrivate')).task;
+    },
+
+    /** A maintainer-written task starts OPEN. */
+    async create(actor: Actor, projectId: string, input: TaskInput, meta?: RequestMeta) {
+      const by = userId(actor);
+      return uow.run(async (r) => {
+        const { ctx } = await loadProjectForAuthz(r, actor, projectId, clock.now());
+        authorize(actor, 'task.manage', ctx, { hideAs: 'not_found', notFoundCode: 'project.not_found' });
+        const { ruleIds = [], ...fields } = input;
+        const task = (await r.tasks.create({
+          ...fields,
+          projectId,
+          state: 'OPEN',
+          source: 'MAINTAINER',
+          createdByUserId: by,
+          rules: rulesFor(ruleIds),
+        }))!;
+        await r.tasks.addEvent({ taskId: task.id, actorUserId: by, kind: 'created', toState: 'OPEN' });
+        await audit(r, actor, 'task.create', task.id, meta, { projectId });
+        return task;
+      });
+    },
+
+    /** Edit fields and rule links; optimistic on `revision`. */
+    async update(
+      actor: Actor,
+      taskId: string,
+      revision: number,
+      input: Partial<TaskInput>,
+      meta?: RequestMeta,
+    ) {
+      const by = userId(actor);
+      return uow.run(async (r) => {
+        const { task } = await load(r, actor, taskId, 'task.manage');
+        const { ruleIds, ...fields } = input;
+        if ((await r.tasks.update(task.id, revision, fields)).count !== 1)
+          throw new ConflictError('task.revision_conflict');
+        if (ruleIds) await r.tasks.setRules(task.id, rulesFor(ruleIds));
+        await r.tasks.addEvent({ taskId, actorUserId: by, kind: 'edited' });
+        await audit(r, actor, 'task.update', taskId, meta);
+        return { revision: revision + 1 };
+      });
+    },
+
+    /**
+     * Maintainer state change: accept a proposal (PROPOSED → OPEN), reject (→ CLOSED), defer, reopen, or
+     * review work. Accepting work queues a reassessment of the linked rules; it never marks a rule met itself.
+     */
+    async transition(actor: Actor, taskId: string, to: TaskState, note?: string, meta?: RequestMeta) {
+      const by = userId(actor);
+      return uow.run(async (r) => {
+        const { task } = await load(r, actor, taskId, 'task.manage');
+        assertTransition(taskStateMachine, task.state, to);
+        if ((await r.tasks.setState(task.id, task.state, to)).count !== 1)
+          throw new ConflictError('task.state_changed');
+        await r.tasks.addEvent({
+          taskId,
+          actorUserId: by,
+          kind: 'state',
+          fromState: task.state,
+          toState: to,
+          note,
+        });
+        if (to === 'ACCEPTED' && task.indicators.length)
+          await r.outbox.add({
+            type: TASK_ACCEPTED,
+            aggregateId: task.id,
+            dedupeKey: `${TASK_ACCEPTED}:${task.id}`,
+            correlationId: meta?.correlationId,
+            payload: { projectId: task.projectId, ruleIds: task.indicators.map((i) => i.ruleId) },
+          });
+        await audit(r, actor, 'task.transition', taskId, meta, { from: task.state, to });
+        return { state: to };
+      });
+    },
+
+    /** Merge a duplicate into another task of the same project: it closes, and its rule links move over. */
+    async merge(actor: Actor, taskId: string, intoTaskId: string, meta?: RequestMeta) {
+      const by = userId(actor);
+      if (taskId === intoTaskId) throw new ValidationError('task.merge_self');
+      return uow.run(async (r) => {
+        const { task } = await load(r, actor, taskId, 'task.manage');
+        const into = await r.tasks.find(intoTaskId);
+        if (!into || into.projectId !== task.projectId || into.duplicateOfId)
+          throw new NotFoundError('task.not_found');
+        if (task.state === 'ACCEPTED') throw new ConflictError('task.invalid_transition');
+        if ((await r.tasks.setState(task.id, task.state, 'CLOSED', { duplicateOfId: into.id })).count !== 1)
+          throw new ConflictError('task.state_changed');
+        await r.tasks.addRules(
+          into.id,
+          task.indicators.map(({ ruleId, indicator }) => ({ ruleId, indicator })),
+        );
+        await r.tasks.addEvent({
+          taskId,
+          actorUserId: by,
+          kind: 'merged',
+          fromState: task.state,
+          toState: 'CLOSED',
+          note: into.id,
+        });
+        await r.tasks.addEvent({ taskId: into.id, actorUserId: by, kind: 'merged_in', note: task.id });
+        await audit(r, actor, 'task.merge', taskId, meta, { into: into.id });
+        return { mergedInto: into.id };
+      });
+    },
+  };
+}
+export type TaskService = ReturnType<typeof createTaskService>;
