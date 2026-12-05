@@ -1,7 +1,7 @@
 import { ANONYMOUS, DomainError } from '@pipeline/domain';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { currentActor } from '@/server/actor';
+import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { Dashboard } from './dashboard';
 import { Members } from './members';
@@ -10,7 +10,7 @@ import { Wizard } from './wizard';
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const actor = await currentActor();
+  const actor = await requireUser(`/workspace/projects/${id}`);
   const s = getContainer().services;
   const t = await getTranslations('Project');
   const ts = await getTranslations('Admin.state');

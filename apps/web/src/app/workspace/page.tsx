@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { buttonVariants } from '@/components/ui/button';
-import { currentActor } from '@/server/actor';
+import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 
 export default async function Workspace() {
-  const actor = await currentActor();
+  const actor = await requireUser('/workspace');
   const t = await getTranslations('Workspace');
   const ts = await getTranslations('Admin.state');
   const s = getContainer().services;

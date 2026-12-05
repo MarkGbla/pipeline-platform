@@ -1,13 +1,13 @@
 import { DomainError } from '@pipeline/domain';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { currentActor } from '@/server/actor';
+import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { OrgManager } from './manager';
 
 export default async function OrgPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const actor = await currentActor();
+  const actor = await requireUser(`/workspace/orgs/${id}`);
   const s = getContainer().services.organizations;
   const t = await getTranslations('Orgs');
   let org, members;
