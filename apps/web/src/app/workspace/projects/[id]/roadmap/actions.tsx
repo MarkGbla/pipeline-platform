@@ -21,10 +21,8 @@ const ACTIONS: Record<string, { to: string; key: string; variant?: 'outline' | '
   ],
   ASSIGNED: [{ to: 'IN_PROGRESS', key: 'start', variant: 'outline' }],
   IN_PROGRESS: [{ to: 'IN_REVIEW', key: 'review', variant: 'outline' }],
-  IN_REVIEW: [
-    { to: 'ACCEPTED', key: 'acceptWork' },
-    { to: 'CHANGES_REQUESTED', key: 'requestChanges', variant: 'outline' },
-  ],
+  // Accepting work goes through <AcceptWork> (it records the contribution type).
+  IN_REVIEW: [{ to: 'CHANGES_REQUESTED', key: 'requestChanges', variant: 'outline' }],
   CHANGES_REQUESTED: [{ to: 'IN_REVIEW', key: 'review', variant: 'outline' }],
   DEFERRED: [{ to: 'OPEN', key: 'reopen', variant: 'outline' }],
   CLOSED: [{ to: 'OPEN', key: 'reopen', variant: 'outline' }],

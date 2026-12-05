@@ -136,7 +136,8 @@
     "admin": "Admin",
     "account": "Account",
     "signIn": "Sign in",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "tasks": "Tasks"
   },
   "Status": {
     "MET": "Met",
@@ -254,7 +255,22 @@
     "task_unknown_rule": "That rule doesn’t exist in the DPG Standard.",
     "task_merge_self": "A task can’t be merged into itself.",
     "task_issue_publishing_not_authorized": "The project owner hasn’t turned on issue publishing.",
-    "task_not_publishable": "Only open or in-progress tasks can be published."
+    "task_not_publishable": "Only open or in-progress tasks can be published.",
+    "assignment_already_requested": "You’ve already asked to work on this task.",
+    "assignment_already_decided": "This request was already decided.",
+    "assignment_not_found": "This request no longer exists.",
+    "task_not_open": "This task isn’t open for requests right now.",
+    "task_submission_evidence_required": "Add a link to the work, or link a merged pull request to the task first.",
+    "contributor_handle_taken": "That handle is taken.",
+    "contributor_invalid_handle": "Use 3–30 lowercase letters, numbers or dashes.",
+    "contributor_unknown_skill": "One of the skills isn’t in the list.",
+    "contributor_headline_looks_like_spam": "The headline looks like spam. Please rephrase it.",
+    "contributor_github_not_linked": "Link your GitHub account first.",
+    "correction_already_open": "A correction request is already open for this contribution.",
+    "correction_already_decided": "This request was already decided.",
+    "contribution_not_found": "This contribution no longer exists.",
+    "correction_not_found": "This request no longer exists.",
+    "rate_limited_assignmentRequest": "You’ve sent many requests today. Try again tomorrow."
   },
   "Account": {
     "title": "Account",
@@ -314,7 +330,8 @@
     "projectName": "Project name",
     "owner": "Owner",
     "ownerMe": "Me",
-    "createDraft": "Create draft"
+    "createDraft": "Create draft",
+    "profile": "Contributor profile"
   },
   "Project": {
     "changesRequested": "A reviewer asked for changes",
@@ -597,6 +614,147 @@
     "publishIssue": "Publish to GitHub",
     "publishing": "Publishing…",
     "issuePublishing": "Publish tasks as GitHub issues",
-    "issuePublishingHelp": "Owner only. Pipeline creates issues on your primary repository; the GitHub App also needs the “Issues: read and write” permission, which the installer must accept on GitHub. Closing an issue never marks a rule met."
+    "issuePublishingHelp": "Owner only. Pipeline creates issues on your primary repository; the GitHub App also needs the “Issues: read and write” permission, which the installer must accept on GitHub. Closing an issue never marks a rule met.",
+    "someone": "A contributor",
+    "assignee": "is working on this",
+    "wantsIt": "asked to work on this",
+    "submission": "submitted work",
+    "approve": "Approve",
+    "decline": "Decline",
+    "contributionType": "Contribution type",
+    "types": {
+      "CODE": "Code",
+      "DOCS": "Documentation",
+      "DESIGN": "Design",
+      "TRANSLATION": "Translation",
+      "RESEARCH": "Research",
+      "COMMUNITY": "Community",
+      "OTHER": "Other"
+    },
+    "corrections": "Correction requests",
+    "correctionKinds": {
+      "CORRECTION": "Correction",
+      "APPEAL": "Appeal"
+    },
+    "proposals": {
+      "revoke": "revoke",
+      "restore": "restore",
+      "hide": "hide from public page",
+      "show": "show on public page",
+      "change_type": "change type"
+    },
+    "decisionNote": "Reason for your decision"
+  },
+  "Tasks": {
+    "title": "Open tasks",
+    "lead": "Help digital public goods get ready. Every task is linked to a gap in a real project’s readiness assessment.",
+    "recommended": "Recommended for you",
+    "addProfile": "Add skills and interests to your contributor profile to get recommendations.",
+    "filters": "Filter tasks",
+    "skill": "Skill",
+    "sdg": "SDG",
+    "indicatorFilter": "Indicator",
+    "any": "Any",
+    "apply": "Filter",
+    "all": "All open tasks ({n})",
+    "empty": "No open tasks match these filters.",
+    "size": "Size {n}/5",
+    "indicator": "Indicator {n}",
+    "signInToHelp": "Sign in to help",
+    "request": "I’d like to work on this",
+    "message": "Message to the maintainers (optional)",
+    "send": "Send request",
+    "requested": "Request sent. The maintainers will reply."
+  },
+  "Contributor": {
+    "skills": "Skills: {list}",
+    "interests": "Interests: {list}",
+    "sdgs": "SDG interests: {list}",
+    "verified": "Verified contributions",
+    "verifiedHelp": "Work accepted by project maintainers or merged on GitHub. Counts are not a ranking.",
+    "none": "No public contributions yet.",
+    "types": {
+      "CODE": "Code",
+      "DOCS": "Documentation",
+      "DESIGN": "Design",
+      "TRANSLATION": "Translation",
+      "RESEARCH": "Research",
+      "COMMUNITY": "Community",
+      "OTHER": "Other"
+    }
+  },
+  "Profile": {
+    "title": "Contributor profile",
+    "help": "Your contributor profile is private until you choose fields to publish. Your email is never shown.",
+    "viewPublic": "View public page",
+    "profile": "Profile",
+    "handle": "Handle",
+    "handleHelp": "3–30 lowercase letters, numbers or dashes. Your public page is /contributors/your-handle.",
+    "headline": "Headline",
+    "skills": "Skills",
+    "interests": "Interests",
+    "interestsHelp": "Comma-separated, e.g. health, maps, accessibility",
+    "sdgInterests": "SDG interests",
+    "experience": "Experience",
+    "levels": {
+      "NEW": "New to open source",
+      "SOME": "Some experience",
+      "EXPERIENCED": "Experienced"
+    },
+    "availability": "Hours per week",
+    "links": "Portfolio links",
+    "linkLabel": "Label",
+    "linkUrl": "URL (https)",
+    "addLink": "Add link",
+    "remove": "Remove",
+    "publicTitle": "What to show publicly",
+    "publicHelp": "Only ticked fields appear on your public page.",
+    "fields": {
+      "name": "Display name",
+      "headline": "Headline",
+      "skills": "Skills",
+      "interests": "Interests",
+      "sdgInterests": "SDG interests",
+      "portfolioLinks": "Portfolio links"
+    },
+    "publicAttribution": "Show my verified contributions publicly",
+    "save": "Save profile",
+    "saved": "Saved",
+    "linkGitHub": "Sign in with GitHub once (same email) to link your account and claim credit for merged pull requests.",
+    "claimable": "{n, plural, one {# merged pull request is} other {# merged pull requests are}} waiting to be credited to you.",
+    "claim": "Claim them",
+    "myWork": "My tasks",
+    "noWork": "You’re not working on any task yet.",
+    "findTasks": "Find open tasks",
+    "awaiting": "waiting for a maintainer",
+    "taskStates": {
+      "PROPOSED": "Proposed",
+      "OPEN": "Open",
+      "ASSIGNED": "Assigned",
+      "IN_PROGRESS": "In progress",
+      "IN_REVIEW": "In review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "DEFERRED": "Deferred",
+      "ACCEPTED": "Accepted",
+      "CLOSED": "Closed"
+    },
+    "start": "Start",
+    "submit": "Submit for review",
+    "submissionUrl": "Link to the work (https), or leave empty if a merged PR is linked",
+    "prsLinked": "{n, plural, one {# PR linked} other {# PRs linked}}",
+    "withdraw": "Withdraw",
+    "contributions": "My contributions",
+    "noContributions": "None yet.",
+    "contributionStatus": {
+      "VERIFIED": "Verified",
+      "UNCLAIMED": "Unclaimed",
+      "REVOKED": "Revoked"
+    },
+    "correctionPending": "correction pending",
+    "requestCorrection": "Request a correction",
+    "appeal": "Appeal",
+    "appealReason": "Why should this be restored?",
+    "correctionReason": "What is wrong? (this asks to hide it from your public page)",
+    "requestHide": "Send request"
   }
 }

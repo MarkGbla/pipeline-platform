@@ -12,6 +12,11 @@ export default async function Workspace() {
   const [projects, orgs] = await Promise.all([s.projects.listMine(actor), s.organizations.listMine(actor)]);
   return (
     <main className="space-y-10">
+      <p className="text-sm">
+        <Link href="/workspace/profile" className="font-medium underline">
+          {t('profile')}
+        </Link>
+      </p>
       <section aria-labelledby="projects-h">
         <div className="flex items-center justify-between">
           <h1 id="projects-h" className="text-2xl font-semibold">

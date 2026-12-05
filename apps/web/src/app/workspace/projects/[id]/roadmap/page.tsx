@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { IssuePublishing, NewTask, PublishIssue, TaskActions } from './actions';
+import { AcceptWork, Corrections, Requests } from './team';
 
 const Badge = ({
   children,
@@ -63,6 +64,9 @@ export default async function RoadmapPage({
     s.github.listRepositories(actor, id).catch(() => []),
   ]);
   const repoById = new Map(repos.map((r) => [r.id, r.fullName]));
+  const team = canManage ? await s.contributions.teamView(actor, id) : { assignments: [], corrections: [] };
+  const byTask = new Map<string, typeof team.assignments>();
+  for (const a of team.assignments) byTask.set(a.taskId, [...(byTask.get(a.taskId) ?? []), a]);
   const skills = [...new Set(tasks.flatMap((x) => x.skills))].sort();
   const rules = CURRENT_STANDARD.rules.map((r) => ({ id: r.id, label: `${r.id}` }));
 
@@ -134,6 +138,18 @@ export default async function RoadmapPage({
         </div>
       )}
 
+      {team.corrections.length > 0 && (
+        <Corrections
+          items={team.corrections.map((c) => ({
+            id: c.id,
+            kind: c.kind,
+            reason: c.reason,
+            title: c.contribution.title,
+            proposal: c.proposal as { action: string },
+          }))}
+        />
+      )}
+
       {tasks.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (
@@ -174,6 +190,7 @@ export default async function RoadmapPage({
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-1">
+                          {canManage && task.state === 'IN_REVIEW' && <AcceptWork taskId={task.id} />}
                           {canManage && <TaskActions taskId={task.id} state={task.state} />}
                           {task.githubIssueNumber &&
                           task.githubIssueRepositoryId &&
@@ -195,6 +212,18 @@ export default async function RoadmapPage({
                           )}
                         </div>
                       </div>
+                      {canManage && (byTask.get(task.id)?.length ?? 0) > 0 && (
+                        <Requests
+                          items={byTask.get(task.id)!.map((a) => ({
+                            id: a.id,
+                            status: a.status,
+                            message: a.message,
+                            who: a.person.name ?? (a.person.handle ? `@${a.person.handle}` : t('someone')),
+                            handle: a.person.handle,
+                            submissionUrl: a.submissionUrl,
+                          }))}
+                        />
+                      )}
                       {(task.description || g.proposedChange) && (
                         <details className="mt-2">
                           <summary className="cursor-pointer text-muted-foreground">{t('guidance')}</summary>

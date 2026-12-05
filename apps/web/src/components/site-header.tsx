@@ -15,6 +15,9 @@ export async function SiteHeader() {
         <Link href="/explore" className="hover:underline">
           {t('explore')}
         </Link>
+        <Link href="/tasks" className="hover:underline">
+          {t('tasks')}
+        </Link>
         <Link href="/about" className="hover:underline">
           {t('about')}
         </Link>
