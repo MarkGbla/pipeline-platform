@@ -275,46 +275,50 @@ enum ProjectRole {
 }
 
 model Project {
-  id                 String                   @id @default(uuid(7)) @db.Uuid
-  slug               String                   @unique
-  name               String
-  summary            String?
-  problem            String?
-  intendedUsers      String?
-  category           ProjectCategory?
-  maturity           ProjectMaturity?
-  license            String?
+  id                     String                   @id @default(uuid(7)) @db.Uuid
+  slug                   String                   @unique
+  name                   String
+  summary                String?
+  problem                String?
+  intendedUsers          String?
+  category               ProjectCategory?
+  maturity               ProjectMaturity?
+  license                String?
   /// { website?, docs?, demo?, source? }
-  links              Json                     @default("{}")
+  links                  Json                     @default("{}")
   /// { email?: boolean, githubIssues?: boolean }
-  contactPreferences Json                     @default("{}")
-  state              ProjectState             @default(DRAFT)
-  visibility         ProjectVisibility        @default(PUBLIC)
-  ownerUserId        String?                  @db.Uuid
-  ownerOrgId         String?                  @db.Uuid
-  sponsorshipEnabled Boolean                  @default(false)
-  revision           Int                      @default(0)
-  submittedAt        DateTime?
-  approvedAt         DateTime?
-  createdAt          DateTime                 @default(now())
-  updatedAt          DateTime                 @updatedAt
-  ownerOrg           Organization?            @relation(fields: [ownerOrgId], references: [id])
-  members            ProjectMembership[]
-  sdgs               ProjectSdg[]
-  attestations       OwnerAttestation[]
-  screeningReports   ScreeningReport[]
-  admissionReviews   AdmissionReview[]
-  repositories       Repository[]
-  assessmentRuns     AssessmentRun[]
-  evidence           Evidence[]
-  attestationAnswers AttestationAnswer[]
-  overrides          HumanOverride[]
+  contactPreferences     Json                     @default("{}")
+  state                  ProjectState             @default(DRAFT)
+  visibility             ProjectVisibility        @default(PUBLIC)
+  ownerUserId            String?                  @db.Uuid
+  ownerOrgId             String?                  @db.Uuid
+  sponsorshipEnabled     Boolean                  @default(false)
+  revision               Int                      @default(0)
+  submittedAt            DateTime?
+  approvedAt             DateTime?
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  ownerOrg               Organization?            @relation(fields: [ownerOrgId], references: [id])
+  members                ProjectMembership[]
+  sdgs                   ProjectSdg[]
+  attestations           OwnerAttestation[]
+  screeningReports       ScreeningReport[]
+  admissionReviews       AdmissionReview[]
+  repositories           Repository[]
+  assessmentRuns         AssessmentRun[]
+  evidence               Evidence[]
+  attestationAnswers     AttestationAnswer[]
+  overrides              HumanOverride[]
   /// Generated column (see migration 20261205010000): weighted tsvector over name, summary and problem.
-  searchVector       Unsupported("tsvector")?
-  tasks              Task[]
-  setting            ProjectSetting?
-  contributions      Contribution[]
-  fundingProposals   FundingProposal[]
+  searchVector           Unsupported("tsvector")?
+  tasks                  Task[]
+  setting                ProjectSetting?
+  contributions          Contribution[]
+  fundingProposals       FundingProposal[]
+  rewardCommitments      RewardCommitment[]
+  /// The owner's own reward budget (minor units) when sponsorship is enabled.
+  sponsorshipBudgetMinor BigInt?
+  sponsorshipCurrency    String?
 
   @@index([state, visibility])
   @@index([searchVector], map: "Project_searchVector_idx", type: Gin)
@@ -1410,4 +1414,42 @@ model ExternalDisbursement {
   responseNote  String?
   createdAt     DateTime          @default(now())
   milestone     Milestone         @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+}
+
+// ── Phase 3: reward commitments (P3.5) ──────────────────────────────────────
+
+enum RewardState {
+  PROPOSED
+  COMMITTED
+  EXTERNALLY_RECORDED
+  CANCELLED
+}
+
+enum RewardSource {
+  AGREEMENT_RESERVE
+  OWNER_SPONSORED
+}
+
+/// A promise to reward work on a task. Funding commitment, not a payment: any payment happens outside Pipeline.
+model RewardCommitment {
+  id                String       @id @default(uuid(7)) @db.Uuid
+  projectId         String       @db.Uuid
+  taskId            String       @db.Uuid
+  contributorUserId String?      @db.Uuid
+  amountMinor       BigInt
+  currency          String
+  source            RewardSource
+  /// AGREEMENT_RESERVE: the milestone whose allocation reserves the money.
+  milestoneId       String?      @db.Uuid
+  state             RewardState  @default(PROPOSED)
+  createdById       String       @db.Uuid
+  decidedById       String?      @db.Uuid
+  note              String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  project           Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, state])
+  @@index([taskId, state])
+  @@index([milestoneId, state])
 }

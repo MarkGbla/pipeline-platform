@@ -21,6 +21,7 @@ import { createActivityRepository } from './repositories/activity.repository';
 import { createOrgVerificationRepository } from './repositories/org-verification.repository';
 import { createFundingRepository } from './repositories/funding.repository';
 import { createMilestoneRepository } from './repositories/milestone.repository';
+import { createRewardRepository } from './repositories/reward.repository';
 import { createSdgRepository } from './repositories/sdg.repository';
 import { createSessionRepository } from './repositories/session.repository';
 import { createUserRepository } from './repositories/user.repository';
@@ -51,6 +52,7 @@ export const createRepositories = (db: DbClient) => ({
   orgVerifications: createOrgVerificationRepository(db),
   funding: createFundingRepository(db),
   milestones: createMilestoneRepository(db),
+  rewards: createRewardRepository(db),
 });
 export type Repositories = ReturnType<typeof createRepositories>;
 
