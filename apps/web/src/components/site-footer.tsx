@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Wordmark } from './brand/wordmark';
 
 // Pipeline's own source code (public). Update if the repository moves.
-const REPO = 'https://github.com/saidubundukamara/pipeline-platform';
+export const REPO = 'https://github.com/saidubundukamara/pipeline-platform';
 
 export async function SiteFooter() {
   const t = await getTranslations('Footer');
@@ -13,6 +13,7 @@ export async function SiteFooter() {
       links: [
         ['/explore', t('explore')],
         ['/tasks', t('tasks')],
+        ['/tour', t('tour')],
         ['/workspace/projects/new', t('register')],
       ],
     },
@@ -20,6 +21,8 @@ export async function SiteFooter() {
       title: t('about'),
       links: [
         ['/about', t('aboutPipeline')],
+        ['/digital-public-goods', t('dpg')],
+        ['/compliance', t('compliance')],
         ['/guidelines', t('guidelines')],
         [REPO, t('source')],
       ],
@@ -29,6 +32,8 @@ export async function SiteFooter() {
       links: [
         ['/privacy', t('privacy')],
         ['/terms', t('terms')],
+        ['/cookies', t('cookies')],
+        ['/dpa', t('dpa')],
       ],
     },
   ] as const;
