@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@pipeline/contracts": "workspace:*",
-    "@pipeline/db": "workspace:*"
+    "@pipeline/db": "workspace:*",
+    "@pipeline/dpg-standard": "workspace:*"
   },
   "devDependencies": {
     "@pipeline/config": "workspace:*",

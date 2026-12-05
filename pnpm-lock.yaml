@@ -420,6 +420,9 @@ importers:
       '@pipeline/db':
         specifier: workspace:*
         version: link:../db
+      '@pipeline/dpg-standard':
+        specifier: workspace:*
+        version: link:../dpg-standard
     devDependencies:
       '@pipeline/config':
         specifier: workspace:*
