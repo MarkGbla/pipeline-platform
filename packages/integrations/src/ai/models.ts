@@ -4,7 +4,8 @@ import type { LanguageModelV4 } from '@ai-sdk/provider';
 import { MockLanguageModelV4 } from 'ai/test';
 
 export type AiConfig =
-  | { provider: 'anthropic'; apiKey: string; reasoningModel: string; fastModel: string }
+  /** `baseUrl` only for a gateway or proxy in front of the API (and the contract test). */
+  | { provider: 'anthropic'; apiKey: string; reasoningModel: string; fastModel: string; baseUrl?: string }
   /** Ollama, vLLM, LiteLLM… — lets self-hosters run with no commercial model dependency. */
   | {
       provider: 'openai-compatible';
@@ -24,7 +25,7 @@ export type Models = { provider: string; reasoning: ModelInstance; fast: ModelIn
 export function createModels(cfg: AiConfig): Models {
   switch (cfg.provider) {
     case 'anthropic': {
-      const anthropic = createAnthropic({ apiKey: cfg.apiKey });
+      const anthropic = createAnthropic({ apiKey: cfg.apiKey, baseURL: cfg.baseUrl });
       return {
         provider: 'anthropic',
         reasoning: anthropic(cfg.reasoningModel),
