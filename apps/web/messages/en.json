@@ -115,7 +115,8 @@
     "closeBody": "Register your project. Once it's accepted, you get a first assessment and a list of what to do next.",
     "tourTitle": "See the product",
     "tourBody": "Screens from the real app: the owner dashboard, the task board, funding and review.",
-    "tourCta": "Take the tour"
+    "tourCta": "Take the tour",
+    "partners": "Supported by"
   },
   "Demo": {
     "title": "Job flow demo",
@@ -1461,7 +1462,8 @@
     "compliance": "Pipeline against the standard",
     "tour": "Product tour",
     "cookies": "Cookies",
-    "dpa": "Data processing"
+    "dpa": "Data processing",
+    "partners": "Supported by"
   },
   "Pages": {
     "draft": "Draft. Christex Foundation hasn't reviewed this page yet, so it isn't final.",

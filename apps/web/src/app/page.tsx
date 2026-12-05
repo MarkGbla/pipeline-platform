@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Reveal } from '@/components/motion';
+import { Partners } from '@/components/partners';
 import { ProjectCard } from '@/components/project-card';
 import { buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
@@ -56,6 +57,9 @@ export default async function Home() {
               </Link>
             </div>
             <p className="mt-8 text-sm text-muted-foreground">{t('trust')}</p>
+            <div className="mt-6">
+              <Partners label={t('partners')} size={44} />
+            </div>
           </div>
           <div className="animate-rise min-w-0 [animation-delay:120ms]">
             <HeroAssessment

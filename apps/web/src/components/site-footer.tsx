@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Wordmark } from './brand/wordmark';
+import { Partners } from './partners';
 
 // Pipeline's own source code (public). Update if the repository moves.
 export const REPO = 'https://github.com/saidubundukamara/pipeline-platform';
@@ -43,6 +44,7 @@ export async function SiteFooter() {
         <div className="max-w-xs space-y-4">
           <Wordmark className="h-3.5 w-auto text-primary" />
           <p className="text-sm text-muted-foreground">{t('blurb')}</p>
+          <Partners label={t('partners')} size={40} />
         </div>
         {cols.map((c) => (
           <nav key={c.title} aria-label={c.title}>
