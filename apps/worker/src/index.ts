@@ -17,7 +17,25 @@ const processors = createProcessors(c);
 const handlers = Object.fromEntries(
   Object.entries(processors).map(([name, spec]) => [
     name,
-    wrapProcessor(spec, { redis: c.redis, log: logger }),
+    wrapProcessor(spec, {
+      redis: c.redis,
+      log: logger,
+      onFailed: (job, err) =>
+        c.uow.run((r) =>
+          r.jobs.recordFailure({
+            name: job.name,
+            jobId: job.id ?? `${job.name}:${job.data.aggregateId}`,
+            input: {
+              aggregateId: job.data.aggregateId,
+              payload: (job.data.payload ?? {}) as never,
+              correlationId: job.data.correlationId,
+              jobId: job.id,
+            },
+            error: err instanceof Error ? err.message : String(err),
+            correlationId: job.data.correlationId,
+          }),
+        ),
+    }),
   ]),
 );
 

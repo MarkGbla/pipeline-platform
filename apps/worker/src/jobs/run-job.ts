@@ -22,7 +22,15 @@ const LOCK_RELEASE = `if redis.call('get', KEYS[1]) == ARGV[1] then return redis
  * Wraps every processor: correlation id, structured logs, timeout, a per-key Redis lock and the
  * final-attempt flag. Retries and backoff come from the queue's default job options.
  */
-export function wrapProcessor(spec: ProcessorSpec, deps: { redis: Redis; log: Logger }) {
+export function wrapProcessor(
+  spec: ProcessorSpec,
+  deps: {
+    redis: Redis;
+    log: Logger;
+    /** Every job's final failure, for the admin job monitor. */
+    onFailed?: (job: Job<JobData>, error: unknown) => Promise<unknown>;
+  },
+) {
   const timeoutMs = spec.timeoutMs ?? 5 * 60_000;
   return async (job: Job<JobData>, token?: string) => {
     const correlationId = job.data.correlationId ?? job.id ?? 'unknown';
@@ -61,8 +69,10 @@ export function wrapProcessor(spec: ProcessorSpec, deps: { redis: Redis; log: Lo
       return result;
     } catch (e) {
       log.error({ err: e, ms: Date.now() - started, finalAttempt }, 'job failed');
-      if (finalAttempt)
+      if (finalAttempt) {
         await spec.onFinalFailure?.(job, e).catch((err) => log.error({ err }, 'onFinalFailure failed'));
+        await deps.onFailed?.(job, e).catch((err) => log.error({ err }, 'recording the failure failed'));
+      }
       throw e;
     } finally {
       clearTimeout(timer);
