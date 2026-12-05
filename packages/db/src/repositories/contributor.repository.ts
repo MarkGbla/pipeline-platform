@@ -21,6 +21,17 @@ export function createContributorRepository(db: DbClient) {
   return {
     // ── profiles and skills
     findProfile: (userId: string) => db.contributorProfile.findUnique({ where: { userId } }),
+    /** Community Agent explanations (P2.6) for these tasks. */
+    matchExplanations: (userId: string, taskIds: string[]) =>
+      db.matchExplanation.findMany({
+        where: { userId, taskId: { in: taskIds } },
+        select: { taskId: true, text: true },
+      }),
+    /** Replaces this contributor's explanations with a fresh set. */
+    replaceMatchExplanations: async (userId: string, rows: { taskId: string; text: string }[]) => {
+      await db.matchExplanation.deleteMany({ where: { userId } });
+      if (rows.length) await db.matchExplanation.createMany({ data: rows.map((r) => ({ ...r, userId })) });
+    },
     findProfileByHandle: (handle: string) =>
       db.contributorProfile.findUnique({
         where: { handle },

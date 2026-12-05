@@ -22,6 +22,9 @@ export type ClaimedOutboxEvent = {
 export function createOutboxRepository(db: DbClient) {
   return {
     add: (e: NewOutboxEvent) => db.outboxEvent.create({ data: e, select: { id: true } }),
+    /** Adds the event unless one with the same dedupeKey exists (ON CONFLICT DO NOTHING); true when added. */
+    addOnce: async (e: NewOutboxEvent) =>
+      (await db.outboxEvent.createMany({ data: [e], skipDuplicates: true })).count === 1,
     /**
      * Locks up to `limit` unpublished rows. Call inside a transaction: concurrent relays skip locked rows,
      * so each event is claimed by one relay at a time.

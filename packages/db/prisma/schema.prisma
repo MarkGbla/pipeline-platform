@@ -43,6 +43,7 @@ model User {
   memberships        Membership[]
   projectMemberships ProjectMembership[]
   contributorProfile ContributorProfile?
+  matchExplanations  MatchExplanation[]
 }
 
 model Account {
@@ -807,34 +808,35 @@ enum TaskPriority {
 
 /// A unit of work on a project's roadmap. AI tasks start PROPOSED; only a maintainer can open them.
 model Task {
-  id                      String          @id @default(uuid(7)) @db.Uuid
-  projectId               String          @db.Uuid
+  id                      String             @id @default(uuid(7)) @db.Uuid
+  projectId               String             @db.Uuid
   title                   String
-  description             String          @default("")
+  description             String             @default("")
   /// Engineering guidance: why, requirement reference, proposed change, affected files, acceptance criteria, evidence needed.
   guidance                Json?
-  state                   TaskState       @default(PROPOSED)
-  priority                TaskPriority    @default(MEDIUM)
-  labels                  String[]        @default([])
-  skills                  String[]        @default([])
+  state                   TaskState          @default(PROPOSED)
+  priority                TaskPriority       @default(MEDIUM)
+  labels                  String[]           @default([])
+  skills                  String[]           @default([])
   /// 1 (small) to 5 (large).
   complexity              Int?
-  dependsOn               String[]        @default([])
+  dependsOn               String[]           @default([])
   source                  TaskSource
   /// AI tasks: hash of rule id + normalized title, so the same suggestion is never proposed twice.
   dedupeHash              String?
-  duplicateOfId           String?         @db.Uuid
+  duplicateOfId           String?            @db.Uuid
   githubIssueNumber       Int?
   /// The repository the issue was published to (webhooks resolve tasks by repository + issue number).
-  githubIssueRepositoryId String?         @db.Uuid
-  githubPrNumbers         Int[]           @default([])
-  revision                Int             @default(0)
-  createdByUserId         String?         @db.Uuid
-  createdAt               DateTime        @default(now())
-  updatedAt               DateTime        @updatedAt
-  project                 Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  githubIssueRepositoryId String?            @db.Uuid
+  githubPrNumbers         Int[]              @default([])
+  revision                Int                @default(0)
+  createdByUserId         String?            @db.Uuid
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+  project                 Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
   indicators              TaskIndicator[]
   events                  TaskEvent[]
+  matchExplanations       MatchExplanation[]
 
   @@unique([projectId, dedupeHash])
   @@index([projectId, state])
@@ -1565,4 +1567,19 @@ model RegistryVerification {
   project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   @@index([projectId, revokedAt])
+}
+
+/// Community Agent (P2.6): a short AI explanation of why an open task suits a contributor. Advisory text only;
+/// the deterministic score still orders matches. Refreshed at most daily; deleted with the contributor's data.
+model MatchExplanation {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  taskId    String   @db.Uuid
+  text      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, taskId])
+  @@index([taskId])
 }
