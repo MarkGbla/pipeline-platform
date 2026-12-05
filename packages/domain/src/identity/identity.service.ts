@@ -121,24 +121,6 @@ export function createIdentityService({ uow, clock, totp, secretBox }: Deps) {
       });
     },
 
-    /** Creates a DataRequest; the deletion workflow itself is P4.3. */
-    async requestDeletion(actor: Actor, note: string | undefined, meta?: RequestMeta) {
-      const { userId } = requireUser(actor);
-      return uow.run(async (r) => {
-        if (await r.users.findOpenDataRequest(userId, 'DELETION'))
-          throw new ConflictError('data_request.already_open');
-        const req = await r.users.createDataRequest(userId, 'DELETION', note?.slice(0, 2000));
-        await r.audit.record({
-          ...auditActor(actor),
-          ...auditMeta(meta),
-          action: 'user.deletion_requested',
-          targetType: 'user',
-          targetId: userId,
-        });
-        return req;
-      });
-    },
-
     // ---- Admin TOTP step-up (P1.1) ----
 
     async beginTotpEnrollment(actor: Actor, accountLabel: string) {

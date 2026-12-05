@@ -25,5 +25,6 @@ export const CAPABILITIES = [
   'org.verify',
   'project.sponsorship',
   'registry.verify',
+  'privacy.handle',
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
