@@ -54,6 +54,9 @@ export function createS3ObjectStorage(cfg: S3StorageConfig): ObjectStorage {
         expiresAt: new Date(Date.now() + expiresInSeconds * 1000),
       };
     },
+    async put(key, body, contentType) {
+      await s3.send(new PutObjectCommand({ Bucket, Key: key, Body: body, ContentType: contentType }));
+    },
     presignDownload: (key, expiresInSeconds = 300) =>
       getSignedUrl(s3, new GetObjectCommand({ Bucket, Key: key }), { expiresIn: expiresInSeconds }),
     async head(key) {

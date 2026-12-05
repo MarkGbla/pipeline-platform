@@ -325,11 +325,6 @@
     "emptyBody": "Try fewer filters or a different search."
   },
   "Static": {
-    "about": {
-      "title": "About Pipeline",
-      "body": "Pipeline is an open-source platform that helps open projects work toward the Digital Public Goods Standard. Owners register a project, a human reviewer accepts it into Pipeline, and an assessment shows how it measures against the nine DPG indicators.\n\nReadiness on Pipeline is an internal assessment. It is not DPG recognition or certification; only the Digital Public Goods Alliance can recognize a digital public good.\n\nGovernance: Pipeline is developed in the open. Decisions, maintainers and the contribution process are described in GOVERNANCE.md and CONTRIBUTING.md in the source repository.",
-      "note": ""
-    },
     "privacy": {
       "title": "Privacy",
       "body": "Pipeline collects the account details you sign in with (name, email, avatar), the project information you submit, and the repository files needed for assessment. Secrets, keys and binary files are never read.\n\nYou can see and revoke your sessions, and request deletion of your account from your account settings.\n\nAI providers process project text for screening and assessment; secrets and contact details are removed before anything is sent.",
@@ -352,10 +347,21 @@
     "google": "Continue with Google",
     "email": "Email address",
     "sendLink": "Email me a sign-in link",
-    "sent": "Check your email for a sign-in link. It expires in 15 minutes.",
+    "sent": "We sent you a sign-in link. It works once and expires in 15 minutes. If it isn't there, check your spam folder.",
     "error": "Sign-in failed. Try again or use another method.",
-    "terms": "By signing in you agree to the terms of use and community guidelines.",
-    "oidc": "Continue with {name}"
+    "terms": "By signing in you agree to the <terms>terms of use</terms> and <guidelines>community guidelines</guidelines>.",
+    "oidc": "Continue with {name}",
+    "lede": "One account for everything: your projects, the tasks you pick up and the milestones you fund.",
+    "perks": {
+      "register": "Register a project and see where it stands against the DPG Standard",
+      "tasks": "Pick up tasks that move open projects forward",
+      "fund": "Back milestones as a verified funder"
+    },
+    "newHere": "New here? Signing in creates your account. There is no separate sign-up.",
+    "or": "or",
+    "sentTitle": "Check your email",
+    "another": "Use a different email",
+    "privacy": "Your email is never shown on public pages. <privacy>Privacy</privacy>"
   },
   "Errors": {
     "generic": "Something went wrong ({code}).",
@@ -495,7 +501,16 @@
     "data_request_not_found": "Request not found.",
     "data_request_sole_owner": "This person is the only owner of a project or organization. Ask them to hand over ownership first.",
     "data_request_closed": "This request is already closed.",
-    "export_owner_only": "Only the project owner can download the full project data."
+    "export_owner_only": "Only the project owner can download the full project data.",
+    "media_size": "That image is too large. The limit is 4 MB.",
+    "media_not_an_image": "That file is not a PNG, JPEG or WebP image.",
+    "media_file_required": "Choose an image to upload.",
+    "media_limit": "This project already has the maximum number of images.",
+    "media_project_not_live": "Images can be added once the project is accepted.",
+    "media_kind": "Choose desktop screen, phone screen or photo.",
+    "media_caption_too_long": "Keep the caption under 200 characters.",
+    "media_video_url": "Use an https link from YouTube or Vimeo.",
+    "media_not_found": "That image no longer exists."
   },
   "Account": {
     "title": "Account",
@@ -621,7 +636,8 @@
     "application": "DPG application",
     "exportProject": "Download project data",
     "sections": "Project sections",
-    "overview": "Overview"
+    "overview": "Overview",
+    "showcase": "Showcase"
   },
   "Wizard": {
     "title": "Project details",
@@ -1746,5 +1762,95 @@
         }
       }
     }
+  },
+  "Showcase": {
+    "title": "Showcase",
+    "lede": "Show what you are building: dashboards, phone screens, photos of the project in use. Images appear on your public project page as soon as you add them.",
+    "back": "Project",
+    "count": "{n} of {max} images",
+    "add": "Add images",
+    "drop": "Drop images here, or choose files",
+    "formats": "PNG, JPEG or WebP. Large images are resized before upload, and location data is removed.",
+    "kindLabel": "These images are",
+    "kinds": {
+      "DESKTOP": "Desktop screens",
+      "MOBILE": "Phone screens",
+      "PHOTO": "Photos"
+    },
+    "kind": {
+      "DESKTOP": "Desktop screen",
+      "MOBILE": "Phone screen",
+      "PHOTO": "Photo"
+    },
+    "uploading": "Uploading {done} of {total}",
+    "caption": "Caption",
+    "captionPlaceholder": "What this screen shows",
+    "type": "Type",
+    "moveUp": "Move earlier",
+    "moveDown": "Move later",
+    "remove": "Remove",
+    "confirmRemove": "Remove this image",
+    "cancel": "Keep",
+    "empty": "No images yet. Start with the screen people see first.",
+    "full": "You have reached {max} images. Remove one to add another.",
+    "notLive": "You can add a showcase once the project is accepted into Pipeline.",
+    "videoTitle": "Demo video",
+    "videoHelp": "A YouTube or Vimeo link. It shows as a \"Watch the demo\" button on your project page.",
+    "videoSave": "Save link",
+    "videoClear": "Remove link",
+    "videoSaved": "Saved",
+    "public": {
+      "title": "See it in use",
+      "watch": "Watch the demo",
+      "phones": "On a phone",
+      "open": "View full size",
+      "close": "Close",
+      "prev": "Previous image",
+      "next": "Next image",
+      "remove": "Remove image (moderation)",
+      "alt": "{project}: image {n}"
+    },
+    "rights": "Only add images you have the right to publish, and ask anyone pictured before you post their photo."
+  },
+  "AboutPage": {
+    "title": "About Pipeline",
+    "lede": "Pipeline helps open-source projects get ready to join the Digital Public Goods Registry, and connects them with the contributors and funders who can help them get there.",
+    "whyTitle": "Why it exists",
+    "why": [
+      "Meeting the DPG Standard is mostly small work: a license file, a privacy policy, documentation a stranger can follow, a way to export data. None of it is hard on its own, but it's easy to miss a piece, and the standard can't tell you where your project stands.",
+      "Pipeline reads your repository, says which of the nine indicators you meet, explains the rest in plain words and turns each gap into a task someone can pick up. When you're ready, it drafts your application from the evidence. You still submit it yourself."
+    ],
+    "rolesTitle": "Who it is for",
+    "roles": {
+      "owners": {
+        "t": "Project owners",
+        "b": "Register a project, get an assessment against all nine indicators and a list of what to fix."
+      },
+      "contributors": {
+        "t": "Contributors",
+        "b": "Find small, well-scoped tasks on projects that serve the Sustainable Development Goals, and get credit for verified work."
+      },
+      "funders": {
+        "t": "Funders",
+        "b": "Back milestones tied to the indicators. A milestone counts as done only when the evidence is there."
+      }
+    },
+    "tourCta": "See the screens",
+    "teamTitle": "Who is behind it",
+    "team": "Christex Foundation builds and runs Pipeline. The work is supported by UNICEF and the Government of Sierra Leone through the Ministry of Communication, Technology and Innovation.",
+    "partners": "Supported by",
+    "openTitle": "Built in the open",
+    "open": "All of the code is public. Maintainers, decisions and how to contribute are written down in the repository, and anyone can open an issue or a pull request.",
+    "links": {
+      "source": "Source code",
+      "governance": "Governance",
+      "contributing": "How to contribute",
+      "conduct": "Code of conduct",
+      "security": "Report a security issue"
+    },
+    "limitsTitle": "What Pipeline is not",
+    "limits": "Readiness on Pipeline is an internal estimate. It is not DPG recognition or certification: only the Digital Public Goods Alliance can recognize a digital public good. We also check Pipeline against the same standard, and publish the result.",
+    "limitsLink": "Pipeline against the standard",
+    "dpgLink": "What is a digital public good?"
   }
 }

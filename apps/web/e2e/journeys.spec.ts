@@ -125,7 +125,7 @@ test('sign in with an emailed magic link', async ({ page }) => {
   await page.goto('/signin');
   await page.getByLabel('Email address').fill(email);
   await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
-  await expect(page.getByText('Check your email')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   const mail = await pw.newContext({ baseURL: mailpit });
   let id: string | undefined;
   await expect

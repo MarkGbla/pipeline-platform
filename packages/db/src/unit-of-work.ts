@@ -2,6 +2,7 @@ import type { DbClient, PrismaClient } from './client';
 import { createAccessGrantRepository } from './repositories/access-grant.repository';
 import { createAdmissionRepository } from './repositories/admission.repository';
 import { createProjectRepository } from './repositories/project.repository';
+import { createProjectMediaRepository } from './repositories/project-media.repository';
 import { createAgentRunRepository } from './repositories/agent-run.repository';
 import { createGitHubRepository } from './repositories/github.repository';
 import { createAssessmentRepository } from './repositories/assessment.repository';
@@ -45,6 +46,7 @@ export const createRepositories = (db: DbClient) => ({
   organizations: createOrganizationRepository(db),
   invitations: createInvitationRepository(db),
   projects: createProjectRepository(db),
+  projectMedia: createProjectMediaRepository(db),
   admission: createAdmissionRepository(db),
   github: createGitHubRepository(db),
   assessment: createAssessmentRepository(db),

@@ -11,6 +11,7 @@ allowBuilds:
   protobufjs: false
   msgpackr-extract: false
   '@parcel/watcher': false
+  sharp: false # prebuilt @img/sharp-* binaries; the install script is only a source-build fallback
   '@swc/core': false
 
 minimumReleaseAgeExclude:

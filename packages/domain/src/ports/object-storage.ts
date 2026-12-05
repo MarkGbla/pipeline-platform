@@ -14,6 +14,8 @@ export interface ObjectStorage {
     contentLength: number;
     expiresInSeconds?: number;
   }): Promise<PresignedUpload>;
+  /** Server-side write, for content the server produced itself (e.g. re-encoded images). */
+  put(key: string, body: Uint8Array, contentType: string): Promise<void>;
   presignDownload(key: string, expiresInSeconds?: number): Promise<string>;
   head(key: string): Promise<{ contentType?: string; contentLength?: number } | null>;
   delete(key: string): Promise<void>;

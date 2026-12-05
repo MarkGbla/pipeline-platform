@@ -52,8 +52,14 @@ docker compose up -d --wait postgres redis s3 mailpit
 | --- | --- | --- |
 | Postgres 18 | 5432 | the database (roles `pipeline_app` and `pipeline_migrator` are created on first start) |
 | Redis 8 | 6379 | job queue for the worker |
-| RustFS (S3) | 9000, console 9001 | object storage (not used yet: there are no file uploads) |
+| RustFS (S3) | 9000, console 9001 | object storage for project showcase images |
 | Mailpit | 1025 SMTP, 8025 web inbox | catches every email the app sends |
+
+Create the storage bucket once (safe to re-run):
+
+```bash
+pnpm --filter @pipeline/integrations storage:init
+```
 
 > If another Postgres or Redis already uses port 5432 or 6379, stop it first:
 > `docker ps --format '{{.Names}} {{.Ports}}' | grep -E '5432|6379'`

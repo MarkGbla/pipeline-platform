@@ -8,11 +8,14 @@
     "./config": "./src/config.ts",
     "./email": "./src/email/index.ts",
     "./security": "./src/security/index.ts",
-    "./github": "./src/github/app-client.ts"
+    "./github": "./src/github/app-client.ts",
+    "./images": "./src/images/index.ts",
+    "./storage": "./src/storage/s3.ts"
   },
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "storage:init": "tsx --env-file-if-exists=../../.env scripts/create-bucket.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.114",
@@ -26,11 +29,13 @@
     "ioredis": "6.1.1",
     "nodemailer": "10.6.3",
     "octokit": "5.0.7",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@pipeline/config": "workspace:*",
     "@types/nodemailer": "8.0.2",
-    "testcontainers": "12.2.2"
+    "testcontainers": "12.2.2",
+    "tsx": "4.23.15"
   }
 }

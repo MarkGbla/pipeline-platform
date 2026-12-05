@@ -1,4 +1,4 @@
-/** Client-side JSON call to our API. Throws ApiError with the stable error code. */
+/** Client-side call to our API (JSON, or FormData for uploads). Throws ApiError with the stable error code. */
 export class ApiError extends Error {
   constructor(
     readonly code: string,
@@ -9,10 +9,12 @@ export class ApiError extends Error {
 }
 
 export async function api<T = unknown>(url: string, init?: { method?: string; body?: unknown }): Promise<T> {
+  // FormData (file uploads) goes as-is so the browser sets the multipart boundary.
+  const form = init?.body instanceof FormData;
   const res = await fetch(url, {
     method: init?.method ?? 'GET',
-    headers: init?.body === undefined ? undefined : { 'content-type': 'application/json' },
-    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    headers: init?.body === undefined || form ? undefined : { 'content-type': 'application/json' },
+    body: init?.body === undefined ? undefined : form ? (init.body as FormData) : JSON.stringify(init.body),
   });
   if (res.status === 204) return undefined as T;
   const json = await res.json().catch(() => null);
