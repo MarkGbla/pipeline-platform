@@ -1,4 +1,5 @@
 import type { DbClient, PrismaClient } from './client';
+import { createAdminOverviewRepository } from './repositories/admin-overview.repository';
 import { createAccessGrantRepository } from './repositories/access-grant.repository';
 import { createAdmissionRepository } from './repositories/admission.repository';
 import { createProjectRepository } from './repositories/project.repository';
@@ -67,6 +68,7 @@ export const createRepositories = (db: DbClient) => ({
   platformAdmins: createPlatformAdminRepository(db),
   application: createApplicationRepository(db),
   externalApplication: createExternalApplicationRepository(db),
+  adminOverview: createAdminOverviewRepository(db),
 });
 export type Repositories = ReturnType<typeof createRepositories>;
 
