@@ -33,6 +33,8 @@ const fake: GitHubClient = {
     })),
   }),
   getFileContent: async ({ path }) => repo.files.get(path) ?? null,
+  findIssueByMarker: async () => null,
+  createIssue: async () => ({ number: 1 }),
 };
 
 let projectId: string;

@@ -3,8 +3,11 @@ import {
   TASK_ACCEPTED,
   createAssessmentService,
   createEngineeringService,
+  createGitHubService,
   createTaskService,
+  taskMarker,
   type Actor,
+  type GitHubClient,
   type EngineeringAdvisor,
 } from '../src';
 import { startHarness, type Harness } from './harness';
@@ -111,5 +114,111 @@ describe('engineering agent and roadmap (P2.2)', () => {
     await expect(svc.update(owner, a.id, 99, { title: 'x' })).rejects.toMatchObject({
       code: 'task.revision_conflict',
     });
+  });
+});
+
+describe('GitHub issue publishing (P2.3)', () => {
+  const issues: { number: number; body: string }[] = [];
+  let permissions: Record<string, string> = { issues: 'write' };
+  const fake = {
+    getInstallation: async () => ({
+      id: 7,
+      accountLogin: 'org',
+      accountType: 'Organization',
+      suspended: false,
+      permissions,
+    }),
+    findIssueByMarker: async (_i: number, _r: string, marker: string) =>
+      issues.find((x) => x.body.includes(marker))?.number ?? null,
+    createIssue: async (_i: number, _r: string, issue: { body: string }) => {
+      issues.push({ number: issues.length + 10, body: issue.body });
+      return { number: issues.length + 9 };
+    },
+  } as unknown as GitHubClient;
+  const github = () =>
+    createGitHubService({
+      uow: h.uow,
+      clock: h.clock,
+      github: fake,
+      signer: { sign: () => '', verify: () => null },
+      verifier: { verify: () => true },
+    });
+  let taskId: string;
+
+  beforeAll(async () => {
+    const inst = await h.prisma.gitHubInstallation.create({
+      data: { installationId: 7n, accountLogin: 'org', accountType: 'Organization' },
+    });
+    await h.prisma.repository.create({
+      data: {
+        githubRepoId: 700n,
+        installationRowId: inst.id,
+        projectId,
+        fullName: 'org/school',
+        defaultBranch: 'main',
+        isPrimary: true,
+      },
+    });
+    taskId = (
+      await createTaskService({ uow: h.uow, clock: h.clock }).create(owner, projectId, {
+        title: 'Add a privacy policy',
+      })
+    ).id;
+  });
+
+  it('is forbidden until the owner opts in, and only the owner can opt in', async () => {
+    const svc = createTaskService({ uow: h.uow, clock: h.clock });
+    await expect(svc.publishIssue(owner, taskId)).rejects.toMatchObject({
+      code: 'task.issue_publishing_not_authorized',
+    });
+    await expect(svc.setIssuePublishing(stranger, projectId, true)).rejects.toMatchObject({
+      code: 'project.not_found',
+    });
+    await svc.setIssuePublishing(owner, projectId, true);
+    expect(await svc.publishIssue(owner, taskId)).toEqual({ status: 'queued' });
+  });
+
+  it('needs the issues: write permission', async () => {
+    permissions = {};
+    expect(await github().publishTaskIssue(taskId)).toBe('not_permitted');
+    permissions = { issues: 'write' };
+  });
+
+  it('a retried job does not create a second issue', async () => {
+    expect(await github().publishTaskIssue(taskId)).toBe('published');
+    expect(await github().publishTaskIssue(taskId)).toBe('already');
+    // Crash between creating the issue and saving its number: the marker finds it.
+    await h.prisma.task.update({ where: { id: taskId }, data: { githubIssueNumber: null } });
+    expect(await github().publishTaskIssue(taskId)).toBe('published');
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.body).toContain(taskMarker(taskId));
+  });
+
+  it('closing the issue and merging a PR are hints only: the task state does not change', async () => {
+    const issueNumber = (await h.prisma.task.findUniqueOrThrow({ where: { id: taskId } })).githubIssueNumber!;
+    const deliver = async (id: string, event: string, payload: object) => {
+      await github().receiveWebhook(JSON.stringify(payload), { signature: 'x', event, deliveryId: id });
+      const d = await h.prisma.webhookDelivery.findFirstOrThrow({ where: { deliveryId: id } });
+      await github().processWebhook(d.id);
+    };
+    const repository = { id: 700, full_name: 'org/school', default_branch: 'main', private: false };
+    await deliver('i-1', 'issues', { action: 'closed', repository, issue: { number: issueNumber } });
+    await deliver('pr-1', 'pull_request', {
+      action: 'closed',
+      repository,
+      pull_request: {
+        id: 9001,
+        number: 42,
+        merged: true,
+        body: `Closes #${issueNumber}`,
+        user: { id: 1, login: 'dev' },
+      },
+    });
+    const t = await h.prisma.task.findUniqueOrThrow({ where: { id: taskId }, include: { events: true } });
+    expect(t.state).toBe('OPEN');
+    expect(t.githubPrNumbers).toEqual([42]);
+    expect(t.events.map((e) => e.kind)).toEqual(
+      expect.arrayContaining(['github.issue_closed', 'github.pr_merged']),
+    );
   });
 });
