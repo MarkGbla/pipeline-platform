@@ -1,0 +1,71 @@
+import { z } from 'zod';
+
+const Slug = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9][a-z0-9-]{0,39}$/);
+const ContributionTypeEnum = z.enum([
+  'CODE',
+  'DOCS',
+  'DESIGN',
+  'TRANSLATION',
+  'RESEARCH',
+  'COMMUNITY',
+  'OTHER',
+]);
+const HttpsUrl = z.url({ protocol: /^https$/ }).max(500);
+
+export const HandleParams = z.object({ handle: z.string().min(1).max(40) });
+export const ContributorProfileBody = z.object({
+  handle: z.string().trim().toLowerCase().min(3).max(30),
+  headline: z.string().trim().max(160).nullable().optional(),
+  skills: z.array(Slug).max(20).optional(),
+  interests: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+  sdgInterests: z.array(z.number().int().min(1).max(17)).max(17).optional(),
+  experience: z.enum(['NEW', 'SOME', 'EXPERIENCED']).nullable().optional(),
+  availabilityHours: z.number().int().min(0).max(80).nullable().optional(),
+  portfolioLinks: z
+    .array(z.object({ label: z.string().trim().min(1).max(60), url: HttpsUrl }))
+    .max(10)
+    .optional(),
+  publicFields: z
+    .array(z.enum(['name', 'headline', 'skills', 'interests', 'sdgInterests', 'portfolioLinks']))
+    .optional(),
+  publicAttribution: z.boolean().optional(),
+});
+export const SkillBody = z.object({
+  slug: Slug,
+  name: z.string().trim().min(1).max(60),
+  category: z.string().trim().max(40).optional(),
+});
+export const OpenTasksQuery = z.object({
+  skill: Slug.optional(),
+  sdg: z.coerce.number().int().min(1).max(17).optional(),
+  indicator: z
+    .string()
+    .regex(/^(\d|9[abc])$/)
+    .optional(),
+  project: z.string().max(80).optional(),
+});
+export const AssignmentRequestBody = z.object({ message: z.string().trim().max(1000).optional() });
+export const AssignmentDecisionBody = z.object({ approve: z.boolean() });
+export const SubmissionBody = z.object({
+  url: HttpsUrl.optional(),
+  note: z.string().trim().max(2000).optional(),
+});
+export const AcceptWorkBody = z.object({
+  type: ContributionTypeEnum.optional(),
+  note: z.string().trim().max(2000).optional(),
+});
+export const CorrectionBody = z.object({
+  reason: z.string().trim().min(10).max(2000),
+  proposal: z.discriminatedUnion('action', [
+    z.object({ action: z.enum(['revoke', 'restore', 'hide', 'show']) }),
+    z.object({ action: z.literal('change_type'), type: ContributionTypeEnum }),
+  ]),
+});
+export const CorrectionDecisionBody = z.object({
+  approve: z.boolean(),
+  note: z.string().trim().min(3).max(2000),
+});
