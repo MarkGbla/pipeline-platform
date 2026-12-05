@@ -11,6 +11,8 @@ import {
   createNotificationService,
   createAssistantService,
   createModerationService,
+  createActivityService,
+  createJobMonitorService,
   createPublicDiscoveryService,
   createInvitationService,
   createProjectService,
@@ -82,6 +84,8 @@ function build() {
       projects,
       admission,
       moderation: createModerationService({ uow, clock, admission }),
+      activity: createActivityService({ uow, clock }),
+      jobMonitor: createJobMonitorService({ uow, clock }),
       invitations: createInvitationService({ uow, tokens, organizations, projects }),
       github,
       // No interpreter or sync here: runs execute in the worker.

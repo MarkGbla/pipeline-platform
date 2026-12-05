@@ -126,7 +126,8 @@
     "overrideStatus": "New status",
     "overrideEvidence": "Evidence supporting the override",
     "noEvidence": "This rule has no evidence to cite yet.",
-    "applyOverride": "Apply override"
+    "applyOverride": "Apply override",
+    "jobs": "Jobs"
   },
   "Nav": {
     "main": "Main",
@@ -291,7 +292,9 @@
     "appeal_already_reversed": "This decision was already reversed.",
     "appeal_not_found": "Appeal not found.",
     "appeal_self_review": "A different moderator must decide this appeal.",
-    "appeal_already_decided": "Someone already decided this appeal."
+    "appeal_already_decided": "Someone already decided this appeal.",
+    "job_not_found": "Job not found.",
+    "job_already_closed": "This job was already retried or discarded."
   },
   "Account": {
     "title": "Account",
@@ -900,5 +903,32 @@
     "explain": "Explain why the decision should be reversed",
     "send": "Send appeal",
     "policy": "Community guidelines"
+  },
+  "Activity": {
+    "title": "Activity",
+    "active": "{n, plural, =0 {No active contributors} one {# active contributor} other {# active contributors}} in the last {days} days (people with a verified contribution).",
+    "empty": "No activity yet.",
+    "someone": "a contributor",
+    "kind": {
+      "task": "Task “{text}”: {detail}",
+      "assessment": "Assessment finished: {text} ready",
+      "contribution": "Verified contribution by {who}: {text}"
+    }
+  },
+  "Jobs": {
+    "title": "Job monitor",
+    "backlog": "Waiting to be queued (outbox)",
+    "noBacklog": "Nothing waiting.",
+    "type": "Event",
+    "count": "Waiting",
+    "oldest": "Oldest",
+    "failed": "Failed jobs ({n})",
+    "retry": "Retry",
+    "discard": "Discard",
+    "ai": "AI usage, last {days} days",
+    "project": "Project",
+    "runs": "Agent runs",
+    "tokensIn": "Input tokens",
+    "tokensOut": "Output tokens"
   }
 }

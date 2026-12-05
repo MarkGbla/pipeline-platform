@@ -3,6 +3,7 @@ import { DomainError } from '@pipeline/domain';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { ActivityFeed } from '@/components/activity-feed';
 import { Readiness } from '@/components/readiness';
 import { Report } from '@/components/report';
 import { StatusBadge } from '@/components/status';
@@ -133,6 +134,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           </ul>
         )}
       </section>
+      <ActivityFeed feed={await getContainer().services.activity.publicFeed(p.slug)} />
     </main>
   );
 }
