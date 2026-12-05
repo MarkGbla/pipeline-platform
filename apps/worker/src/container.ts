@@ -4,6 +4,7 @@ import {
   createEligibilityScreener,
   createEngineeringAdvisor,
   createProjectAssistant,
+  createMatchExplainer,
   createFundingAdvisor,
   createEvidenceReviewer,
   createApplicationDrafter,
@@ -14,6 +15,7 @@ import {
   createAdmissionService,
   createAssessmentService,
   createEngineeringService,
+  createTaskDiscoveryService,
   createAssistantService,
   createFundingService,
   createMilestoneService,
@@ -59,7 +61,7 @@ export function createContainer(cfg: WorkerConfig) {
       projectId,
       correlationId,
       ...call
-    }: AgentCall & { projectId: string; correlationId?: string }) =>
+    }: AgentCall & { projectId?: string; correlationId?: string }) =>
       (await uow.run((r) => r.agentRuns.record({ ...call, projectId, correlationId, trigger }))).id;
   let assessmentRef: AssessmentService | undefined;
   // The worker never signs or verifies browser tokens; it only processes deliveries and syncs.
@@ -155,6 +157,16 @@ export function createContainer(cfg: WorkerConfig) {
         provider: models.provider,
         aiSwitch,
         recordRun: recordRun('assistant.requested'),
+      }),
+    }),
+    discovery: createTaskDiscoveryService({
+      uow,
+      clock: systemClock,
+      explainer: createMatchExplainer({
+        model: models.fast,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('matches.explain_requested'),
       }),
     }),
     engineering: createEngineeringService({
