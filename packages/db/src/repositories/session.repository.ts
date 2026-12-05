@@ -1,20 +1,25 @@
 import type { DbClient } from '../client';
+import { rolesOf, staffSelect } from './platform-admin';
 
 const DAY = 24 * 3600 * 1000;
 
 export function createSessionRepository(db: DbClient) {
   return {
     /** The API's session lookup: one query for session, user status and roles. */
-    findActive: (sessionToken: string, now: Date) =>
-      db.session.findFirst({
+    findActive: async (sessionToken: string, now: Date) => {
+      const s = await db.session.findFirst({
         where: { sessionToken, expires: { gt: now } },
         select: {
           id: true,
           expires: true,
           elevatedUntil: true,
-          user: { select: { id: true, status: true, platformRoles: true } },
+          user: { select: { id: true, status: true, ...staffSelect } },
         },
-      }),
+      });
+      if (!s) return null;
+      const { platformAdmin: _a, ...user } = s.user;
+      return { ...s, user: { ...user, platformRoles: rolesOf(s.user) } };
+    },
     /** Sliding expiry, matching Auth.js `updateAge` (1 day) and `maxAge`. */
     touch: (id: string, expires: Date, now: Date, maxAgeMs: number) =>
       expires.getTime() - now.getTime() < maxAgeMs - DAY

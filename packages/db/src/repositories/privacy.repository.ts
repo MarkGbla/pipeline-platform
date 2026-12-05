@@ -54,7 +54,7 @@ export function createPrivacyRepository(db: DbClient) {
             email: true,
             emailVerified: true,
             image: true,
-            platformRoles: true,
+            platformAdmin: { select: { role: true, grantedAt: true, revokedAt: true } },
             status: true,
             createdAt: true,
           },
@@ -144,6 +144,11 @@ export function createPrivacyRepository(db: DbClient) {
       await db.account.deleteMany({ where: { userId } });
       await db.session.deleteMany({ where: { userId } });
       await db.totpCredential.deleteMany({ where: { userId } });
+      // A deleted person keeps no staff role; the row stays (pseudonymous) as the record of past grants.
+      await db.platformAdmin.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date(), revokeReason: 'Account deleted' },
+      });
       await db.userProfile.deleteMany({ where: { userId } });
       await db.contributorProfile.deleteMany({ where: { userId } });
       await db.notificationPreference.deleteMany({ where: { userId } });
@@ -167,7 +172,6 @@ export function createPrivacyRepository(db: DbClient) {
           email: null,
           emailVerified: null,
           image: null,
-          platformRoles: [],
           status: 'DELETED',
           revision: { increment: 1 },
         },
