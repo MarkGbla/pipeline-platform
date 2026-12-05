@@ -32,7 +32,8 @@ type Deps = {
   verifier?: WebhookVerifier;
   appSlug?: string;
   /** Called after a sync that changed the inventory (worker: queues reassessment). */
-  onSynced?: (projectId: string, commitSha: string) => Promise<unknown>;
+  /** After a sync with changes: the paths added, modified or removed since the previous sync. */
+  onSynced?: (projectId: string, commitSha: string, changedPaths: string[]) => Promise<unknown>;
 };
 
 type Hook = {
@@ -302,7 +303,10 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
      * Worker: bounded ingestion of one repository's default branch. Skips unhealthy repos and unchanged heads;
      * downloads only files whose blob sha changed.
      */
-    async syncRepository(repositoryId: string): Promise<'synced' | 'unchanged' | 'skipped' | 'unhealthy'> {
+    async syncRepository(
+      repositoryId: string,
+      { notify = true }: { notify?: boolean } = {},
+    ): Promise<'synced' | 'unchanged' | 'skipped' | 'unhealthy'> {
       const repo = await uow.read.github.findRepository(repositoryId);
       if (
         !repo ||
@@ -371,14 +375,20 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
         );
         await r.github.markSynced(repo.id, live.headSha!, clock.now());
       });
-      await onSynced?.(repo.projectId, live.headSha);
+      // Changed = new or different blob sha, plus files that disappeared. Truncation can't hide changes: this is the tree diff.
+      const pickedPaths = new Set(picked.map((f) => f.path));
+      const changedPaths = [
+        ...picked.filter((f) => known.get(f.path) !== f.sha).map((f) => f.path),
+        ...[...known.keys()].filter((p) => !pickedPaths.has(p)),
+      ];
+      if (notify && changedPaths.length) await onSynced?.(repo.projectId, live.headSha, changedPaths);
       return 'synced';
     },
 
-    /** Worker: sync every healthy repository of a project (before an assessment run). */
+    /** Worker: sync every healthy repository of a project before an assessment run. Silent: that run assesses the result. */
     async syncProject(projectId: string) {
       for (const repo of await uow.read.github.listForProject(projectId)) {
-        if (repo.connectionHealth === 'HEALTHY') await this.syncRepository(repo.id);
+        if (repo.connectionHealth === 'HEALTHY') await this.syncRepository(repo.id, { notify: false });
       }
     },
 

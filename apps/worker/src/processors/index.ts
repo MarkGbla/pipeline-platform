@@ -1,5 +1,6 @@
 import {
   ASSESSMENT_REQUESTED,
+  ASSESSMENT_UPDATED,
   GITHUB_WEBHOOK,
   REPOSITORY_SYNC,
   PROJECT_APPROVED,
@@ -47,6 +48,8 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
       run: (job) =>
         c.services.assessment.execute(job.data.aggregateId, { correlationId: job.data.correlationId }),
     },
+    // shortcut: nothing consumes assessment.updated yet; tasks (P2.2) and notifications (P2.7) hook in here.
+    [ASSESSMENT_UPDATED]: { timeoutMs: 10_000, run: async () => 'no consumers yet' },
     // Approval: queue the baseline assessment, then tell the owners. Both are idempotent on retry.
     [PROJECT_APPROVED]: {
       timeoutMs: 60_000,

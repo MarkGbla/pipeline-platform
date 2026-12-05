@@ -59,7 +59,7 @@ export function createContainer(cfg: WorkerConfig) {
       },
       verify: () => null,
     },
-    onSynced: (projectId, sha) => assessmentRef!.requestSystemRun(projectId, 'repository.changed', sha),
+    onSynced: (projectId, sha, paths) => assessmentRef!.onRepositoryChanged(projectId, paths, sha),
   });
   const assessment = (assessmentRef = createAssessmentService({
     uow,
