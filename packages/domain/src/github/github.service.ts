@@ -31,6 +31,8 @@ type Deps = {
   signer: Signer;
   verifier?: WebhookVerifier;
   appSlug?: string;
+  /** Called after a sync that changed the inventory (worker: queues reassessment). */
+  onSynced?: (projectId: string, commitSha: string) => Promise<unknown>;
 };
 
 type Hook = {
@@ -43,7 +45,7 @@ type Hook = {
   after?: string;
 };
 
-export function createGitHubService({ uow, clock, github, signer, verifier, appSlug }: Deps) {
+export function createGitHubService({ uow, clock, github, signer, verifier, appSlug, onSynced }: Deps) {
   const gh = () => {
     if (!github) throw new PreconditionFailedError('github.not_configured');
     return github;
@@ -369,7 +371,15 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
         );
         await r.github.markSynced(repo.id, live.headSha!, clock.now());
       });
+      await onSynced?.(repo.projectId, live.headSha);
       return 'synced';
+    },
+
+    /** Worker: sync every healthy repository of a project (before an assessment run). */
+    async syncProject(projectId: string) {
+      for (const repo of await uow.read.github.listForProject(projectId)) {
+        if (repo.connectionHealth === 'HEALTHY') await this.syncRepository(repo.id);
+      }
     },
 
     /** Cron: catches missed webhooks (removed access, deleted installs) and queues stale resyncs. */
