@@ -10,6 +10,7 @@ import {
   createTaskDiscoveryService,
   createNotificationService,
   createAssistantService,
+  createModerationService,
   createPublicDiscoveryService,
   createInvitationService,
   createProjectService,
@@ -63,6 +64,8 @@ function build() {
   });
   const organizations = createOrganizationService({ uow, clock, tokens, email, appUrl });
   const projects = createProjectService({ uow, clock, tokens, email, appUrl });
+  // No screener in the web process: screening runs in the worker.
+  const admission = createAdmissionService({ uow, clock });
   return {
     prisma,
     uow,
@@ -77,8 +80,8 @@ function build() {
       audit: createAuditService({ uow }),
       organizations,
       projects,
-      // No screener in the web process: screening runs in the worker.
-      admission: createAdmissionService({ uow, clock }),
+      admission,
+      moderation: createModerationService({ uow, clock, admission }),
       invitations: createInvitationService({ uow, tokens, organizations, projects }),
       github,
       // No interpreter or sync here: runs execute in the worker.

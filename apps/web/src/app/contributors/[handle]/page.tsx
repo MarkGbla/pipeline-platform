@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { getContainer } from '@/server/container';
+import { Report } from '@/components/report';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,7 @@ export default async function ContributorPage({ params }: { params: Promise<{ ha
         <h1 className="text-3xl font-semibold">{p.name ?? `@${p.handle}`}</h1>
         {p.name && <p className="text-muted-foreground">@{p.handle}</p>}
         {p.headline && <p>{p.headline}</p>}
+        <Report targetType="CONTRIBUTOR" targetId={p.handle} />
       </header>
       {(p.skills.length > 0 || p.interests.length > 0 || p.sdgInterests.length > 0) && (
         <section className="space-y-2 text-sm">

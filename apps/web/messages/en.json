@@ -214,7 +214,7 @@
     },
     "guidelines": {
       "title": "Community guidelines",
-      "body": "Be respectful and constructive. Harassment, discrimination and spam are not allowed.\n\nOnly submit projects you are authorized to represent. Do not attempt to manipulate assessments or reviewers.\n\nReport problems to the maintainers listed in the repository. Moderators may suspend projects or accounts that break these guidelines.",
+      "body": "Be respectful and constructive. Harassment, discrimination and spam are not allowed.\n\nOnly submit projects you are authorized to represent, and describe your work truthfully. Do not claim DPG recognition or certification, and do not attempt to manipulate assessments, reviewers or AI agents.\n\nUse the Report link on any public project or contributor page. Reports are private. Moderators review them, state a reason for every decision, and may suspend a project or hide a profile. You will be told why and can appeal once; a different moderator decides the appeal.",
       "note": "Draft text pending legal review."
     }
   },
@@ -279,7 +279,19 @@
     "rate_limited_assistant": "You’ve asked a lot of questions this hour. Try again later.",
     "assistant_not_found": "That answer wasn’t found.",
     "assistant_no_such_task": "That suggested task wasn’t found.",
-    "task_duplicate": "A task like this is already on the roadmap."
+    "task_duplicate": "A task like this is already on the roadmap.",
+    "rate_limited_report": "You’ve sent many reports this hour. Try again later.",
+    "rate_limited_signInEmail": "Too many sign-in emails for this address. Try again in an hour.",
+    "report_bad_reason": "Pick a reason.",
+    "report_target_not_found": "That page can’t be reported.",
+    "report_not_found": "Report not found.",
+    "report_already_decided": "Someone already decided this report.",
+    "moderation_not_found": "Not found.",
+    "appeal_exists": "You already appealed this decision.",
+    "appeal_already_reversed": "This decision was already reversed.",
+    "appeal_not_found": "Appeal not found.",
+    "appeal_self_review": "A different moderator must decide this appeal.",
+    "appeal_already_decided": "Someone already decided this appeal."
   },
   "Account": {
     "title": "Account",
@@ -827,5 +839,66 @@
     "proposedTasks": "Suggested tasks",
     "addTask": "Add to roadmap as proposed",
     "added": "Added: view roadmap"
+  },
+  "Report": {
+    "open": "Report",
+    "reason": "Reason",
+    "details": "Details (optional)",
+    "send": "Send report",
+    "thanks": "Thanks. A moderator will review it.",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment",
+      "misleading": "Misleading or impersonation",
+      "illegal": "Illegal content",
+      "privacy": "Someone’s private data",
+      "other": "Other"
+    }
+  },
+  "Moderation": {
+    "reports": "Reports ({n} open)",
+    "appeals": "Appeals ({n} open)",
+    "none": "No open reports.",
+    "why": "Reason (shown to the affected person)",
+    "target": {
+      "PROJECT": "project",
+      "CONTRIBUTOR": "contributor"
+    },
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment",
+      "misleading": "Misleading or impersonation",
+      "illegal": "Illegal content",
+      "privacy": "Someone’s private data",
+      "other": "Other"
+    },
+    "act": {
+      "PROJECT": "Suspend project",
+      "CONTRIBUTOR": "Hide profile"
+    },
+    "dismiss": "Dismiss",
+    "reverse": "Reverse",
+    "uphold": "Uphold",
+    "action": {
+      "suspend_project": "Project suspended",
+      "hide_profile": "Profile hidden"
+    }
+  },
+  "Appeal": {
+    "title": "Moderation decision",
+    "action": {
+      "suspend_project": "A moderator suspended your project.",
+      "hide_profile": "A moderator hid your public contributor profile."
+    },
+    "reason": "Reason",
+    "reversed": "This decision was reversed.",
+    "status": {
+      "OPEN": "Your appeal is waiting for a moderator.",
+      "UPHELD": "Your appeal was reviewed and the decision stands.",
+      "REVERSED": "Your appeal was accepted."
+    },
+    "explain": "Explain why the decision should be reversed",
+    "send": "Send appeal",
+    "policy": "Community guidelines"
   }
 }

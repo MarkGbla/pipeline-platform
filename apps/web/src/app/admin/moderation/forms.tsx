@@ -1,0 +1,75 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { FormError } from '@/components/form-error';
+import { Button } from '@/components/ui/button';
+import { api } from '@/lib/api';
+import { useAction } from '@/lib/use-action';
+
+function Decide({ url, field, yes, no }: { url: string; field: 'act' | 'reverse'; yes: string; no: string }) {
+  const t = useTranslations('Moderation');
+  const { run, busy, error } = useAction();
+  const [text, setText] = useState('');
+  const send = (v: boolean) =>
+    run(() =>
+      api(url, { method: 'POST', body: { [field]: v, [field === 'act' ? 'reason' : 'note']: text } }),
+    );
+  return (
+    <div className="space-y-1">
+      <label className="block">
+        {t('why')}
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={2}
+          maxLength={2000}
+          className="mt-1 w-full rounded-md border bg-background p-1"
+        />
+      </label>
+      <FormError code={error} />
+      <div className="flex gap-2">
+        <Button
+          size="sm"
+          variant="destructive"
+          disabled={busy || text.trim().length < 10}
+          onClick={() => send(true)}
+        >
+          {yes}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy || text.trim().length < 10}
+          onClick={() => send(false)}
+        >
+          {no}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function ReportDecision({ id, targetType }: { id: string; targetType: 'PROJECT' | 'CONTRIBUTOR' }) {
+  const t = useTranslations('Moderation');
+  return (
+    <Decide
+      url={`/api/v1/admin/reports/${id}/decision`}
+      field="act"
+      yes={t(`act.${targetType}`)}
+      no={t('dismiss')}
+    />
+  );
+}
+
+export function AppealDecision({ id }: { id: string }) {
+  const t = useTranslations('Moderation');
+  return (
+    <Decide
+      url={`/api/v1/admin/appeals/${id}/decision`}
+      field="reverse"
+      yes={t('reverse')}
+      no={t('uphold')}
+    />
+  );
+}

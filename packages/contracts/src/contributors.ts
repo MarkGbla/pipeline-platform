@@ -86,3 +86,17 @@ export const EmailEventBody = z.object({
   email: z.email().max(320),
   messageId: z.string().max(300).optional(),
 });
+
+export const ReportBody = z.object({
+  targetType: z.enum(['PROJECT', 'CONTRIBUTOR']),
+  /** The project's slug or the contributor's handle: internal ids aren't public. */
+  targetId: z.string().trim().min(1).max(80),
+  reason: z.enum(['spam', 'harassment', 'misleading', 'illegal', 'privacy', 'other']),
+  details: z.string().trim().max(2000).optional(),
+});
+export const ReportDecisionBody = z.object({ act: z.boolean(), reason: z.string().trim().min(10).max(2000) });
+export const AppealBody = z.object({ text: z.string().trim().min(20).max(4000) });
+export const AppealDecisionBody = z.object({
+  reverse: z.boolean(),
+  note: z.string().trim().min(10).max(2000),
+});
