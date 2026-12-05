@@ -124,3 +124,49 @@ export function createApplicationRepository(db: DbClient) {
     },
   };
 }
+
+export function createExternalApplicationRepository(db: DbClient) {
+  return {
+    status: (projectId: string) => db.externalApplicationStatus.findUnique({ where: { projectId } }),
+    setStatus: (
+      projectId: string,
+      data: {
+        state: Prisma.ExternalApplicationStatusCreateInput['state'];
+        submittedOn: Date;
+        registryUrl?: string | null;
+        note?: string | null;
+        updatedById: string;
+      },
+    ) =>
+      db.externalApplicationStatus.upsert({
+        where: { projectId },
+        create: { projectId, ...data },
+        update: data,
+      }),
+    activeVerification: (projectId: string) =>
+      db.registryVerification.findFirst({
+        where: { projectId, revokedAt: null },
+        orderBy: { verifiedAt: 'desc' },
+      }),
+    addVerification: (projectId: string, url: string, verifiedById: string) =>
+      db.registryVerification.create({ data: { projectId, url, verifiedById }, select: { id: true } }),
+    revokeVerification: async (projectId: string, revokedById: string, at: Date) =>
+      (
+        await db.registryVerification.updateMany({
+          where: { projectId, revokedAt: null },
+          data: { revokedAt: at, revokedById },
+        })
+      ).count,
+    /** Admin queue: owners who report recognition that nobody has verified yet. */
+    pendingRecognition: () =>
+      db.externalApplicationStatus.findMany({
+        where: {
+          state: 'RECOGNIZED_PENDING_VERIFICATION',
+          project: { registryVerifications: { none: { revokedAt: null } } },
+        },
+        include: { project: { select: { id: true, name: true, slug: true } } },
+        orderBy: { updatedAt: 'asc' },
+        take: 100,
+      }),
+  };
+}

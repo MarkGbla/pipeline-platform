@@ -275,8 +275,8 @@ enum ProjectRole {
 }
 
 model Project {
-  id                     String                   @id @default(uuid(7)) @db.Uuid
-  slug                   String                   @unique
+  id                     String                     @id @default(uuid(7)) @db.Uuid
+  slug                   String                     @unique
   name                   String
   summary                String?
   problem                String?
@@ -285,20 +285,20 @@ model Project {
   maturity               ProjectMaturity?
   license                String?
   /// { website?, docs?, demo?, source? }
-  links                  Json                     @default("{}")
+  links                  Json                       @default("{}")
   /// { email?: boolean, githubIssues?: boolean }
-  contactPreferences     Json                     @default("{}")
-  state                  ProjectState             @default(DRAFT)
-  visibility             ProjectVisibility        @default(PUBLIC)
-  ownerUserId            String?                  @db.Uuid
-  ownerOrgId             String?                  @db.Uuid
-  sponsorshipEnabled     Boolean                  @default(false)
-  revision               Int                      @default(0)
+  contactPreferences     Json                       @default("{}")
+  state                  ProjectState               @default(DRAFT)
+  visibility             ProjectVisibility          @default(PUBLIC)
+  ownerUserId            String?                    @db.Uuid
+  ownerOrgId             String?                    @db.Uuid
+  sponsorshipEnabled     Boolean                    @default(false)
+  revision               Int                        @default(0)
   submittedAt            DateTime?
   approvedAt             DateTime?
-  createdAt              DateTime                 @default(now())
-  updatedAt              DateTime                 @updatedAt
-  ownerOrg               Organization?            @relation(fields: [ownerOrgId], references: [id])
+  createdAt              DateTime                   @default(now())
+  updatedAt              DateTime                   @updatedAt
+  ownerOrg               Organization?              @relation(fields: [ownerOrgId], references: [id])
   members                ProjectMembership[]
   sdgs                   ProjectSdg[]
   attestations           OwnerAttestation[]
@@ -317,6 +317,8 @@ model Project {
   fundingProposals       FundingProposal[]
   rewardCommitments      RewardCommitment[]
   applicationDraft       ApplicationDraft?
+  externalApplication    ExternalApplicationStatus?
+  registryVerifications  RegistryVerification[]
   /// The owner's own reward budget (minor units) when sponsorship is enabled.
   sponsorshipBudgetMinor BigInt?
   sponsorshipCurrency    String?
@@ -1516,4 +1518,41 @@ model ApplicationAnswerRevision {
   answer      ApplicationAnswer      @relation(fields: [answerId], references: [id], onDelete: Cascade)
 
   @@index([answerId, createdAt])
+}
+
+// ── Phase 3: external application status (P3.8) ─────────────────────────────
+
+enum ExternalApplicationState {
+  SUBMITTED
+  IN_REVIEW
+  CHANGES_REQUESTED
+  DECLINED
+  RECOGNIZED_PENDING_VERIFICATION
+}
+
+/// What the owner reports about their application on the official DPGA portal. Self-reported, never fetched.
+model ExternalApplicationStatus {
+  projectId   String                   @id @db.Uuid
+  state       ExternalApplicationState
+  submittedOn DateTime                 @db.Date
+  /// The registry entry the owner points to once recognized; an admin verifies it.
+  registryUrl String?
+  note        String?
+  updatedById String                   @db.Uuid
+  updatedAt   DateTime                 @updatedAt
+  project     Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+/// An admin checked the project's entry in the official DPG registry. Only this makes it "officially recognized".
+model RegistryVerification {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  projectId    String    @db.Uuid
+  url          String
+  verifiedById String    @db.Uuid
+  verifiedAt   DateTime  @default(now())
+  revokedAt    DateTime?
+  revokedById  String?   @db.Uuid
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, revokedAt])
 }
