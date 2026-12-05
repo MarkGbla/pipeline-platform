@@ -65,3 +65,4 @@ export * from './funding/reward.service';
 export * from './application/application.service';
 export * from './application/population.service';
 export type * from './ports/application-drafter';
+export * from './application/external.service';

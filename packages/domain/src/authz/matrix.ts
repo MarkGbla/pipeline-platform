@@ -50,4 +50,5 @@ export const PERMISSION_MATRIX: Record<Capability, Record<Persona, Cell>> = {
   'admin.jobs.manage': /*            */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
   'org.verify': /*                   */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
   'project.sponsorship': /*          */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
+  'registry.verify': /*              */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
 };
