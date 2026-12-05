@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Images } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Readiness } from './readiness';
@@ -11,12 +11,32 @@ type Card = {
   category: string | null;
   sdgs: { id: number; code: string; title: string }[];
   assessment: { readiness: number; metCount: number } | null;
+  showcase?: { count: number; cover: { id: string; kind: string } | null };
 };
 
 export function ProjectCard({ p }: { p: Card }) {
   const t = useTranslations('Public');
+  const cover = p.showcase?.cover;
   return (
     <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-300 hover:border-[#3a3a3a] hover:bg-[#171717]">
+      {cover && (
+        <div className="relative -mx-6 -mt-6 mb-5 aspect-[16/9] overflow-hidden rounded-t-2xl border-b border-border bg-[#0b0b0b]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route */}
+          <img
+            src={`/api/v1/public/media/${cover.id}`}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={`h-full w-full transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-[1.03] ${
+              cover.kind === 'MOBILE' ? 'object-contain py-3' : 'object-cover object-top'
+            }`}
+          />
+          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-1 text-xs backdrop-blur-sm">
+            <Images aria-hidden className="size-3.5" />
+            {t('images', { n: p.showcase!.count })}
+          </span>
+        </div>
+      )}
       <div className="flex items-start justify-between gap-4">
         <h3 className="text-lg font-medium tracking-tight">
           {/* The whole card is the link target; the heading carries the accessible name. */}

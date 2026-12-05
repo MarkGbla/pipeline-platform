@@ -1,51 +1,36 @@
 import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
-import { DomainError } from '@pipeline/domain';
-import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { ActivityFeed } from '@/components/activity-feed';
 import { FundingInterest } from '@/components/funding-interest';
-import { ProjectShowcase } from '@/components/project-showcase';
 import { currentActor } from '@/server/actor';
 import { Readiness } from '@/components/readiness';
 import { Report } from '@/components/report';
 import { Reveal } from '@/components/motion';
 import { SdgTile } from '@/components/sdg-tile';
-import { buttonVariants } from '@/components/ui/button';
 import { StatusBadge } from '@/components/status';
 import { getContainer } from '@/server/container';
+import { loadProject, loadShowcase } from './_data';
 
 // Reads the database on every request (CDN caching is on the public API); never prerendered at build time.
 export const dynamic = 'force-dynamic';
 
-async function load(slug: string) {
-  try {
-    return await getContainer().services.publicDiscovery.getBySlug(slug);
-  } catch (e) {
-    if (e instanceof DomainError && e.code === 'project.not_found') notFound();
-    throw e;
-  }
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = await load((await params).slug);
+  const p = await loadProject((await params).slug);
   return { title: `${p.name} · Pipeline`, description: p.summary ?? undefined };
 }
 
 export default async function ProjectProfile({ params }: { params: Promise<{ slug: string }> }) {
-  const p = await load((await params).slug);
+  const p = await loadProject((await params).slug);
   const t = await getTranslations('Public');
   const format = await getFormatter();
-  const links = Object.entries((p.links ?? {}) as Record<string, string>).filter(([, v]) =>
-    /^https?:\/\//.test(v),
-  );
   const tm = await getTranslations('Milestones');
   const publicMilestones = await getContainer().services.milestones.publicMilestones(p.slug);
   const recognition = await getContainer().services.externalApplication.recognition(p.slug);
   const actor = await currentActor();
-  const showcase = await getContainer().services.projectMedia.listPublic(p.slug);
+  const showcase = await loadShowcase(p.slug);
   const ts = await getTranslations('Showcase.public');
   const funderOrgs =
     actor.kind === 'user'
@@ -66,104 +51,48 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
   ] as const;
   const card = 'rounded-2xl border border-border bg-card p-6';
   return (
-    <main>
-      <header className="relative overflow-hidden border-b border-border">
-        <div className="relative mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
-          <nav aria-label={t('breadcrumb')} className="text-sm text-muted-foreground">
-            <Link href="/explore" className="hover:text-foreground">
-              {t('exploreTitle')}
-            </Link>
-            <ChevronRight aria-hidden className="mx-1.5 inline size-3.5" />
-            <span aria-current="page" className="text-foreground">
-              {p.name}
-            </span>
-          </nav>
-          <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div className="min-w-0 animate-rise">
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                <BadgeCheck aria-hidden className="size-3.5" />
-                {t('acceptedLabel')}
-              </p>
-              <h1 className="mt-4 text-4xl font-medium tracking-[-0.03em] sm:text-6xl">{p.name}</h1>
-              {p.summary && <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">{p.summary}</p>}
-              <p className="mt-4 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
-                {[
-                  p.ownerOrg && t('by', { org: p.ownerOrg.name }),
-                  p.category && t(`categories.${p.category}`),
-                  p.license,
-                ]
-                  .filter(Boolean)
-                  .map((x, i) => (
-                    <span key={i}>
-                      {i > 0 && (
-                        <span aria-hidden className="mr-2">
-                          ·
-                        </span>
-                      )}
-                      {x}
-                    </span>
-                  ))}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-2">
-                <Link href={`/tasks?project=${p.slug}`} className={buttonVariants({ size: 'lg' })}>
-                  {t('contribute')}
-                  <ArrowRight aria-hidden />
-                </Link>
-                {links.map(([k, v]) => (
-                  <a
-                    key={k}
-                    href={v}
-                    rel="noopener noreferrer nofollow"
-                    target="_blank"
-                    className={buttonVariants({ size: 'lg', variant: 'outline' })}
-                  >
-                    {t(`links.${k}`)}
-                    <ArrowUpRight aria-hidden />
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="flex animate-rise flex-wrap items-end gap-8 [animation-delay:120ms]">
-              {p.sdgs.length > 0 && (
-                <ul aria-label={t('sdgs')} className="flex flex-wrap gap-2">
-                  {p.sdgs.map((s) => (
-                    <li key={s.id}>
-                      <SdgTile id={s.id} title={s.title} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
-
+    <>
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-8">
-          {showcase && (showcase.media.length > 0 || showcase.demoVideoUrl) && (
-            <ProjectShowcase
-              projectId={showcase.projectId}
-              media={showcase.media.map(({ id, kind, caption, width, height }, n) => ({
-                id,
-                kind,
-                caption,
-                width,
-                height,
-                alt: caption || ts('alt', { project: p.name, n: n + 1 }),
-              }))}
-              demoVideoUrl={showcase.demoVideoUrl}
-              canModerate={actor.kind === 'user' && actor.platformRoles.includes('ADMIN')}
-              labels={{
-                title: ts('title'),
-                watch: ts('watch'),
-                phones: ts('phones'),
-                open: ts('open'),
-                close: ts('close'),
-                prev: ts('prev'),
-                next: ts('next'),
-                remove: ts('remove'),
-              }}
-            />
+          {showcase && showcase.media.length > 0 && (
+            <section aria-labelledby="showcase-h" className="space-y-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
+                <h2 id="showcase-h" className="text-lg font-medium">
+                  {ts('title')}
+                </h2>
+                <Link
+                  href={`/projects/${p.slug}/showcase`}
+                  className="group inline-flex items-center gap-1 text-sm font-medium text-primary"
+                >
+                  {t('seeAllImages', { n: showcase.media.length })}
+                  <ArrowRight
+                    aria-hidden
+                    className="size-4 transition-transform group-hover:translate-x-0.5"
+                  />
+                </Link>
+              </div>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {showcase.media.slice(0, 4).map((m, n) => (
+                  <Reveal as="li" key={m.id} delay={n * 0.05}>
+                    <Link
+                      href={`/projects/${p.slug}/showcase`}
+                      className="group block aspect-[16/10] overflow-hidden rounded-xl border border-border bg-[#0b0b0b] hover:border-[#3a3a3a]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route */}
+                      <img
+                        src={`/api/v1/public/media/${m.id}`}
+                        alt={m.caption || ts('alt', { project: p.name, n: n + 1 })}
+                        loading="lazy"
+                        decoding="async"
+                        className={`h-full w-full transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-[1.03] ${
+                          m.kind === 'MOBILE' ? 'object-contain py-2' : 'object-cover object-top'
+                        }`}
+                      />
+                    </Link>
+                  </Reveal>
+                ))}
+              </ul>
+            </section>
           )}
           <section aria-labelledby="readiness-h" className={card}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -330,6 +259,6 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           </div>
         </aside>
       </div>
-    </main>
+    </>
   );
 }

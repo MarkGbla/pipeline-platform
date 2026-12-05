@@ -26,6 +26,8 @@ const publicCard = {
   approvedAt: true,
   sdgs: { select: { sdgId: true, sdg: { select: { code: true, title: true } } }, orderBy: { sdgId: 'asc' } },
   assessmentRuns: { ...currentRun, select: { readiness: true, metCount: true, completedAt: true } },
+  // Showcase ids and kinds only (images are served by id); never the storage key. At most 12 per project.
+  media: { select: { id: true, kind: true }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] },
 } satisfies Prisma.ProjectSelect;
 
 const publicProfile = {

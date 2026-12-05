@@ -23,6 +23,11 @@ export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'r
         }
       : null;
   };
+  // A wide image makes a better card cover than a tall phone screen; fall back to whatever comes first.
+  const showcaseOf = (media: { id: string; kind: string }[]) => ({
+    count: media.length,
+    cover: media.find((m) => m.kind !== 'MOBILE') ?? media[0] ?? null,
+  });
   return {
     async list(f: {
       q?: string;
@@ -44,10 +49,11 @@ export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'r
         page,
         pageSize: PUBLIC_PAGE_SIZE,
         total,
-        items: items.map(({ assessmentRuns, sdgs, ...p }) => ({
+        items: items.map(({ assessmentRuns, sdgs, media, ...p }) => ({
           ...p,
           sdgs: sdgs.map((s) => ({ id: s.sdgId, code: s.sdg.code, title: s.sdg.title })),
           assessment: assessmentOf(assessmentRuns),
+          showcase: showcaseOf(media),
         })),
       };
     },
@@ -55,7 +61,7 @@ export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'r
     async getBySlug(slug: string) {
       const p = await uow.read.publicProjects.findBySlug(slug);
       if (!p) throw new NotFoundError('project.not_found');
-      const { assessmentRuns, sdgs, ...rest } = p;
+      const { assessmentRuns, sdgs, media, ...rest } = p;
       const run = assessmentRuns[0];
       return {
         ...rest,
@@ -66,6 +72,7 @@ export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'r
           indicators: run!.indicators,
         },
         dpgRegistryStatus: null,
+        showcase: showcaseOf(media),
       };
     },
   };
