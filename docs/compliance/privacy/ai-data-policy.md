@@ -32,4 +32,4 @@ every agent before a model call (tested).
 | Training on inputs | off (commercial API terms) | deployment record |
 | Data retention | zero-data retention where offered; otherwise the shortest available | deployment record |
 | Region | provider default unless residency is required | deployment record |
-| Self-hosted option | `MODEL_PROVIDER=openai-compatible` with a local model keeps all data in-house | `docs/operations/self-hosting.md` |
+| Self-hosted option | `AI_PROVIDER=openai-compatible` with a local model keeps all data in-house | `docs/operations/self-hosting.md` |
