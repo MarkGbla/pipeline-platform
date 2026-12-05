@@ -2,6 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+// Scan the settled page: entrance animations fade text in, and axe would measure contrast mid-fade.
+test.use({ reducedMotion: 'reduce' });
+
 /**
  * P4.2: every page, signed out and in each role, has no serious or critical WCAG 2.x A/AA (incl. 2.2) issues.
  * Needs `pnpm --filter @pipeline/db e2e:fixture apps/web/e2e/.fixture.json` first (CI does it).
