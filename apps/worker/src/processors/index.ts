@@ -10,6 +10,7 @@ import {
   PROJECT_SUBMITTED,
   SUMMARY_REQUESTED,
   SUMMARY_RESUME,
+  TASK_ACCEPTED,
 } from '@pipeline/domain';
 import type { Container } from '../container';
 import type { ProcessorSpec } from '../jobs/run-job';
@@ -48,8 +49,28 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
       run: (job) =>
         c.services.assessment.execute(job.data.aggregateId, { correlationId: job.data.correlationId }),
     },
-    // shortcut: nothing consumes assessment.updated yet; tasks (P2.2) and notifications (P2.7) hook in here.
-    [ASSESSMENT_UPDATED]: { timeoutMs: 10_000, run: async () => 'no consumers yet' },
+    // Engineering Agent proposes tasks for open gaps (notifications hook in here in P2.7).
+    [ASSESSMENT_UPDATED]: {
+      timeoutMs: 240_000,
+      run: (job) =>
+        c.services.engineering.proposeFromRun((job.data.payload as { runId: string }).runId, {
+          correlationId: job.data.correlationId,
+        }),
+    },
+    // Accepted work: reassess the linked rules. The run decides the status, never the acceptance itself.
+    [TASK_ACCEPTED]: {
+      timeoutMs: 30_000,
+      run: (job) => {
+        const p = job.data.payload as { projectId: string; ruleIds: string[] };
+        return c.services.assessment.requestRulesRun(
+          p.projectId,
+          p.ruleIds,
+          'task.accepted',
+          job.data.aggregateId,
+          job.data.correlationId,
+        );
+      },
+    },
     // Approval: queue the baseline assessment, then tell the owners. Both are idempotent on retry.
     [PROJECT_APPROVED]: {
       timeoutMs: 60_000,

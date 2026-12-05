@@ -2,12 +2,14 @@ import {
   createAgentRuntime,
   createAssessmentInterpreter,
   createEligibilityScreener,
+  createEngineeringAdvisor,
   parseAiSwitch,
 } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
 import {
   createAdmissionService,
   createAssessmentService,
+  createEngineeringService,
   createGitHubService,
   createJobService,
   createNotificationService,
@@ -92,6 +94,15 @@ export function createContainer(cfg: WorkerConfig) {
     notifications: createNotificationService({ uow, email, appUrl: cfg.appUrl }),
     github,
     assessment,
+    engineering: createEngineeringService({
+      uow,
+      advisor: createEngineeringAdvisor({
+        model: models.reasoning,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('assessment.updated'),
+      }),
+    }),
   };
 
   return {
