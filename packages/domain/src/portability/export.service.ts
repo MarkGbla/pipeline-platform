@@ -26,7 +26,16 @@ export function toCsv(rows: Record<string, Cell>[]) {
 }
 
 /** Data portability (P4.4): open datasets of public data, and the owner's full project export. */
-export function createExportService({ uow, clock }: { uow: UnitOfWork; clock: Clock }) {
+export function createExportService({
+  uow,
+  clock,
+  appUrl = '',
+}: {
+  uow: UnitOfWork;
+  clock: Clock;
+  /** Base for the image links in the project export; relative links when empty. */
+  appUrl?: string;
+}) {
   return {
     async dataset(kind: 'projects' | 'assessments' | 'tasks'): Promise<Record<string, Cell>[]> {
       if (kind === 'tasks')
@@ -87,7 +96,10 @@ export function createExportService({ uow, clock }: { uow: UnitOfWork; clock: Cl
       });
       if (!project.members.some((m) => m.userId === actor.userId && m.role === 'OWNER'))
         throw new ForbiddenError('export.owner_only');
-      const data = await uow.read.portability.projectBundle(projectId);
+      const [data, media] = await Promise.all([
+        uow.read.portability.projectBundle(projectId),
+        uow.read.projectMedia.list(projectId),
+      ]);
       await uow.run((r) =>
         r.audit.record({
           ...auditActor(actor),
@@ -101,6 +113,22 @@ export function createExportService({ uow, clock }: { uow: UnitOfWork; clock: Cl
         format: 'pipeline-project/1',
         exportedAt: clock.now().toISOString(),
         ...(json(data) as object),
+        // Images are linked, not embedded: a dozen of them would push the file past serverless response limits.
+        // The links need the owner's session (they serve private previews too).
+        showcase: {
+          demoVideoUrl: data.project?.demoVideoUrl ?? null,
+          media: media.map((m) => ({
+            id: m.id,
+            kind: m.kind,
+            caption: m.caption,
+            position: m.position,
+            width: m.width,
+            height: m.height,
+            contentType: 'image/webp',
+            createdAt: m.createdAt.toISOString(),
+            url: `${appUrl.replace(/\/$/, '')}/api/v1/projects/${projectId}/media/${m.id}`,
+          })),
+        },
       };
     },
   };
