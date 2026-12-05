@@ -1,4 +1,5 @@
 import { StandardVersion } from '../types';
+import { impact } from './impact';
 import { indicators } from './indicators';
 import { questions } from './questions';
 import { rules } from './rules';
@@ -10,4 +11,5 @@ export const v1_1_7: StandardVersion = StandardVersion.parse({
   indicators,
   rules,
   questions,
+  impact,
 });
