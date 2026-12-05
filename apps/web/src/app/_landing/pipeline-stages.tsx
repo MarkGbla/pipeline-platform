@@ -23,7 +23,7 @@ export function PipelineStages({ stages }: { stages: { title: string; body: stri
       {/* Track: vertical on small screens, horizontal from md. */}
       <div
         aria-hidden
-        className="absolute top-2 bottom-2 left-[7px] w-px bg-border md:top-[7px] md:right-[10%] md:bottom-auto md:left-[10%] md:h-px md:w-auto"
+        className="absolute top-2 bottom-2 left-2 w-px bg-border md:top-2 md:right-[10%] md:bottom-auto md:left-[10%] md:h-px md:w-auto"
       >
         <div
           className="h-full w-full origin-top bg-primary md:hidden"
@@ -40,7 +40,7 @@ export function PipelineStages({ stages }: { stages: { title: string; body: stri
           <li key={s.title} className="relative pl-9 md:pl-0 md:text-center">
             <span
               aria-hidden
-              className={`absolute top-0 left-0 size-[15px] rounded-full border-2 transition-all duration-500 md:relative md:mx-auto md:block ${reached ? 'scale-110 border-primary bg-primary' : 'border-line bg-background'}`}
+              className={`absolute top-0 left-0 size-4 rounded-full border-2 transition-[background-color,border-color,transform] duration-500 md:relative md:mx-auto md:block ${reached ? 'scale-110 border-primary bg-primary' : 'border-line bg-background'}`}
             />
             <h3 className="font-medium md:mt-5">
               <span className="mr-2 text-sm text-muted-foreground" data-num>

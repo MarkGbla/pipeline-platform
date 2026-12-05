@@ -40,14 +40,10 @@ export default async function Home() {
       {/* Hero: the offer on the left, the mechanism at work on the right. */}
       <section className="relative overflow-hidden border-b border-border">
         <div
-          aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0d_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0d_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_70%_60%_at_30%_0%,black,transparent)]"
-        />
-        <div
           className={`${shell} relative grid items-center gap-14 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-28`}
         >
           <div className="animate-rise min-w-0">
-            <h1 className="text-[2.75rem] leading-[1.02] font-semibold tracking-[-0.035em] sm:text-6xl lg:text-[4.5rem]">
+            <h1 className="text-[2.75rem] leading-[1.02] font-medium tracking-[-0.035em] sm:text-6xl lg:text-[4rem]">
               {t.rich('headline', { em: (c) => <span className="text-primary">{c}</span> })}
             </h1>
             <p className="mt-6 max-w-[52ch] text-lg text-muted-foreground sm:text-xl">{t('lede')}</p>
@@ -82,12 +78,12 @@ export default async function Home() {
 
       {/* How it works: five stages joined by a line the reader fills by scrolling. */}
       <section aria-labelledby="how-h" className={`${shell} py-24 sm:py-32`}>
-        <Reveal className="max-w-2xl">
-          <h2 id="how-h" className="text-3xl font-semibold sm:text-5xl">
+        <div className="max-w-2xl">
+          <h2 id="how-h" className="text-3xl font-medium sm:text-5xl">
             {t('howTitle')}
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">{t('howLede')}</p>
-        </Reveal>
+        </div>
         <div className="mt-16">
           <PipelineStages
             stages={(['register', 'review', 'assess', 'improve', 'apply'] as const).map((k) => ({
@@ -101,8 +97,8 @@ export default async function Home() {
       {/* The standard, explained in plain words. */}
       <section aria-labelledby="std-h" className="border-y border-border bg-surface">
         <div className={`${shell} grid gap-14 py-24 sm:py-32 lg:grid-cols-[1fr_1.3fr]`}>
-          <Reveal className="lg:sticky lg:top-28 lg:self-start">
-            <h2 id="std-h" className="text-3xl font-semibold sm:text-5xl">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <h2 id="std-h" className="text-3xl font-medium sm:text-5xl">
               {t('standardTitle')}
             </h2>
             <p className="mt-5 text-lg text-muted-foreground">{t('standardBody')}</p>
@@ -115,7 +111,7 @@ export default async function Home() {
               {t('standardLink')}
               <ArrowUpRight aria-hidden className="size-4" />
             </a>
-          </Reveal>
+          </div>
           <ol className="divide-y divide-border border-y border-border">
             {TOP.map((id, i) => (
               <Reveal
@@ -124,7 +120,7 @@ export default async function Home() {
                 delay={Math.min(i, 4) * 0.04}
                 className="grid grid-cols-[2.5rem_1fr] gap-x-4 py-5"
               >
-                <span className="text-2xl font-semibold text-primary" data-num>
+                <span className="text-2xl font-medium text-muted-foreground" data-num>
                   {id}
                 </span>
                 <div>
@@ -139,11 +135,11 @@ export default async function Home() {
 
       {/* Contributors and funders. */}
       <section aria-labelledby="roles-h" className={`${shell} py-24 sm:py-32`}>
-        <Reveal>
-          <h2 id="roles-h" className="max-w-3xl text-3xl font-semibold sm:text-5xl">
+        <div>
+          <h2 id="roles-h" className="max-w-3xl text-3xl font-medium sm:text-5xl">
             {t('rolesTitle')}
           </h2>
-        </Reveal>
+        </div>
         <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-2">
           {(
             [
@@ -151,11 +147,14 @@ export default async function Home() {
               ['funders', '/explore?ready=50', 'lime'],
             ] as const
           ).map(([k, href, tone]) => (
-            <Reveal key={k} className="flex flex-col bg-background p-8 sm:p-10">
-              <h3 className={`text-sm font-medium ${tone === 'violet' ? 'text-violet' : 'text-primary'}`}>
-                {t(`${k}.label`)}
+            <div key={k} className="flex flex-col bg-background p-8 sm:p-10">
+              <h3 className="flex items-center gap-3 text-2xl font-medium tracking-tight sm:text-3xl">
+                <span
+                  aria-hidden
+                  className={`size-2.5 rounded-full ${tone === 'violet' ? 'bg-violet' : 'bg-primary'}`}
+                />
+                {t(`${k}.title`)}
               </h3>
-              <p className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{t(`${k}.title`)}</p>
               <p className="mt-4 max-w-[48ch] text-muted-foreground">{t(`${k}.body`)}</p>
               <Link
                 href={href}
@@ -164,7 +163,7 @@ export default async function Home() {
                 {t(`${k}.cta`)}
                 <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
               </Link>
-            </Reveal>
+            </div>
           ))}
         </div>
       </section>
@@ -172,7 +171,7 @@ export default async function Home() {
       {latest.items.length > 0 && (
         <section aria-labelledby="latest-h" className={`${shell} pb-24 sm:pb-32`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="latest-h" className="text-3xl font-semibold sm:text-4xl">
+            <h2 id="latest-h" className="text-3xl font-medium sm:text-4xl">
               {t('latest')}
             </h2>
             <Link href="/explore" className="text-sm font-medium text-muted-foreground hover:text-foreground">
@@ -192,19 +191,19 @@ export default async function Home() {
       {/* What Pipeline won't do: the limits, stated as plainly as the features. */}
       <section aria-labelledby="limits-h" className="border-y border-border">
         <div className={`${shell} grid gap-12 py-24 sm:py-32 lg:grid-cols-[1fr_2fr]`}>
-          <Reveal>
-            <h2 id="limits-h" className="text-3xl font-semibold sm:text-5xl">
+          <div>
+            <h2 id="limits-h" className="text-3xl font-medium sm:text-5xl">
               {t('limitsTitle')}
             </h2>
-          </Reveal>
+          </div>
           <div className="grid gap-10 sm:grid-cols-3">
-            {(['certify', 'money', 'submit'] as const).map((k, i) => (
-              <Reveal key={k} delay={i * 0.06}>
+            {(['certify', 'money', 'submit'] as const).map((k) => (
+              <div key={k}>
                 <h3 className="font-medium">{t(`limits.${k}.title`)}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{t(`limits.${k}.body`)}</p>
-              </Reveal>
+              </div>
             ))}
-            <Reveal className="sm:col-span-3">
+            <div className="sm:col-span-3">
               <p className="text-sm text-muted-foreground">
                 {t.rich('openSource', {
                   link: (c) => (
@@ -219,7 +218,7 @@ export default async function Home() {
                   ),
                 })}
               </p>
-            </Reveal>
+            </div>
           </div>
         </div>
       </section>
@@ -228,7 +227,7 @@ export default async function Home() {
         aria-labelledby="faq-h"
         className={`${shell} grid gap-12 py-24 sm:py-32 lg:grid-cols-[1fr_2fr]`}
       >
-        <h2 id="faq-h" className="text-3xl font-semibold sm:text-5xl">
+        <h2 id="faq-h" className="text-3xl font-medium sm:text-5xl">
           {t('faqTitle')}
         </h2>
         <div className="divide-y divide-border border-y border-border">
@@ -249,19 +248,19 @@ export default async function Home() {
 
       {/* Close: the one place the page is drenched in the brand colour. */}
       <section aria-labelledby="close-h" className={shell}>
-        <Reveal className="relative overflow-hidden rounded-3xl bg-primary px-8 py-16 text-primary-foreground sm:px-14 sm:py-20">
-          <h2 id="close-h" className="max-w-2xl text-4xl font-semibold tracking-[-0.03em] sm:text-6xl">
+        <div className="relative overflow-hidden rounded-3xl bg-primary px-8 py-16 text-primary-foreground sm:px-14 sm:py-20">
+          <h2 id="close-h" className="max-w-2xl text-4xl font-medium tracking-[-0.03em] sm:text-6xl">
             {t('closeTitle')}
           </h2>
           <p className="mt-5 max-w-[50ch] text-lg text-black/70">{t('closeBody')}</p>
           <Link
             href="/workspace/projects/new"
-            className="group mt-9 inline-flex h-12 items-center gap-2 rounded-xl bg-black px-6 font-medium text-white transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            className="group mt-9 inline-flex h-12 items-center gap-2 rounded-xl bg-black px-6 font-medium text-white transition-[background-color,transform] hover:bg-[#1a1a1a] active:scale-[0.98]"
           >
             {t('register')}
             <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
-        </Reveal>
+        </div>
       </section>
     </main>
   );

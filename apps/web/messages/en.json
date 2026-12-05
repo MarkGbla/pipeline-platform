@@ -1,6 +1,6 @@
 {
   "Home": {
-    "headline": "Get your open-source project ready to be a <em>digital public good</em>.",
+    "headline": "Get your open-source project ready to be a <em>digital public good</em>",
     "lede": "Pipeline checks your repository against the nine indicators of the Digital Public Goods Standard, tells you in plain words what's missing, and helps you find people to fix it.",
     "register": "Register a project",
     "explore": "Explore projects",
@@ -12,7 +12,7 @@
       "done": "Assessment finished",
       "replay": "Run again",
       "met": "met",
-      "footnote": "Internal readiness, not DPG certification.",
+      "footnote": "Internal readiness, not DPG certification",
       "MET": "Met",
       "PARTIAL": "Partly met",
       "HUMAN": "Needs a person"
@@ -57,14 +57,12 @@
     },
     "rolesTitle": "Not a maintainer? There's work here for you too.",
     "contributors": {
-      "label": "For contributors",
-      "title": "Find work that counts",
+      "title": "For contributors: find work that counts",
       "body": "Every task comes from a real gap in a project's readiness: a missing license file, setup docs nobody can follow, a privacy policy that was never written. Pick one that fits your skills. When the maintainer accepts your work, it goes on your public profile.",
       "cta": "Browse open tasks"
     },
     "funders": {
-      "label": "For funders",
-      "title": "Fund progress you can check",
+      "title": "For funders: back progress you can check",
       "body": "Verified organizations can back a project in milestones tied to the indicators. A milestone is approved only when the evidence is there. Pipeline records the commitment; the money moves outside the platform.",
       "cta": "Find projects to fund"
     },
@@ -113,7 +111,7 @@
         "a": "Anyone can use, study, change and share open-source work. The DPG Standard requires it, and it means a tool built for one country can be picked up in another without starting from scratch."
       }
     },
-    "closeTitle": "Start with your repository.",
+    "closeTitle": "Start with your repository",
     "closeBody": "Register your project. Once it's accepted, you get a first assessment and a list of what to do next."
   },
   "Demo": {

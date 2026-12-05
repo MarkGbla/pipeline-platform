@@ -85,7 +85,7 @@ export function HeroAssessment({
           return (
             <li
               key={r.id}
-              className={`flex items-center gap-3 rounded-lg px-3 py-[7px] text-sm transition-colors duration-300 ${current ? 'bg-accent' : ''}`}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-300 ${current ? 'bg-accent' : ''}`}
             >
               <span className="w-4 shrink-0 text-right text-xs text-muted-foreground" data-num>
                 {r.id}
@@ -96,7 +96,7 @@ export function HeroAssessment({
                 {r.name}
               </span>
               <span
-                className={`flex shrink-0 items-center gap-1.5 text-xs font-medium transition-all duration-300 ${done ? TONE[r.status] : 'text-muted-foreground'}`}
+                className={`flex shrink-0 items-center gap-1.5 text-xs font-medium transition-colors duration-300 ${done ? TONE[r.status] : 'text-muted-foreground'}`}
               >
                 <Icon
                   aria-hidden
@@ -112,7 +112,7 @@ export function HeroAssessment({
       <div className="border-t border-border px-5 py-4">
         <div className="flex items-baseline justify-between">
           <p className="text-sm">
-            <span className="text-2xl font-semibold tracking-tight" data-num>
+            <span className="text-2xl font-medium tracking-tight" data-num>
               {met}
             </span>
             <span className="text-muted-foreground">
@@ -120,7 +120,7 @@ export function HeroAssessment({
               / {rows.length} {labels.met}
             </span>
           </p>
-          <p className="text-2xl font-semibold tracking-tight text-primary" data-num>
+          <p className="text-2xl font-medium tracking-tight text-primary" data-num>
             {pct}%
           </p>
         </div>

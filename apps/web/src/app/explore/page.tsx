@@ -34,7 +34,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
     <main>
       <header className="border-b border-border">
         <div className="mx-auto max-w-7xl px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
-          <h1 className="animate-rise text-4xl font-semibold tracking-[-0.03em] sm:text-6xl">
+          <h1 className="animate-rise text-4xl font-medium tracking-[-0.03em] sm:text-6xl">
             {t('exploreTitle')}
           </h1>
           <p className="mt-4 max-w-[60ch] animate-rise text-lg text-muted-foreground [animation-delay:60ms]">

@@ -23,12 +23,12 @@ export default async function Workspace() {
   return (
     <main className="space-y-12">
       <header className="animate-rise">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{t('title')}</h1>
+        <h1 className="text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{t('title')}</h1>
         <p className="mt-2 text-muted-foreground">{t('lede')}</p>
       </header>
       <section aria-labelledby="projects-h">
         <div className="flex items-center justify-between gap-4">
-          <h2 id="projects-h" className="text-lg font-semibold">
+          <h2 id="projects-h" className="text-lg font-medium">
             {t('projects')}
           </h2>
           <Link href="/workspace/projects/new" className={buttonVariants()}>
@@ -67,7 +67,7 @@ export default async function Workspace() {
       </section>
       <section aria-labelledby="orgs-h">
         <div className="flex items-center justify-between gap-4">
-          <h2 id="orgs-h" className="text-lg font-semibold">
+          <h2 id="orgs-h" className="text-lg font-medium">
             {t('orgs')}
           </h2>
           <Link href="/workspace/orgs/new" className={buttonVariants({ variant: 'outline' })}>

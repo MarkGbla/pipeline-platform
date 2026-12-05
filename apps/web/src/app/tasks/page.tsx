@@ -110,7 +110,7 @@ export default async function TasksPage({
     <main>
       <header className="border-b border-border">
         <div className="mx-auto max-w-7xl px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
-          <h1 className="animate-rise text-4xl font-semibold tracking-[-0.03em] sm:text-6xl">{t('title')}</h1>
+          <h1 className="animate-rise text-4xl font-medium tracking-[-0.03em] sm:text-6xl">{t('title')}</h1>
           <p className="mt-4 max-w-[60ch] animate-rise text-lg text-muted-foreground [animation-delay:60ms]">
             {t('lead')}
           </p>
@@ -153,7 +153,7 @@ export default async function TasksPage({
       <div className="mx-auto max-w-7xl space-y-14 px-5 py-10 sm:px-8">
         {recommended.length > 0 && (
           <section aria-labelledby="rec-h" className="space-y-4">
-            <h2 id="rec-h" className="text-xl font-semibold">
+            <h2 id="rec-h" className="text-xl font-medium">
               {t('recommended')}
             </h2>
             <ul className="grid gap-4 md:grid-cols-2">
@@ -181,7 +181,7 @@ export default async function TasksPage({
         )}
 
         <section aria-labelledby="all-h" className="space-y-4">
-          <h2 id="all-h" className="text-xl font-semibold">
+          <h2 id="all-h" className="text-xl font-medium">
             {t('all', { n: tasks.length })}
           </h2>
           {tasks.length === 0 ? (

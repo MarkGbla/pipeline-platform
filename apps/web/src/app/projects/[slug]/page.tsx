@@ -65,10 +65,6 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
   return (
     <main>
       <header className="relative overflow-hidden border-b border-border">
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0b_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0b_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_60%_80%_at_80%_0%,black,transparent)]"
-        />
         <div className="relative mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
           <nav aria-label={t('breadcrumb')} className="text-sm text-muted-foreground">
             <Link href="/explore" className="hover:text-foreground">
@@ -85,7 +81,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                 <BadgeCheck aria-hidden className="size-3.5" />
                 {t('acceptedLabel')}
               </p>
-              <h1 className="mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-6xl">{p.name}</h1>
+              <h1 className="mt-4 text-4xl font-medium tracking-[-0.03em] sm:text-6xl">{p.name}</h1>
               {p.summary && <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">{p.summary}</p>}
               <p className="mt-4 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
                 {[
@@ -143,7 +139,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
         <div className="min-w-0 space-y-8">
           <section aria-labelledby="readiness-h" className={card}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="readiness-h" className="text-lg font-semibold">
+              <h2 id="readiness-h" className="text-lg font-medium">
                 {t('readinessTitle')}
               </h2>
               {p.assessment?.assessedAt && (
@@ -163,7 +159,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                 <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4">
                   {counts.map((c) => (
                     <li key={c.key} className="bg-card px-4 py-3">
-                      <p className="text-2xl font-semibold" data-num>
+                      <p className="text-2xl font-medium" data-num>
                         {c.n}
                       </p>
                       <StatusBadge status={c.key} />
@@ -191,7 +187,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
 
           {(p.problem || p.intendedUsers) && (
             <Reveal as="section" className={card}>
-              <h2 className="text-lg font-semibold">{t('aboutProject')}</h2>
+              <h2 className="text-lg font-medium">{t('aboutProject')}</h2>
               <div className="mt-4 grid gap-6 sm:grid-cols-2">
                 {p.problem && (
                   <div>
@@ -231,14 +227,14 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           {/* Official DPG Registry status is a separate field, shown only once verified (P3.8). */}
           {p.dpgRegistryStatus && (
             <section aria-labelledby="registry-h" className={card}>
-              <h2 id="registry-h" className="font-semibold">
+              <h2 id="registry-h" className="font-medium">
                 {t('registryTitle')}
               </h2>
               <p className="mt-1 text-sm">{String(p.dpgRegistryStatus)}</p>
             </section>
           )}
           <section aria-labelledby="glance-h" className={card}>
-            <h2 id="glance-h" className="font-semibold">
+            <h2 id="glance-h" className="font-medium">
               {t('atAGlance')}
             </h2>
             <dl className="mt-4 space-y-3 text-sm">
@@ -270,7 +266,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           </section>
           {publicMilestones.length > 0 && (
             <section aria-labelledby="ms-h" className={card}>
-              <h2 id="ms-h" className="font-semibold">
+              <h2 id="ms-h" className="font-medium">
                 {t('fundedMilestones')}
               </h2>
               <ol className="mt-4 space-y-3">
@@ -288,7 +284,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
             aria-labelledby="help-h"
             className="rounded-2xl border border-violet/30 bg-violet/[0.07] p-6"
           >
-            <h2 id="help-h" className="font-semibold">
+            <h2 id="help-h" className="font-medium">
               {t('helpTitle')}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">{t('helpBody')}</p>

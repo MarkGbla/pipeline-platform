@@ -16,9 +16,9 @@ type Card = {
 export function ProjectCard({ p }: { p: Card }) {
   const t = useTranslations('Public');
   return (
-    <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-[border-color,transform,box-shadow] duration-300 ease-(--ease-out-expo) hover:-translate-y-1 hover:border-line hover:shadow-[0_24px_48px_-20px_rgb(0_0_0/0.9)]">
+    <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-300 hover:border-[#3a3a3a] hover:bg-[#171717]">
       <div className="flex items-start justify-between gap-4">
-        <h3 className="text-lg font-semibold tracking-tight">
+        <h3 className="text-lg font-medium tracking-tight">
           {/* The whole card is the link target; the heading carries the accessible name. */}
           <Link href={`/projects/${p.slug}`} className="after:absolute after:inset-0 after:rounded-2xl">
             {p.name}
