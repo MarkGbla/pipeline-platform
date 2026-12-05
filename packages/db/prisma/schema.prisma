@@ -350,11 +350,38 @@ model Project {
   /// The owner's own reward budget (minor units) when sponsorship is enabled.
   sponsorshipBudgetMinor BigInt?
   sponsorshipCurrency    String?
+  /// YouTube or Vimeo link shown as "Watch the demo" (not embedded).
+  demoVideoUrl           String?
+  media                  ProjectMedia[]
 
   @@index([state, visibility])
   @@index([searchVector], map: "Project_searchVector_idx", type: Gin)
   @@index([ownerUserId])
   @@index([ownerOrgId])
+}
+
+enum MediaKind {
+  DESKTOP
+  MOBILE
+  PHOTO
+}
+
+/// Showcase image. Stored re-encoded as WebP (metadata stripped) under `key` in object storage; public once uploaded.
+model ProjectMedia {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  projectId   String    @db.Uuid
+  key         String    @unique
+  kind        MediaKind @default(DESKTOP)
+  caption     String    @default("")
+  width       Int
+  height      Int
+  bytes       Int
+  position    Int       @default(0)
+  createdById String?   @db.Uuid
+  createdAt   DateTime  @default(now())
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, position])
 }
 
 model ProjectMembership {
