@@ -7,6 +7,7 @@ import { Partners } from '@/components/partners';
 import { ProjectCard } from '@/components/project-card';
 import { buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
+import { Backdrop } from './_landing/backdrop';
 import { HeroAssessment, type HeroRow } from './_landing/hero-assessment';
 import { PipelineStages } from './_landing/pipeline-stages';
 
@@ -39,6 +40,17 @@ export default async function Home() {
     <main>
       {/* Hero: the offer on the left, the mechanism at work on the right. */}
       <section className="relative overflow-hidden border-b border-border">
+        <Backdrop
+          glow
+          mask="radial-gradient(ellipse 90% 85% at 55% 40%, #000 35%, transparent 100%)"
+          pulses={[
+            { at: 2, dur: 11, delay: 0.8 },
+            { at: 5, dur: 13, delay: 4.5 },
+            { at: 8, dur: 10, delay: 7 },
+            { at: 14, dur: 12, delay: 2.5, axis: 'y' },
+            { at: 19, dur: 14, delay: 9, axis: 'y' },
+          ]}
+        />
         <div
           className={`${shell} relative grid items-center gap-14 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-28`}
         >
@@ -98,8 +110,12 @@ export default async function Home() {
       </section>
 
       {/* The standard, explained in plain words. */}
-      <section aria-labelledby="std-h" className="border-y border-border bg-surface">
-        <div className={`${shell} grid gap-14 py-24 sm:py-32 lg:grid-cols-[1fr_1.3fr]`}>
+      <section aria-labelledby="std-h" className="relative overflow-hidden border-y border-border bg-surface">
+        <Backdrop
+          mask="radial-gradient(ellipse 45% 55% at 0% 0%, #000 0%, transparent 100%)"
+          pulses={[{ at: 3, dur: 12, delay: 3 }]}
+        />
+        <div className={`${shell} relative grid gap-14 py-24 sm:py-32 lg:grid-cols-[1fr_1.3fr]`}>
           <div className="lg:sticky lg:top-28 lg:self-start">
             <h2 id="std-h" className="text-3xl font-medium sm:text-5xl">
               {t('standardTitle')}
@@ -281,13 +297,21 @@ export default async function Home() {
       {/* Close: the one place the page is drenched in the brand colour. */}
       <section aria-labelledby="close-h" className={shell}>
         <div className="relative overflow-hidden rounded-3xl bg-primary px-8 py-16 text-primary-foreground sm:px-14 sm:py-20">
-          <h2 id="close-h" className="max-w-2xl text-4xl font-medium tracking-[-0.03em] sm:text-6xl">
+          <Backdrop
+            tone="dark"
+            mask="linear-gradient(to left, #000 0%, transparent 70%)"
+            pulses={[
+              { at: 2, dur: 10, delay: 1.5 },
+              { at: 4, dur: 12, delay: 6 },
+            ]}
+          />
+          <h2 id="close-h" className="relative max-w-2xl text-4xl font-medium tracking-[-0.03em] sm:text-6xl">
             {t('closeTitle')}
           </h2>
-          <p className="mt-5 max-w-[50ch] text-lg text-black/70">{t('closeBody')}</p>
+          <p className="relative mt-5 max-w-[50ch] text-lg text-black/70">{t('closeBody')}</p>
           <Link
             href="/workspace/projects/new"
-            className="group mt-9 inline-flex h-12 items-center gap-2 rounded-xl bg-black px-6 font-medium text-white transition-[background-color,transform] hover:bg-[#1a1a1a] active:scale-[0.98]"
+            className="group relative mt-9 inline-flex h-12 items-center gap-2 rounded-xl bg-black px-6 font-medium text-white transition-[background-color,transform] hover:bg-[#1a1a1a] active:scale-[0.98]"
           >
             {t('register')}
             <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
