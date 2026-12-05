@@ -12,6 +12,8 @@ Architecture: [`docs/architecture/layers.md`](docs/architecture/layers.md) and t
 
 Requires Node 26 (`.nvmrc`), pnpm 12 and Docker.
 
+Full walkthrough, testing and troubleshooting: [`docs/development/setup.md`](docs/development/setup.md).
+
 ```bash
 cp .env.example .env && cp .env.example packages/db/.env && cp .env.example apps/web/.env.local
 docker compose up -d postgres redis s3 mailpit
