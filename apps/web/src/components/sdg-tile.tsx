@@ -1,4 +1,4 @@
-import { SDG_COLORS } from '@/lib/sdg';
+import { SDG_COLORS, sdgInk } from '@/lib/sdg';
 
 /** An SDG in its official colour, with the goal number and title as text (never colour alone). */
 export function SdgTile({ id, title, size = 'md' }: { id: number; title: string; size?: 'sm' | 'md' }) {
@@ -13,13 +13,13 @@ export function SdgTile({ id, title, size = 'md' }: { id: number; title: string;
     );
   return (
     <span
-      className="flex h-[5.5rem] w-[5.5rem] flex-col justify-between rounded-lg p-2 text-white"
-      style={{ background: bg }}
+      className="flex h-[5.5rem] w-[5.5rem] flex-col justify-between rounded-lg p-2"
+      style={{ background: bg, color: sdgInk(bg) }}
     >
       <span className="text-xl leading-none font-bold" data-num>
         {id}
       </span>
-      <span className="line-clamp-3 text-[10px] leading-tight font-semibold">{title}</span>
+      <span className="line-clamp-3 text-[11px] leading-tight font-semibold">{title}</span>
     </span>
   );
 }
