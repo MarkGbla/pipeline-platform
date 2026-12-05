@@ -53,8 +53,9 @@ in `osv-scanner.toml` with an expiry date. Dependabot groups related packages; `
 | `ADMIN_HOST` | `admin.pipeline.example` | Optional. The admin area and admin API answer only on this host, with their own sign-in |
 
 - With `ADMIN_HOST`, `/admin/*` on the main site redirects to the admin host, `/api/v1/admin/*` on the main site
-  returns 404, and the admin host serves only `/admin`, `/api`, `/signin` and `/account`. Session cookies are
-  host-only, so an admin signs in separately on the admin host.
+  returns 404, and the admin host serves only `/admin`, `/api` and `/account`. Its `/` opens the console overview and
+  its `/signin` redirects to the console's own sign-in at `/admin/signin`. Session cookies are host-only, so an admin
+  signs in separately on the admin host.
 - **Don't set `AUTH_URL`** (the app refuses to start with both): Auth.js must build sign-in links from each request's
   host. To make that safe, the app answers only on `APP_URL`'s host and `ADMIN_HOST` (others get 421) and refuses to
   email a sign-in link for any other host. Point both DNS names at the web app (on Vercel: add both domains).

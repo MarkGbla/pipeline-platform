@@ -50,6 +50,7 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     '/terms',
     '/guidelines',
     '/signin',
+    '/admin/signin',
     `/projects/${fx.slug}`,
     '/unsubscribe?token=bad',
     '/contributors/e2e-owner',
@@ -76,6 +77,7 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
   ],
   funder: [`/workspace/orgs/${fx.orgId}`, `/workspace/funding/${fx.proposalId}`],
   admin: [
+    '/admin',
     '/admin/admissions',
     `/admin/admissions/${fx.projectId}`,
     '/admin/audit',

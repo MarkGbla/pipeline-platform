@@ -148,3 +148,17 @@ test('sign in with an emailed magic link', async ({ page }) => {
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByText(email)).toBeVisible();
 });
+
+test('the admin console has its own sign-in; signed-in non-admins get no way in', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await page.goto('/admin');
+  await expect(page).toHaveURL(/\/admin\/signin$/);
+  await expect(page.getByRole('heading', { name: 'Sign in to the admin console' })).toBeVisible();
+  await context.addCookies([{ name: 'authjs.session-token', value: fx.sessions.owner, url: baseURL! }]);
+  await page.goto('/admin/signin');
+  await expect(page.getByRole('heading', { name: 'This account has no admin access' })).toBeVisible();
+  expect((await page.goto('/admin'))?.status()).toBe(404);
+});
