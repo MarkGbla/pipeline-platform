@@ -66,3 +66,22 @@ export const FundingApproveBody = z.object({
   contentHash: z.string().regex(/^[0-9a-f]{64}$/),
 });
 export const FundingDraftBody = z.object({ currency: CurrencyCode, totalMinor: MinorAmount });
+
+export const MilestoneEvidenceBody = z.object({
+  note: z.string().trim().min(1).max(8000),
+  links: z.array(z.url({ protocol: /^https$/ }).max(500)).max(20),
+  contributionIds: z.array(z.uuid()).max(50),
+});
+export const MilestoneReviewBody = z.object({
+  decision: z.enum(['APPROVED', 'CHANGES_REQUESTED']),
+  rationale: z.string().trim().min(10).max(4000),
+});
+export const DisbursementBody = z.object({
+  amountMinor: MinorAmount,
+  paidOn: z.coerce.date(),
+  reference: z.string().trim().min(1).max(300),
+});
+export const DisbursementResponseBody = z.object({
+  confirm: z.boolean(),
+  note: z.string().trim().max(2000).optional(),
+});

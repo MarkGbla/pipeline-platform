@@ -35,6 +35,8 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
   const links = Object.entries((p.links ?? {}) as Record<string, string>).filter(([, v]) =>
     /^https?:\/\//.test(v),
   );
+  const tm = await getTranslations('Milestones');
+  const publicMilestones = await getContainer().services.milestones.publicMilestones(p.slug);
   const actor = await currentActor();
   const funderOrgs =
     actor.kind === 'user'
@@ -146,6 +148,21 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           </ul>
         )}
       </section>
+      {publicMilestones.length > 0 && (
+        <section aria-labelledby="ms-h" className="space-y-2">
+          <h2 id="ms-h" className="text-lg font-semibold">
+            {t('fundedMilestones')}
+          </h2>
+          <ul className="space-y-1 text-sm">
+            {publicMilestones.map((m) => (
+              <li key={m.id}>
+                {m.title} · {tm(`state.${m.state}`)}
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-muted-foreground">{t('fundedNote')}</p>
+        </section>
+      )}
       <ActivityFeed feed={await getContainer().services.activity.publicFeed(p.slug)} />
     </main>
   );

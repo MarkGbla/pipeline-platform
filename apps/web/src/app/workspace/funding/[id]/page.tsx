@@ -5,7 +5,9 @@ import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
+import { VersionDiff } from './diff';
 import { Decisions, Editor } from './forms';
+import { Milestones } from './milestones';
 
 export default async function FundingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,6 +22,9 @@ export default async function FundingPage({ params }: { params: Promise<{ id: st
     throw e;
   }
   const latest = f.agreements[0];
+  const milestones = ['ACTIVE', 'COMPLETED'].includes(f.state)
+    ? await getContainer().services.milestones.list(actor, id)
+    : [];
   const open = ['INTEREST', 'PROPOSED', 'NEGOTIATING', 'AGREED', 'ACTIVE'].includes(f.state);
   const amount = (minor: string, c: string) => `${fromMinor(minor, c as Currency)} ${c}`;
   return (
@@ -38,6 +43,18 @@ export default async function FundingPage({ params }: { params: Promise<{ id: st
         {f.notes && <p className="whitespace-pre-wrap text-sm">{f.notes}</p>}
         {f.cancelReason && <p className="text-sm">{t('cancelled', { reason: f.cancelReason })}</p>}
       </header>
+
+      {milestones.length > 0 && f.you && (
+        <Milestones
+          milestones={JSON.parse(JSON.stringify(milestones))}
+          you={f.you}
+          active={f.state === 'ACTIVE'}
+        />
+      )}
+
+      {f.agreements.slice(0, -1).map((a, i) => (
+        <VersionDiff key={`d${a.id}`} prev={f.agreements[i + 1]!} next={a} />
+      ))}
 
       {f.agreements.map((a) => (
         <section key={a.id} aria-labelledby={`v${a.version}`} className="space-y-2 rounded-md border p-4">

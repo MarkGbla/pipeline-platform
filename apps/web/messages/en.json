@@ -196,7 +196,9 @@
       "docs": "Documentation",
       "demo": "Demo",
       "source": "Source code"
-    }
+    },
+    "fundedMilestones": "Funded milestones",
+    "fundedNote": "Shown with both parties’ consent. Amounts and terms are private."
   },
   "Static": {
     "about": {
@@ -321,7 +323,22 @@
     "funding_negative_allocation": "Allocations can’t be negative.",
     "funding_invalid_transition": "That isn’t possible in the current state.",
     "money_unknown_currency": "Unknown currency.",
-    "money_currency_mismatch": "Amounts must be in the same currency."
+    "money_currency_mismatch": "Amounts must be in the same currency.",
+    "milestone_not_found": "Milestone not found.",
+    "milestone_agreement_not_active": "The agreement isn’t active.",
+    "milestone_changed": "Someone else just changed this. Reload and try again.",
+    "milestone_owner_side_only": "Only the project team can do this.",
+    "milestone_evidence_required": "Describe what was delivered and add a link or contribution.",
+    "milestone_bad_contribution": "Only verified contributions to this project count as evidence.",
+    "milestone_rationale_required": "Write a reason of at least 10 characters.",
+    "milestone_funder_reviewer_only": "Only the funder’s owner or funding approver can review milestones.",
+    "milestone_funder_only": "Only the funder can record payments.",
+    "milestone_over_allocation": "That’s more than the milestone’s allocation.",
+    "milestone_owner_only": "Only the project owner can confirm or dispute payments.",
+    "milestone_invalid_transition": "That isn’t possible in the milestone’s current state.",
+    "disbursement_not_found": "Payment record not found.",
+    "disbursement_note_required": "Say why you’re disputing it.",
+    "disbursement_already_answered": "Already confirmed or disputed."
   },
   "Account": {
     "title": "Account",
@@ -1051,6 +1068,60 @@
     "draft": "Draft milestones from open gaps",
     "drafting": "Drafting…",
     "draftAi": "AI draft: edit before saving",
-    "draftStandard": "Draft from the readiness standard: edit before saving"
+    "draftStandard": "Draft from the readiness standard: edit before saving",
+    "diffTitle": "Changes from version {a} to {b}",
+    "diffTotal": "Total: {a} → {b}",
+    "added": "added:",
+    "removed": "removed:"
+  },
+  "Milestones": {
+    "title": "Milestones",
+    "help": "The team submits evidence; the AI writes a recommendation; a person on the funder side decides. Payments happen outside Pipeline and are recorded here.",
+    "state": {
+      "PLANNED": "Planned",
+      "IN_PROGRESS": "In progress",
+      "EVIDENCE_SUBMITTED": "Evidence submitted",
+      "UNDER_REVIEW": "Under review",
+      "APPROVED": "Approved",
+      "CHANGES_REQUESTED": "Changes requested"
+    },
+    "payment": {
+      "NONE": "No payment recorded",
+      "RECORDED": "Payment recorded",
+      "CONFIRMED_BY_RECIPIENT": "Confirmed by the project",
+      "DISPUTED": "Disputed"
+    },
+    "decision": {
+      "APPROVED": "Approved",
+      "CHANGES_REQUESTED": "Changes requested"
+    },
+    "do": {
+      "APPROVED": "Approve milestone",
+      "CHANGES_REQUESTED": "Request changes"
+    },
+    "aiLabel": "AI recommendation",
+    "rec": {
+      "approve": "Suggests approving",
+      "request_changes": "Suggests changes"
+    },
+    "met": {
+      "yes": "Met",
+      "no": "Not met",
+      "unclear": "Unclear"
+    },
+    "start": "Start work",
+    "evidenceNote": "What was delivered",
+    "evidenceLinks": "Links (one per line, https)",
+    "submit": "Submit evidence",
+    "preparing": "Preparing the review…",
+    "rationale": "Reason (shown to the team)",
+    "payments": "External payments",
+    "amount": "Amount ({currency})",
+    "paidOn": "Paid on",
+    "reference": "Reference",
+    "record": "Record payment",
+    "confirm": "Confirm received",
+    "dispute": "Dispute",
+    "disputeNote": "Why (required to dispute)"
   }
 }
