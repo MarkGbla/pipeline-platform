@@ -3,6 +3,7 @@ import { createAuthAdapter, createPrismaClient, createUnitOfWork } from '@pipeli
 import {
   createAccessService,
   createAdmissionService,
+  createAssessmentService,
   createInvitationService,
   createProjectService,
   createAuditService,
@@ -73,6 +74,8 @@ function build() {
       admission: createAdmissionService({ uow, clock }),
       invitations: createInvitationService({ uow, tokens, organizations, projects }),
       github,
+      // No interpreter or sync here: runs execute in the worker.
+      assessment: createAssessmentService({ uow, clock }),
     },
   };
 }

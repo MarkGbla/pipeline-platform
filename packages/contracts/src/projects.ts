@@ -80,3 +80,14 @@ export const LinkRepositoriesBody = z.object({
   primaryRepoId: z.number().int().positive().optional(),
 });
 export const RepositoryParams = z.object({ id: z.uuid(), repositoryId: z.uuid() });
+
+export const RunParams = z.object({ id: z.uuid(), runId: z.uuid() });
+export const AnswerParams = z.object({ id: z.uuid(), questionId: z.string().regex(/^[a-z0-9_.]{1,80}$/) });
+export const AnswerBody = z.object({
+  value: z.union([z.string().max(10_000), z.boolean(), z.array(z.string().max(2000)).max(50)]),
+});
+export const OverrideBody = z.object({
+  status: z.enum(['NOT_MET', 'PARTIAL', 'MET', 'HUMAN_VERIFICATION_REQUIRED']),
+  rationale: z.string().trim().min(10).max(4000),
+  evidenceIds: z.array(z.uuid()).min(1).max(20),
+});
