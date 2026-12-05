@@ -19,6 +19,13 @@ export const AGENT_REGISTRY = {
     maxOutputTokens: 8000,
     timeoutMs: 180_000,
   },
+  'engineering-guidance': {
+    purpose:
+      'Turns assessment gaps into proposed roadmap tasks with guidance (P2.2). Advisory; never changes results.',
+    tier: 'reasoning',
+    maxOutputTokens: 8000,
+    timeoutMs: 180_000,
+  },
 } as const satisfies Record<
   string,
   { purpose: string; tier: 'fast' | 'reasoning'; maxOutputTokens: number; timeoutMs: number }
