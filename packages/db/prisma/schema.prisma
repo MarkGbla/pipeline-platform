@@ -19,6 +19,8 @@ enum UserStatus {
   ACTIVE
   SUSPENDED
   PENDING_DELETION
+  /// Anonymized after a completed deletion request (P4.3).
+  DELETED
 }
 
 // ---------- Auth.js (Prisma adapter schema, database sessions) ----------
@@ -118,6 +120,8 @@ model TotpCredential {
 enum DataRequestType {
   DELETION
   EXPORT
+  CORRECTION
+  OBJECTION
 }
 
 enum DataRequestStatus {
@@ -136,6 +140,12 @@ model DataRequest {
   note        String?
   createdAt   DateTime          @default(now())
   completedAt DateTime?
+  /// SLA: one month from receipt (GDPR art. 12(3)); shown overdue in the admin queue.
+  dueAt       DateTime?
+  /// How the requester's identity was checked; requests come from a signed-in session of the account itself.
+  verifiedVia String            @default("session")
+  handledById String?           @db.Uuid
+  resolution  String?
 
   @@index([userId])
   @@index([status, createdAt])

@@ -58,17 +58,6 @@ export function createUserRepository(db: DbClient) {
           data: { lastUsedStep: step },
         })
       ).count === 1,
-    // ---- privacy requests ----
-    createDataRequest: (userId: string, type: 'DELETION' | 'EXPORT', note?: string) =>
-      db.dataRequest.create({
-        data: { userId, type, note },
-        select: { id: true, status: true, createdAt: true },
-      }),
-    findOpenDataRequest: (userId: string, type: 'DELETION' | 'EXPORT') =>
-      db.dataRequest.findFirst({
-        where: { userId, type, status: { in: ['OPEN', 'IN_PROGRESS'] } },
-        select: { id: true },
-      }),
   };
 }
 export type UserRepository = ReturnType<typeof createUserRepository>;
