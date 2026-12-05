@@ -3,6 +3,9 @@ import {
   canTransition,
   createFundingService,
   fundingStateMachine,
+  normalizeSuggestions,
+  standardSuggestions,
+  type FundingAdvisor,
   type Actor,
   type AgreementDraft,
 } from '../src';
@@ -149,5 +152,68 @@ describe('funding proposals and agreements (P3.2)', () => {
     await expect(svc.propose(funderAdmin, id, draft(1, [1]))).rejects.toMatchObject({
       code: 'funding.invalid_transition',
     });
+  });
+});
+
+describe('Funding Agent milestone drafts (P3.3)', () => {
+  const ctx = {
+    projectName: 'School',
+    currency: 'USD',
+    total: '100.00 USD',
+    gaps: [
+      { ruleId: 'I2.license', indicator: '2', requirement: 'Open licensing: OSI license', gaps: [] },
+      { ruleId: 'I5.docs', indicator: '5', requirement: 'Documentation: docs', gaps: [] },
+      { ruleId: 'I5.install', indicator: '5', requirement: 'Documentation: install', gaps: [] },
+    ],
+    tasks: [{ id: 't1', title: 'Add license', state: 'OPEN', ruleIds: ['I2.license'] }],
+  };
+
+  it('turns weights into exact allocations and drops ids the project does not have', () => {
+    const out = normalizeSuggestions(
+      [
+        {
+          title: 'A',
+          deliverables: [],
+          acceptanceCriteria: ['x'],
+          weight: 1,
+          ruleIds: ['I2.license', 'I99.fake'],
+          taskIds: ['t1', 'nope'],
+        },
+        { title: 'B', deliverables: [], acceptanceCriteria: ['y'], weight: 2, ruleIds: [], taskIds: [] },
+      ],
+      ctx,
+      100_01n,
+    );
+    expect(out.reduce((a, m) => a + BigInt(m.allocationMinor), 0n)).toBe(100_01n);
+    expect(out[0]).toMatchObject({ ruleIds: ['I2.license'], taskIds: ['t1'] });
+  });
+
+  it('without AI, drafts one milestone per indicator weighted by gap count', () => {
+    const s = standardSuggestions(ctx);
+    expect(s.map((m) => [m.ruleIds, m.weight])).toEqual([
+      [['I2.license'], 1],
+      [['I5.docs', 'I5.install'], 2],
+    ]);
+    expect(s[0]!.taskIds).toEqual(['t1']);
+  });
+
+  it('a failing agent still yields an editable draft that sums to the total; no agreement version is created', async () => {
+    const failing: FundingAdvisor = { draftMilestones: () => Promise.reject(new Error('AI off')) };
+    const withAgent = createFundingService({
+      uow: h.uow,
+      clock: h.clock,
+      tokens: h.tokens,
+      advisor: failing,
+    });
+    const { id } = await withAgent.expressInterest(funderAdmin, {
+      funderOrgId: orgId,
+      projectSlug: 'school',
+    });
+    const { draftId } = await withAgent.requestDraft(owner, id, { currency: 'USD', totalMinor: '50000' });
+    expect(await withAgent.processDraft(draftId)).toBe('STANDARD');
+    const d = (await withAgent.latestDraft(owner, id))!;
+    expect(d.status).toBe('DONE');
+    expect(d.milestones!.reduce((a, m) => a + BigInt(m.allocationMinor), 0n)).toBe(50000n);
+    expect((await withAgent.get(owner, id)).agreements).toEqual([]);
   });
 });
