@@ -547,58 +547,58 @@ This closes the indicator-9 gap found in the legacy self-assessment.
 **Goal:** Verified institutions propose funding. Both parties approve the same immutable agreement version. Milestones are reviewed by humans. External disbursements are recorded (no money moves). The DPG application draft fills progressively and can be exported.
 
 ### P3.1 Institution verification (FR-12 part 3)
-- [ ] `organizationService.requestVerification(actor, orgId, evidence)`: legal name, registration country, website, official domain email check (verify via the email link), supporting documents (private S3) and contact person.
-- [ ] Admin verification queue: approve, reject or request info with reasons (audited). Verification is required before formal commitments (`funding.propose` capability).
-- [ ] Re-verification and revocation path.
+- [x] `organizationService.requestVerification(actor, orgId, evidence)`: legal name, registration country, website, official domain email check (verify via the email link), supporting documents (private S3) and contact person. *Built: documents are private links; the MVP has no file uploads (threat model T8).*
+- [x] Admin verification queue: approve, reject or request info with reasons (audited). Verification is required before formal commitments (`funding.propose` capability).
+- [x] Re-verification and revocation path.
 
 ### P3.2 Money primitives and funding proposals (FR-09 part 1)
-- [ ] `Money` value object in `packages/domain/shared/money.ts`: `amountMinor: bigint` + `currency: ISO 4217` (validated against a list with minor-unit exponents, e.g. SLE = 2, USD = 2, JPY = 0). Arithmetic only between matching currencies, and allocation splitting with a remainder strategy. **Property-based tests** (fast-check) for sum invariants.
-- [ ] Prisma: amounts stored as `BigInt` minor units + a `currency` column. **No float, no `Decimal` for stored money.**
-- [ ] Models: `FundingProposal` (funder org, project, state, proposedTotal, currency, notes), `FundingAgreement` (proposal, `version` int, immutable content hash, terms, milestones snapshot, total), `AgreementApproval` (agreement version, party `FUNDER | OWNER`, approver user, approved at).
-- [ ] Funding state machine: `INTEREST → PROPOSED → NEGOTIATING → AGREED → ACTIVE → COMPLETED | CANCELLED`.
-- [ ] `fundingService`: expressInterest, propose, reviseDraft (creates a new version; earlier approvals don't carry over), approve(version), activate (**only when both parties approved the same version hash**), amend (new version, both approvals required again), cancel (reason, audited).
-- [ ] Funder-side authorization: only `FUNDING_APPROVER` or `OWNER` members of a **verified** org can approve. Owner-side: project owner only.
-- [ ] **Acceptance:** parties who approved different versions can't activate the agreement; allocations not summing to the total are rejected; all history is preserved.
+- [x] `Money` value object in `packages/domain/shared/money.ts`: `amountMinor: bigint` + `currency: ISO 4217` (validated against a list with minor-unit exponents, e.g. SLE = 2, USD = 2, JPY = 0). Arithmetic only between matching currencies, and allocation splitting with a remainder strategy. **Property-based tests** (fast-check) for sum invariants.
+- [x] Prisma: amounts stored as `BigInt` minor units + a `currency` column. **No float, no `Decimal` for stored money.**
+- [x] Models: `FundingProposal` (funder org, project, state, proposedTotal, currency, notes), `FundingAgreement` (proposal, `version` int, immutable content hash, terms, milestones snapshot, total), `AgreementApproval` (agreement version, party `FUNDER | OWNER`, approver user, approved at).
+- [x] Funding state machine: `INTEREST → PROPOSED → NEGOTIATING → AGREED → ACTIVE → COMPLETED | CANCELLED`.
+- [x] `fundingService`: expressInterest, propose, reviseDraft (creates a new version; earlier approvals don't carry over), approve(version), activate (**only when both parties approved the same version hash**), amend (new version, both approvals required again), cancel (reason, audited).
+- [x] Funder-side authorization: only `FUNDING_APPROVER` or `OWNER` members of a **verified** org can approve. Owner-side: project owner only.
+- [x] **Acceptance:** parties who approved different versions can't activate the agreement; allocations not summing to the total are rejected; all history is preserved.
 
 ### P3.3 Funding Agent: milestone drafting
-- [ ] On `funding.proposed`, the Funding Agent drafts milestones linked to outstanding rules and tasks, with deliverables, acceptance evidence, dependencies and **proposed** allocations. Output is validated: allocations must sum exactly to the total (the deterministic `Money` split fixes rounding).
-- [ ] The draft enters the agreement editor as a proposal both parties can edit. The AI never approves.
+- [x] On `funding.proposed`, the Funding Agent drafts milestones linked to outstanding rules and tasks, with deliverables, acceptance evidence, dependencies and **proposed** allocations. Output is validated: allocations must sum exactly to the total (the deterministic `Money` split fixes rounding).
+- [x] The draft enters the agreement editor as a proposal both parties can edit. The AI never approves. *Built: either party requests the draft for a chosen total (`funding.draft_requested`) instead of it running automatically on `funding.proposed`, so no AI runs nobody asked for.*
 
 ### P3.4 Milestones, evidence and review (FR-09 part 2)
-- [ ] Models: `Milestone` (agreement version, title, deliverables, acceptance criteria, allocation `Money`, `state`, linked tasks/rules), `MilestoneEvidence` (submitted by, refs to contributions, evidence, files and links), `MilestoneReview` (reviewer, decision, rationale, AI recommendation ref), `ExternalDisbursement` (milestone, amount, date, reference, recorder, verification state `RECORDED | CONFIRMED_BY_RECIPIENT | DISPUTED`, private visibility).
-- [ ] Milestone state machine: `PLANNED → IN_PROGRESS → EVIDENCE_SUBMITTED → UNDER_REVIEW → APPROVED | CHANGES_REQUESTED`. External payment status is a **separate** field.
-- [ ] On `milestone.evidence_submitted`, the Funding Agent produces an evidence review and recommendation. **A human funder reviewer approves.** No payment API exists in the codebase (asserted by a test that the integrations package has no payment adapter in the MVP build).
-- [ ] Institutional workspace UI: discovery, proposals, agreement diff view between versions, approvals, milestone review, disbursement records and history.
-- [ ] Public profile shows only milestones marked publicly shareable (title, status). Confidential terms and amounts stay private by default.
+- [x] Models: `Milestone` (agreement version, title, deliverables, acceptance criteria, allocation `Money`, `state`, linked tasks/rules), `MilestoneEvidence` (submitted by, refs to contributions, evidence, files and links; *built with links and verified contributions, no file uploads*), `MilestoneReview` (reviewer, decision, rationale, AI recommendation ref), `ExternalDisbursement` (milestone, amount, date, reference, recorder, verification state `RECORDED | CONFIRMED_BY_RECIPIENT | DISPUTED`, private visibility).
+- [x] Milestone state machine: `PLANNED → IN_PROGRESS → EVIDENCE_SUBMITTED → UNDER_REVIEW → APPROVED | CHANGES_REQUESTED`. External payment status is a **separate** field.
+- [x] On `milestone.evidence_submitted`, the Funding Agent produces an evidence review and recommendation. **A human funder reviewer approves.** No payment API exists in the codebase (asserted by a test that the integrations package has no payment adapter in the MVP build).
+- [x] Institutional workspace UI: discovery, proposals, agreement diff view between versions, approvals, milestone review, disbursement records and history.
+- [x] Public profile shows only milestones marked publicly shareable (title, status). Confidential terms and amounts stay private by default.
 
 ### P3.5 Owner sponsorship flag and reward commitments (FR-09 part 3)
-- [ ] `PATCH /api/v1/admin/projects/:id/sponsorship` → `sponsorshipService.setEnabled(actor, projectId, enabled, reason)`: admin plus step-up, audited, **default off**.
-- [ ] Models: `RewardCommitment` (task, contributor?, amount, `state = PROPOSED | COMMITTED | EXTERNALLY_RECORDED | CANCELLED`, funding source `AGREEMENT_RESERVE | OWNER_SPONSORED`).
-- [ ] Invariants enforced in the service within the transaction (with `SELECT … FOR UPDATE` on the budget row via the repository): the sum of contributor allocations ≤ reserved budget, and there is no double counting.
-- [ ] Labels everywhere: "Funding commitment, not a payment."
-- [ ] **Acceptance:** with the flag off, the owner can't create an owner-sponsored commitment (service-level test, not just UI).
+- [x] `PATCH /api/v1/admin/projects/:id/sponsorship` → `sponsorshipService.setEnabled(actor, projectId, enabled, reason)`: admin plus step-up, audited, **default off**.
+- [x] Models: `RewardCommitment` (task, contributor?, amount, `state = PROPOSED | COMMITTED | EXTERNALLY_RECORDED | CANCELLED`, funding source `AGREEMENT_RESERVE | OWNER_SPONSORED`).
+- [x] Invariants enforced in the service within the transaction (with `SELECT … FOR UPDATE` on the budget row via the repository): the sum of contributor allocations ≤ reserved budget, and there is no double counting.
+- [x] Labels everywhere: "Funding commitment, not a payment."
+- [x] **Acceptance:** with the flag off, the owner can't create an owner-sponsored commitment (service-level test, not just UI).
 
 ### P3.6 Application form model (FR-10 part 1)
-- [ ] Models: `ApplicationFormVersion` (from `packages/dpg-standard` questions), `ApplicationDraft` (project, form version), `ApplicationAnswer` (question, value, `state = MISSING | AI_DRAFT | OWNER_EDITED | OWNER_CONFIRMED`, source evidence refs, `suggestedUpdate` (nullable)), `ApplicationAnswerRevision`.
-- [ ] `applicationService`: get, editAnswer (→ `OWNER_EDITED`), confirmAnswer (→ `OWNER_CONFIRMED`), acceptSuggestion and rejectSuggestion, completeness, validate.
-- [ ] Invariant: a system or agent actor can never overwrite an `OWNER_EDITED` or `OWNER_CONFIRMED` value. It can only set `suggestedUpdate`.
+- [x] Models: `ApplicationFormVersion` (from `packages/dpg-standard` questions), `ApplicationDraft` (project, form version), `ApplicationAnswer` (question, value, `state = MISSING | AI_DRAFT | OWNER_EDITED | OWNER_CONFIRMED`, source evidence refs, `suggestedUpdate` (nullable)), `ApplicationAnswerRevision`.
+- [x] `applicationService`: get, editAnswer (→ `OWNER_EDITED`), confirmAnswer (→ `OWNER_CONFIRMED`), acceptSuggestion and rejectSuggestion, completeness, validate.
+- [x] Invariant: a system or agent actor can never overwrite an `OWNER_EDITED` or `OWNER_CONFIRMED` value. It can only set `suggestedUpdate`.
 
 ### P3.7 Application Agent: progressive population
-- [ ] On `assessment.updated`, `task.accepted` and `milestone approved`, the Application Agent maps verified evidence to questions and fills `MISSING` or `AI_DRAFT` answers, or writes `suggestedUpdate` on owner-touched answers. Every answer cites its sources.
-- [ ] UI: the application workspace with per-question state badges, source links, a diff for suggested updates, a completeness checklist and a validation summary.
-- [ ] **Acceptance:** accepted evidence fills the relevant drafts; a confirmed answer is never silently replaced (test); unresolved mandatory fields stay flagged.
+- [x] On `assessment.updated`, `task.accepted` (via the rules re-run it triggers) and `milestone approved`, the Application Agent maps verified evidence to questions and fills `MISSING` or `AI_DRAFT` answers, or writes `suggestedUpdate` on owner-touched answers. Every answer cites its sources.
+- [x] UI: the application workspace with per-question state badges, source links, a diff for suggested updates, a completeness checklist and a validation summary.
+- [x] **Acceptance:** accepted evidence fills the relevant drafts; a confirmed answer is never silently replaced (test); unresolved mandatory fields stay flagged.
 
 ### P3.8 Export and external status tracking (FR-10 part 2)
-- [ ] `GET /api/v1/projects/:id/application/export?format=md|txt|json`, owner only. Per-question copy buttons. Guidance pointing to the official portal (`app.digitalpublicgoods.net`).
-- [ ] **No outbound integration with DPGA.** Assert that no network client in the codebase targets DPGA endpoints (test).
-- [ ] `ExternalApplicationStatus`: user-reported submission date and status (`SUBMITTED | IN_REVIEW | CHANGES_REQUESTED | DECLINED | RECOGNIZED_PENDING_VERIFICATION`).
-- [ ] "Officially recognized" is shown only after an admin verifies a registry entry URL (`RegistryVerification` with the URL, verifier, date and audit record).
+- [x] `GET /api/v1/projects/:id/application/export?format=md|txt|json`, owner only. Per-question copy buttons. Guidance pointing to the official portal (`app.digitalpublicgoods.net`).
+- [x] **No outbound integration with DPGA.** Assert that no network client in the codebase targets DPGA endpoints (test).
+- [x] `ExternalApplicationStatus`: user-reported submission date and status (`SUBMITTED | IN_REVIEW | CHANGES_REQUESTED | DECLINED | RECOGNIZED_PENDING_VERIFICATION`).
+- [x] "Officially recognized" is shown only after an admin verifies a registry entry URL (`RegistryVerification` with the URL, verifier, date and audit record).
 
 **Phase 3 exit gate**
-- [ ] Both parties approve the same funding plan version before activation; no funds move; there is no payment code path.
-- [ ] Milestone approval and external disbursement are separate, human-controlled records.
-- [ ] The application draft fills progressively, is editable and exports completely; nothing is sent to DPGA.
-- [ ] All five agents (Compliance, Engineering, Community, Funding, Application) work within bounded permissions, as shown by the red-team suite plus the capability allowlist tests.
+- [x] Both parties approve the same funding plan version before activation; no funds move; there is no payment code path.
+- [x] Milestone approval and external disbursement are separate, human-controlled records.
+- [x] The application draft fills progressively, is editable and exports completely; nothing is sent to DPGA.
+- [x] All five agents (Compliance, Engineering, Community, Funding, Application) work within bounded permissions, as shown by the red-team suite plus the capability allowlist tests.
 
 ---
 
