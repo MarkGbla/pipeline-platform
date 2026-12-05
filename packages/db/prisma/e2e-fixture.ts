@@ -79,6 +79,21 @@ await prisma.task.upsert({
   },
   update: {},
 });
+// Reset on every run: the journey spec requests and approves work on this task.
+const JOURNEY_TASK = '00000000-0000-7000-8000-00000000e2e2';
+await prisma.taskAssignment.deleteMany({ where: { taskId: JOURNEY_TASK } });
+await prisma.task.upsert({
+  where: { id: JOURNEY_TASK },
+  create: {
+    id: JOURNEY_TASK,
+    projectId: project.id,
+    title: 'Translate the README',
+    state: 'OPEN',
+    source: 'MAINTAINER',
+    skills: ['docs'],
+  },
+  update: { state: 'OPEN' },
+});
 const org = await prisma.organization.upsert({
   where: { slug: 'e2e-fund' },
   create: {
@@ -104,6 +119,7 @@ writeFileSync(
       slug: project.slug,
       orgId: org.id,
       proposalId: proposal.id,
+      journeyTaskId: JOURNEY_TASK,
       sessions: { owner: owner.token, funder: funder.token, admin: admin.token },
     },
     null,
