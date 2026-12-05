@@ -15,7 +15,8 @@
     "seed": "tsx prisma/seed.ts",
     "seed:admin": "tsx prisma/seed-admin.ts",
     "e2e:fixture": "tsx prisma/e2e-fixture.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "demo:tour": "tsx prisma/demo-tour.ts"
   },
   "dependencies": {
     "@auth/core": "0.41.3",
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@pipeline/config": "workspace:*",
+    "@pipeline/dpg-standard": "workspace:*",
     "@testcontainers/postgresql": "12.2.2",
     "dotenv": "18.0.10",
     "prisma": "7.10.1",

@@ -405,6 +405,9 @@ importers:
       '@pipeline/config':
         specifier: workspace:*
         version: link:../config
+      '@pipeline/dpg-standard':
+        specifier: workspace:*
+        version: link:../dpg-standard
       '@testcontainers/postgresql':
         specifier: 12.2.2
         version: 12.2.2(bare-buffer@3.7.4)
