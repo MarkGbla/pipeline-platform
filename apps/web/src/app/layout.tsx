@@ -3,8 +3,6 @@ import { Space_Grotesk } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { SiteFooter } from '@/components/site-footer';
-import { SiteHeader } from '@/components/site-header';
 import { cn } from '@/lib/utils';
 import './globals.css';
 
@@ -29,11 +27,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           >
             {t('skip')}
           </a>
-          <SiteHeader />
-          <div id="main" className="flex-1">
-            {children}
-          </div>
-          <SiteFooter />
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>

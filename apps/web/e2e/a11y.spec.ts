@@ -98,7 +98,7 @@ test('every page in src/app is scanned or listed in NOT_SCANNED', () => {
   const app = new URL('../src/app/', import.meta.url).pathname;
   const routes = (readdirSync(app, { recursive: true }) as string[])
     .filter((f) => f.endsWith('page.tsx'))
-    .map((f) => `/${f}`.replace(/\/?page\.tsx$/, '') || '/');
+    .map((f) => `/${f}`.replace(/\/\([^)]+\)/g, '').replace(/\/?page\.tsx$/, '') || '/');
   expect(routes.length, 'found the app pages').toBeGreaterThan(30);
   const scanned = Object.values(PAGES)
     .flat()
