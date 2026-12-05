@@ -137,7 +137,9 @@
     "account": "Account",
     "signIn": "Sign in",
     "skip": "Skip to content",
-    "tasks": "Tasks"
+    "tasks": "Tasks",
+    "inbox": "Inbox",
+    "unread": "unread"
   },
   "Status": {
     "MET": "Met",
@@ -270,7 +272,10 @@
     "correction_already_decided": "This request was already decided.",
     "contribution_not_found": "This contribution no longer exists.",
     "correction_not_found": "This request no longer exists.",
-    "rate_limited_assignmentRequest": "You’ve sent many requests today. Try again tomorrow."
+    "rate_limited_assignmentRequest": "You’ve sent many requests today. Try again tomorrow.",
+    "notification_essential": "Account and safety notices can’t be turned off.",
+    "notification_unknown_type": "Unknown notification type.",
+    "notification_bad_token": "This unsubscribe link is invalid or expired."
   },
   "Account": {
     "title": "Account",
@@ -756,5 +761,49 @@
     "appealReason": "Why should this be restored?",
     "correctionReason": "What is wrong? (this asks to hide it from your public page)",
     "requestHide": "Send request"
+  },
+  "Inbox": {
+    "title": "Inbox ({n} unread)",
+    "preferences": "Notification settings",
+    "empty": "Nothing here yet.",
+    "unread": "Unread:",
+    "markRead": "Mark read",
+    "markAll": "Mark all read"
+  },
+  "NotificationSettings": {
+    "title": "Notification settings",
+    "type": "Notification",
+    "inApp": "In app",
+    "email": "Email",
+    "essential": "Always on: account and safety notices",
+    "inAppFor": "In-app notifications for {type}",
+    "emailFor": "Email for {type}",
+    "freq": {
+      "IMMEDIATE": "Right away",
+      "DAILY": "Daily digest",
+      "WEEKLY": "Weekly digest",
+      "NEVER": "Never"
+    },
+    "types": {
+      "project_decision": "Admission decisions",
+      "assessment_completed": "Assessment finished",
+      "assessment_readiness_changed": "Readiness score changed",
+      "task_assignment_requested": "Someone asks to work on a task",
+      "task_assignment": "Replies to my task requests",
+      "task_review_requested": "Work ready for review",
+      "contribution_verified": "My contribution was verified",
+      "moderation_action": "Moderation decisions about my content",
+      "security_event": "Sign-ins, signed-out sessions and role changes"
+    },
+    "suppressed": "Emails to your address stopped because of a {reason}. Check the address on your account, then turn email back on.",
+    "resume": "Turn email back on"
+  },
+  "Unsubscribe": {
+    "title": "Unsubscribe",
+    "help": "Stop this kind of email? You can change it any time in your notification settings.",
+    "confirm": "Unsubscribe",
+    "done": "Done. You won’t get this kind of email any more.",
+    "invalid": "This link is invalid.",
+    "manage": "Manage notification settings"
   }
 }

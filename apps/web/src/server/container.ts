@@ -8,6 +8,7 @@ import {
   createContributorService,
   createContributionService,
   createTaskDiscoveryService,
+  createNotificationService,
   createPublicDiscoveryService,
   createInvitationService,
   createProjectService,
@@ -85,6 +86,13 @@ function build() {
       contributors: createContributorService({ uow, clock }),
       contributions: createContributionService({ uow, clock }),
       discovery: createTaskDiscoveryService({ uow }),
+      // Web side: inbox, preferences, unsubscribe and bounces. Emails are sent by the worker.
+      notifications: createNotificationService({
+        uow,
+        clock,
+        appUrl,
+        signer: createSigner(process.env.AUTH_SECRET ?? 'dev-only-insecure-signer-secret'),
+      }),
       publicDiscovery: createPublicDiscoveryService({ uow }),
     },
   };

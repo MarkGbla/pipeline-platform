@@ -69,3 +69,20 @@ export const CorrectionDecisionBody = z.object({
   approve: z.boolean(),
   note: z.string().trim().min(3).max(2000),
 });
+
+export const NotificationsQuery = z.object({ before: z.coerce.date().optional() });
+export const MarkReadBody = z.union([
+  z.object({ ids: z.array(z.uuid()).min(1).max(200) }),
+  z.object({ all: z.literal(true) }),
+]);
+export const NotificationPreferenceBody = z.object({
+  type: z.string().max(60),
+  inApp: z.boolean().optional(),
+  email: z.enum(['IMMEDIATE', 'DAILY', 'WEEKLY', 'NEVER']).optional(),
+});
+export const TokenQuery = z.object({ token: z.string().min(10).max(2000) });
+export const EmailEventBody = z.object({
+  type: z.enum(['bounce', 'complaint']),
+  email: z.email().max(320),
+  messageId: z.string().max(300).optional(),
+});
