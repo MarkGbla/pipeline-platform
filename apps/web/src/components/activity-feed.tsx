@@ -1,4 +1,7 @@
+import { ClipboardCheck, GitCommitHorizontal, ListTodo } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
+
+const ICON = { task: ListTodo, assessment: ClipboardCheck, contribution: GitCommitHorizontal } as const;
 
 type Item = {
   id: string;
@@ -22,19 +25,35 @@ export async function ActivityFeed({
       <h2 id="activity-h" className="text-lg font-semibold">
         {t('title')}
       </h2>
-      <p className="text-sm">{t('active', { n: feed.activeContributors, days: feed.windowDays })}</p>
+      <p className="text-sm text-muted-foreground">
+        {t('active', { n: feed.activeContributors, days: feed.windowDays })}
+      </p>
       {feed.items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
       ) : (
-        <ol className="space-y-1 text-sm">
-          {feed.items.map((i) => (
-            <li key={`${i.kind}:${i.id}`}>
-              <time className="text-muted-foreground" dateTime={new Date(i.at).toISOString()}>
-                {format.dateTime(new Date(i.at), { dateStyle: 'medium' })}
-              </time>{' '}
-              {t(`kind.${i.kind}`, { text: i.text, detail: i.detail ?? '', who: i.who ?? t('someone') })}
-            </li>
-          ))}
+        <ol className="relative space-y-4 pt-2 text-sm before:absolute before:top-4 before:bottom-2 before:left-[13px] before:w-px before:bg-border">
+          {feed.items.map((i) => {
+            const Icon = ICON[i.kind];
+            return (
+              <li key={`${i.kind}:${i.id}`} className="relative flex gap-3">
+                <span className="z-10 flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-card">
+                  <Icon aria-hidden className="size-3.5 text-muted-foreground" />
+                </span>
+                <div className="min-w-0 pt-1">
+                  <p>
+                    {t(`kind.${i.kind}`, {
+                      text: i.text,
+                      detail: i.detail ?? '',
+                      who: i.who ?? t('someone'),
+                    })}
+                  </p>
+                  <time className="text-xs text-muted-foreground" dateTime={new Date(i.at).toISOString()}>
+                    {format.dateTime(new Date(i.at), { dateStyle: 'medium' })}
+                  </time>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       )}
     </section>
