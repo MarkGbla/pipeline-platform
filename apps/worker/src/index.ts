@@ -64,6 +64,19 @@ const reconcile = setInterval(() => {
     .catch((err: unknown) => logger.error({ err }, 'github reconcile failed'));
 }, RECONCILE_MS);
 
+// shortcut: in-process daily timer (each replica runs it; digests are idempotent per user and window). Move to a BullMQ job scheduler with several replicas.
+const DAY_MS = 86400_000;
+const daily = setInterval(() => {
+  const jobs = [
+    c.services.notifications.digest('DAILY'),
+    ...(new Date().getUTCDay() === 1 ? [c.services.notifications.digest('WEEKLY')] : []),
+    c.uow.run((r) => r.rateLimits.prune(new Date(Date.now() - 2 * DAY_MS))),
+  ];
+  Promise.all(jobs)
+    .then((r) => logger.info({ r }, 'daily jobs done'))
+    .catch((err: unknown) => logger.error({ err }, 'daily jobs failed'));
+}, DAY_MS);
+
 let stopping = false;
 async function shutdown(signal: string) {
   if (stopping) return;
@@ -75,6 +88,7 @@ async function shutdown(signal: string) {
   }, 30_000);
   clearInterval(heartbeat);
   clearInterval(reconcile);
+  clearInterval(daily);
   await stopRelay();
   await worker.close(); // waits for active jobs to finish
   await c.close();

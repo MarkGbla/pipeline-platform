@@ -1,6 +1,12 @@
 import {
   ASSESSMENT_REQUESTED,
   ASSESSMENT_UPDATED,
+  ASSIGNMENT_DECIDED,
+  ASSIGNMENT_REQUESTED,
+  CONTRIBUTION_VERIFIED,
+  EMAIL_SEND,
+  REVIEW_REQUESTED,
+  SECURITY_EVENT,
   GITHUB_WEBHOOK,
   REPOSITORY_SYNC,
   PROJECT_APPROVED,
@@ -27,7 +33,14 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
         job.data.aggregateId,
         job.name,
         (job.data.payload ?? {}) as never,
+        job.id, // the outbox dedupe key: retries never notify twice
       ),
+  };
+  // Domain events whose only consumer is notifications.
+  const notice: ProcessorSpec = {
+    timeoutMs: 60_000,
+    run: (job) =>
+      c.services.notifications.handle(job.name, job.data.aggregateId, (job.data.payload ?? {}) as never),
   };
   return {
     [PROJECT_SUBMITTED]: {
@@ -53,10 +66,15 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
     // Engineering Agent proposes tasks for open gaps (notifications hook in here in P2.7).
     [ASSESSMENT_UPDATED]: {
       timeoutMs: 240_000,
-      run: (job) =>
-        c.services.engineering.proposeFromRun((job.data.payload as { runId: string }).runId, {
+      // Both steps are idempotent (task dedupe, notification keys), so a retry repeats them safely.
+      run: async (job) => {
+        const payload = job.data.payload as { runId: string };
+        const tasks = await c.services.engineering.proposeFromRun(payload.runId, {
           correlationId: job.data.correlationId,
-        }),
+        });
+        const notices = await c.services.notifications.handle(job.name, job.data.aggregateId, payload);
+        return { ...tasks, ...notices };
+      },
     },
     [TASK_PUBLISH_ISSUE]: {
       timeoutMs: 60_000,
@@ -90,6 +108,15 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
       },
     },
     [PROJECT_CHANGES_REQUESTED]: notify,
+    [ASSIGNMENT_REQUESTED]: notice,
+    [ASSIGNMENT_DECIDED]: notice,
+    [REVIEW_REQUESTED]: notice,
+    [CONTRIBUTION_VERIFIED]: notice,
+    [SECURITY_EVENT]: notice,
+    [EMAIL_SEND]: {
+      timeoutMs: 60_000,
+      run: (job) => c.services.notifications.sendEmail(job.data.aggregateId),
+    },
     [PROJECT_REJECTED]: notify,
     [PROJECT_MODERATED]: notify,
     [SUMMARY_REQUESTED]: {

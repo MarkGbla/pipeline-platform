@@ -23,6 +23,7 @@ import {
 import {
   createBullJobQueue,
   createEmailProvider,
+  createSigner,
   createGitHubAppClient,
   createModels,
   createRedisConnection,
@@ -91,7 +92,14 @@ export function createContainer(cfg: WorkerConfig) {
         recordRun: recordRun('project.submitted'),
       }),
     }),
-    notifications: createNotificationService({ uow, email, appUrl: cfg.appUrl }),
+    notifications: createNotificationService({
+      uow,
+      email,
+      appUrl: cfg.appUrl,
+      clock: systemClock,
+      signer: cfg.authSecret ? createSigner(cfg.authSecret) : undefined,
+      readinessThreshold: cfg.readinessThreshold,
+    }),
     github,
     assessment,
     engineering: createEngineeringService({
@@ -106,6 +114,7 @@ export function createContainer(cfg: WorkerConfig) {
   };
 
   return {
+    uow,
     prisma,
     redis,
     queue,
