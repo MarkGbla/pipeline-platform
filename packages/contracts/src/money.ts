@@ -85,3 +85,21 @@ export const DisbursementResponseBody = z.object({
   confirm: z.boolean(),
   note: z.string().trim().max(2000).optional(),
 });
+
+export const SponsorshipBody = z.object({
+  enabled: z.boolean(),
+  reason: z.string().trim().min(10).max(2000),
+});
+export const SponsorBudgetBody = z.object({ currency: CurrencyCode, amountMinor: MinorAmount });
+export const RewardProposeBody = z.object({
+  source: z.enum(['AGREEMENT_RESERVE', 'OWNER_SPONSORED']),
+  amountMinor: MinorAmount,
+  currency: CurrencyCode,
+  milestoneId: z.uuid().optional(),
+  contributorUserId: z.uuid().optional(),
+});
+export const RewardActionBody = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('commit') }),
+  z.object({ action: z.literal('record'), note: z.string().trim().min(1).max(2000) }),
+  z.object({ action: z.literal('cancel'), reason: z.string().trim().min(10).max(2000) }),
+]);

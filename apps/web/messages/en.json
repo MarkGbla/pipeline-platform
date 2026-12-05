@@ -128,7 +128,12 @@
     "noEvidence": "This rule has no evidence to cite yet.",
     "applyOverride": "Apply override",
     "jobs": "Jobs",
-    "verifications": "Verifications"
+    "verifications": "Verifications",
+    "sponsorship": "Owner-sponsored rewards",
+    "sponsorshipOn": "On: the owner can fund task rewards from their own budget.",
+    "sponsorshipOff": "Off (default).",
+    "enableSponsorship": "Turn on",
+    "disableSponsorship": "Turn off"
   },
   "Nav": {
     "main": "Main",
@@ -338,7 +343,23 @@
     "milestone_invalid_transition": "That isn’t possible in the milestone’s current state.",
     "disbursement_not_found": "Payment record not found.",
     "disbursement_note_required": "Say why you’re disputing it.",
-    "disbursement_already_answered": "Already confirmed or disputed."
+    "disbursement_already_answered": "Already confirmed or disputed.",
+    "sponsorship_disabled": "Owner sponsorship is off for this project.",
+    "sponsorship_reason_required": "Write a reason of at least 10 characters.",
+    "sponsorship_owner_only": "Only the project owner can set the budget.",
+    "reward_budget_below_committed": "The budget can’t be below what’s already committed.",
+    "reward_task_closed": "That task is already closed.",
+    "reward_task_has_commitment": "That task already has a reward commitment.",
+    "reward_no_budget": "Set a sponsorship budget in this currency first.",
+    "reward_over_budget": "That’s more than the remaining budget.",
+    "reward_milestone_required": "Choose a milestone.",
+    "reward_not_found": "Reward commitment not found.",
+    "reward_owner_only": "Only the project owner can commit sponsored rewards.",
+    "reward_funder_only": "Only the funder’s approver can commit rewards from the agreement.",
+    "reward_changed": "Someone else just changed this. Reload and try again.",
+    "reward_note_required": "Add a note (e.g. a payment reference).",
+    "reward_reason_required": "Write a reason of at least 10 characters.",
+    "reward_not_cancellable": "This can’t be cancelled anymore."
   },
   "Account": {
     "title": "Account",
@@ -436,7 +457,8 @@
     "unlink": "Unlink",
     "connectGitHub": "Connect GitHub",
     "roadmap": "Roadmap",
-    "assistant": "Ask the assistant"
+    "assistant": "Ask the assistant",
+    "rewards": "Rewards"
   },
   "Wizard": {
     "title": "Project details",
@@ -1123,5 +1145,38 @@
     "confirm": "Confirm received",
     "dispute": "Dispute",
     "disputeNote": "Why (required to dispute)"
+  },
+  "Rewards": {
+    "back": "Project",
+    "title": "Task rewards",
+    "label": "Reward commitments are funding commitments, not payments. Any payment happens outside Pipeline.",
+    "sponsorship": "Owner sponsorship",
+    "sponsorshipOff": "Off. A platform admin can turn it on for this project.",
+    "noBudget": "No budget set yet.",
+    "budgetUsed": "{used} of {budget} {currency} committed",
+    "currency": "Currency",
+    "budget": "Budget",
+    "setBudget": "Set budget",
+    "propose": "Propose a reward",
+    "task": "Task",
+    "from": "Paid from",
+    "milestone": "Milestone",
+    "amount": "Amount {currency}",
+    "commitments": "Commitments",
+    "none": "No reward commitments yet.",
+    "noteOrReason": "Note or reason",
+    "commit": "Commit",
+    "record": "Record external payment",
+    "cancel": "Cancel",
+    "state": {
+      "PROPOSED": "Proposed",
+      "COMMITTED": "Committed",
+      "EXTERNALLY_RECORDED": "Paid outside Pipeline",
+      "CANCELLED": "Cancelled"
+    },
+    "source": {
+      "AGREEMENT_RESERVE": "Funding agreement",
+      "OWNER_SPONSORED": "Owner sponsorship"
+    }
   }
 }

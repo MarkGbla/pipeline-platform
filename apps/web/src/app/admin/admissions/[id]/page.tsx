@@ -5,7 +5,7 @@ import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { StepUp } from '../../step-up';
 import { StatusBadge } from '@/components/status';
-import { DecisionForm, ModerationForm, OverrideRule, VerifyAnswer } from './actions';
+import { DecisionForm, ModerationForm, OverrideRule, SponsorshipForm, VerifyAnswer } from './actions';
 
 const SECTIONS = [
   'publicPurpose',
@@ -200,6 +200,9 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
       {project.state === 'UNDER_REVIEW' && <DecisionForm projectId={project.id} />}
       {(project.state === 'APPROVED' || project.state === 'SUSPENDED') && (
         <ModerationForm projectId={project.id} state={project.state} />
+      )}
+      {project.state === 'APPROVED' && (
+        <SponsorshipForm projectId={project.id} enabled={project.sponsorshipEnabled} />
       )}
     </main>
   );

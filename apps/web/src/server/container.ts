@@ -16,6 +16,7 @@ import {
   createOrgVerificationService,
   createFundingService,
   createMilestoneService,
+  createRewardService,
   createPublicDiscoveryService,
   createInvitationService,
   createProjectService,
@@ -92,6 +93,7 @@ function build() {
       orgVerification: createOrgVerificationService({ uow, clock, tokens, email, appUrl }),
       funding: createFundingService({ uow, clock, tokens }),
       milestones: createMilestoneService({ uow }),
+      rewards: createRewardService({ uow, clock }),
       invitations: createInvitationService({ uow, tokens, organizations, projects }),
       github,
       // No interpreter or sync here: runs execute in the worker.
