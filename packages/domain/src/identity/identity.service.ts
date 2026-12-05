@@ -10,6 +10,7 @@ import {
   UnauthenticatedError,
   ValidationError,
 } from '../shared/errors';
+import { enforceLimit } from '../shared/rate-limit';
 import { securityEvent } from '../notifications/notification.service';
 import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
 
@@ -79,6 +80,11 @@ export function createIdentityService({ uow, clock, totp, secretBox }: Deps) {
       const { userId, sessionId } = requireUser(actor);
       const rows = await uow.read.sessions.listForUser(userId);
       return rows.map(({ elevatedUntil: _e, ...r }) => ({ ...r, current: r.id === sessionId }));
+    },
+
+    /** Magic-link requests per address (anti-abuse: stops mail bombing someone's inbox). */
+    async allowSignInEmail(email: string) {
+      await uow.run((r) => enforceLimit(r, 'signInEmail', email.trim().toLowerCase(), clock.now()));
     },
 
     /** Auth.js sign-in event: tell the user (security notice). */
