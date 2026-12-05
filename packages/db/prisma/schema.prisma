@@ -272,8 +272,8 @@ enum ProjectRole {
 }
 
 model Project {
-  id                 String              @id @default(uuid(7)) @db.Uuid
-  slug               String              @unique
+  id                 String                   @id @default(uuid(7)) @db.Uuid
+  slug               String                   @unique
   name               String
   summary            String?
   problem            String?
@@ -282,20 +282,20 @@ model Project {
   maturity           ProjectMaturity?
   license            String?
   /// { website?, docs?, demo?, source? }
-  links              Json                @default("{}")
+  links              Json                     @default("{}")
   /// { email?: boolean, githubIssues?: boolean }
-  contactPreferences Json                @default("{}")
-  state              ProjectState        @default(DRAFT)
-  visibility         ProjectVisibility   @default(PUBLIC)
-  ownerUserId        String?             @db.Uuid
-  ownerOrgId         String?             @db.Uuid
-  sponsorshipEnabled Boolean             @default(false)
-  revision           Int                 @default(0)
+  contactPreferences Json                     @default("{}")
+  state              ProjectState             @default(DRAFT)
+  visibility         ProjectVisibility        @default(PUBLIC)
+  ownerUserId        String?                  @db.Uuid
+  ownerOrgId         String?                  @db.Uuid
+  sponsorshipEnabled Boolean                  @default(false)
+  revision           Int                      @default(0)
   submittedAt        DateTime?
   approvedAt         DateTime?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
-  ownerOrg           Organization?       @relation(fields: [ownerOrgId], references: [id])
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  ownerOrg           Organization?            @relation(fields: [ownerOrgId], references: [id])
   members            ProjectMembership[]
   sdgs               ProjectSdg[]
   attestations       OwnerAttestation[]
@@ -306,8 +306,11 @@ model Project {
   evidence           Evidence[]
   attestationAnswers AttestationAnswer[]
   overrides          HumanOverride[]
+  /// Generated column (see migration 20261205010000): weighted tsvector over name, summary and problem.
+  searchVector       Unsupported("tsvector")?
 
   @@index([state, visibility])
+  @@index([searchVector], map: "Project_searchVector_idx", type: Gin)
   @@index([ownerUserId])
   @@index([ownerOrgId])
 }

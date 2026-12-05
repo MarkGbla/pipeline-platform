@@ -5,6 +5,7 @@ import { createProjectRepository } from './repositories/project.repository';
 import { createAgentRunRepository } from './repositories/agent-run.repository';
 import { createGitHubRepository } from './repositories/github.repository';
 import { createAssessmentRepository } from './repositories/assessment.repository';
+import { createPublicProjectRepository } from './repositories/public-project.repository';
 import { createInvitationRepository } from './repositories/invitation.repository';
 import { createOrganizationRepository } from './repositories/organization.repository';
 import { createAuditRepository } from './repositories/audit.repository';
@@ -29,6 +30,7 @@ export const createRepositories = (db: DbClient) => ({
   admission: createAdmissionRepository(db),
   github: createGitHubRepository(db),
   assessment: createAssessmentRepository(db),
+  publicProjects: createPublicProjectRepository(db),
 });
 export type Repositories = ReturnType<typeof createRepositories>;
 
