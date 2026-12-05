@@ -1,4 +1,4 @@
-/* global __ENV, __VU, __ITER */
+/* global __ENV */
 // P4.5: public explore and API under load. Target: p95 < 1s, < 1% errors.
 // k6 run -e BASE_URL=https://staging.example.org load/public.js
 import http from 'k6/http';

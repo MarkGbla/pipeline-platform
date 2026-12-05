@@ -1,4 +1,4 @@
-/* global __ENV, __VU, __ITER */
+/* global __ENV, __VU */
 // P4.5: 20 concurrent assessments. Target: all complete; queue age back to 0 within 10 minutes (watch /api/v1/ops/metrics).
 // k6 run -e BASE_URL=... -e SESSION=<owner session token> -e PROJECT_IDS=id1,id2,...(20) load/assessments.js
 // Each project needs a linked staging repository. The 5-minute reassess cooldown applies per project.
