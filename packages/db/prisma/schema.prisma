@@ -498,9 +498,12 @@ model OutboxEvent {
   publishedAt   DateTime?
   attempts      Int       @default(0)
   lastError     String?
+  /// The relay publishes the event only from this time on (delayed and debounced jobs).
+  availableAt   DateTime  @default(now())
   createdAt     DateTime  @default(now())
 
   @@index([publishedAt, createdAt])
+  @@index([publishedAt, availableAt])
 }
 
 enum WebhookDeliveryStatus {
@@ -635,6 +638,10 @@ model AssessmentRun {
   assessorVersion String
   commitSha       String?
   trigger         String
+  /// Empty = full run. Otherwise only these rules are re-evaluated; the rest carry forward from the current run.
+  targetRules     String[]            @default([])
+  /// Debounce: a queued run does not start before this time (pushed back by later changes).
+  notBefore       DateTime?
   status          AssessmentRunStatus @default(QUEUED)
   isCurrent       Boolean             @default(false)
   metCount        Int?

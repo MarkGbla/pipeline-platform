@@ -49,7 +49,16 @@ export function createAssessmentRepository(db: DbClient) {
       standardVersion: string;
       assessorVersion: string;
       trigger: string;
+      targetRules?: string[];
+      notBefore?: Date;
     }) => db.assessmentRun.create({ data: r, select: { id: true } }),
+    /** The project's pending run, if any (at most one is kept queued; later changes merge into it). */
+    queuedRun: (projectId: string) =>
+      db.assessmentRun.findFirst({ where: { projectId, status: 'QUEUED' }, orderBy: { createdAt: 'desc' } }),
+    hasRunning: async (projectId: string, exceptId?: string) =>
+      (await db.assessmentRun.count({ where: { projectId, status: 'RUNNING', id: { not: exceptId } } })) > 0,
+    updateQueued: (id: string, data: { targetRules?: string[]; notBefore?: Date | null }) =>
+      db.assessmentRun.updateMany({ where: { id, status: 'QUEUED' }, data }),
     findRun: (id: string) => db.assessmentRun.findUnique({ where: { id } }),
     latestRun: (projectId: string) =>
       db.assessmentRun.findFirst({ where: { projectId }, orderBy: { createdAt: 'desc' } }),
