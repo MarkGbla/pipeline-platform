@@ -114,7 +114,7 @@ function build() {
       tasks: createTaskService({ uow, clock }),
       contributors: createContributorService({ uow, clock }),
       contributions: createContributionService({ uow, clock }),
-      discovery: createTaskDiscoveryService({ uow }),
+      discovery: createTaskDiscoveryService({ uow, clock }),
       // Web side: asks and reads; the worker answers.
       assistant: createAssistantService({ uow, clock }),
       // Web side: inbox, preferences, unsubscribe and bounces. Emails are sent by the worker.

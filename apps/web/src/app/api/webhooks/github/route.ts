@@ -1,12 +1,15 @@
 import { DomainError } from '@pipeline/domain';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getContainer } from '@/server/container';
+import { webhookLimit } from '@/server/webhook-limit';
 
 export const runtime = 'nodejs';
 const MAX_BODY = 5 * 1024 * 1024;
 
 /** GitHub webhooks: HMAC over the raw body, dedupe by delivery id, 202 and process in the worker. */
 export async function POST(req: NextRequest) {
+  const limited = await webhookLimit(req);
+  if (limited) return limited;
   const raw = await req.text();
   if (raw.length > MAX_BODY)
     return NextResponse.json({ error: { code: 'github.payload_too_large' } }, { status: 413 });

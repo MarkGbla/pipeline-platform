@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -43,6 +43,8 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     '/signin',
     `/projects/${fx.slug}`,
     '/unsubscribe?token=bad',
+    '/contributors/e2e-owner',
+    '/org-verification/confirm?r=bad',
   ],
   owner: [
     '/workspace',
@@ -59,6 +61,8 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     '/account/notifications',
     '/inbox',
     '/demo',
+    '/github/setup',
+    '/invitations/not-a-real-token',
   ],
   funder: [`/workspace/orgs/${fx.orgId}`, `/workspace/funding/${fx.proposalId}`],
   admin: [
@@ -72,6 +76,27 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     '/admin/privacy',
   ],
 };
+
+/** Pages the scan can't reach without records it would have to fake, with the reason. Keep this short. */
+const NOT_SCANNED: Record<string, string> = {
+  '/appeals/[id]': 'needs a moderation decision and appeal; covered by moderation service tests',
+};
+
+test('every page in src/app is scanned or listed in NOT_SCANNED', () => {
+  const app = new URL('../src/app/', import.meta.url).pathname;
+  const routes = (readdirSync(app, { recursive: true }) as string[])
+    .filter((f) => f.endsWith('page.tsx'))
+    .map((f) => `/${f}`.replace(/\/?page\.tsx$/, '') || '/');
+  expect(routes.length, 'found the app pages').toBeGreaterThan(30);
+  const scanned = Object.values(PAGES)
+    .flat()
+    .map((p) => p.split('?')[0]!);
+  const missing = routes.filter(
+    (r) =>
+      !NOT_SCANNED[r] && !scanned.some((p) => new RegExp(`^${r.replace(/\[[^\]]+\]/g, '[^/]+')}$`).test(p)),
+  );
+  expect(missing, 'add these pages to PAGES (or NOT_SCANNED with a reason)').toEqual([]);
+});
 
 for (const [role, paths] of Object.entries(PAGES)) {
   test.describe(`accessibility: ${role}`, () => {

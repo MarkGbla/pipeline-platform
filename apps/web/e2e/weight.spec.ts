@@ -21,3 +21,27 @@ for (const path of ['/', '/explore', '/tasks', '/projects/e2e-water']) {
     expect(total, `${path} total bytes`).toBeLessThan(BUDGET.total);
   });
 }
+
+/**
+ * Throttled 3G (Chrome DevTools "3G"-like: 1.6 Mbps down, 750 kbps up, 300 ms RTT): the main content of public
+ * pages is readable within 5 s and the page finishes loading within 10 s.
+ */
+for (const path of ['/', '/explore', '/tasks', '/projects/e2e-water']) {
+  test(`throttled 3G: ${path}`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'network throttling uses the Chrome DevTools protocol');
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 300,
+      downloadThroughput: (1.6 * 1024 * 1024) / 8,
+      uploadThroughput: (750 * 1024) / 8,
+    });
+    const start = Date.now();
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect(page.locator('h1').first()).toBeVisible({ timeout: 5_000 });
+    const readable = Date.now() - start;
+    await page.waitForLoadState('load', { timeout: 10_000 });
+    console.log(`${path} on 3G: readable ${readable} ms, loaded ${Date.now() - start} ms`);
+  });
+}

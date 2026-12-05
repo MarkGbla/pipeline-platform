@@ -797,7 +797,8 @@
     "request": "I’d like to work on this",
     "message": "Message to the maintainers (optional)",
     "send": "Send request",
-    "requested": "Request sent. The maintainers will reply."
+    "requested": "Request sent. The maintainers will reply.",
+    "aiLabel": "AI-generated"
   },
   "Contributor": {
     "skills": "Skills: {list}",

@@ -41,5 +41,5 @@ export function matchTask(p: MatchProfile, t: MatchTask, skillName: (slug: strin
     if (p.experience === 'EXPERIENCED' && c >= 3) score += 1;
     if (p.availabilityHours !== null && p.availabilityHours < 5 && c >= 4) score -= 1;
   }
-  return { score, explanation: reasons.length ? `Matched because: ${reasons.join(', ')}` : null };
+  return { score, reasons, explanation: reasons.length ? `Matched because: ${reasons.join(', ')}` : null };
 }

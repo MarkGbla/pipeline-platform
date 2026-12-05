@@ -2,8 +2,9 @@
 
 Pipeline runs on any machine with Docker. No Vercel, AWS, Cloudflare, Supabase, Upstash, Google or Anthropic account
 is needed: every provider sits behind an adapter with an open alternative. CI proves this on every change to the
-stack (`.github/workflows/selfhost.yml`): it boots Compose on a clean runner with no cloud credentials and runs the
-core journeys and accessibility suite against it.
+stack (`.github/workflows/selfhost.yml`): on every change it boots Compose on a clean runner with no cloud credentials
+and runs the core journeys (magic-link sign-in, registration through worker screening to admission and public
+listing, task requests, application export) and the accessibility suite against it.
 
 ## What runs
 
@@ -73,5 +74,5 @@ Every adapter has a contract test that runs in CI (`pnpm test` in `ci.yml`, agai
 | Email | SMTP, Cloudflare REST, fake | `packages/integrations/test/email.contract.test.ts` |
 | Storage | any S3 API (RustFS in tests) | `packages/integrations/test/storage.contract.test.ts` |
 | GitHub | REST/App, fake | `packages/integrations/test/github.contract.test.ts` |
-| AI | Anthropic, OpenAI-compatible, mock | `packages/agents/test/` (mock model; red-team suite) |
-| Queue | BullMQ on any Redis 6.2+ | `packages/domain` and worker tests |
+| AI | Anthropic, OpenAI-compatible, mock | `packages/integrations/test/ai.contract.test.ts` (real SDKs against a local fake API); `packages/agents/test/` red-team suite |
+| Queue | BullMQ on any Redis 6.2+ | `packages/integrations/test/queue.contract.test.ts` (dedupe, retry, eviction guard) |

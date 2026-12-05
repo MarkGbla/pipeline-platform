@@ -502,9 +502,9 @@ This applies to every task. It restates PRD §15 and adds the layering rules.
 - [ ] **Acceptance:** one verified portfolio entry per acceptance; duplicate webhooks don't inflate it; non-code work can be credited with evidence.
 
 ### P2.6 Community Agent and task matching
-- [ ] Deterministic match score first (skill overlap, interests, SDG interests, task complexity vs stated experience, availability), then the Community Agent writes a short **explanation** ("Matched because: TypeScript, SDG 4 interest").
-- [ ] "Recommended for you" on the contributor dashboard and a task discovery page with filters. Non-AI browsing still works when AI is off.
-- [ ] Boundaries: no unsolicited bulk messaging; notification drafts go through `notificationService` with preference checks; no ranking used for hiring.
+- [x] Deterministic match score first (skill overlap, interests, SDG interests, task complexity vs stated experience, availability), then the Community Agent writes a short **explanation** ("Matched because: TypeScript, SDG 4 interest"). *Built: the agent runs in the worker at most daily per contributor (on opening the tasks page); its text is labelled AI-generated and the deterministic reasons show alongside or instead.*
+- [x] "Recommended for you" on the contributor dashboard and a task discovery page with filters. Non-AI browsing still works when AI is off.
+- [x] Boundaries: no unsolicited bulk messaging; notification drafts go through `notificationService` with preference checks; no ranking used for hiring. *Built: the Community Agent sends nothing; it only writes explanations shown to the contributor.*
 
 ### P2.7 Notifications (FR-11)
 - [ ] Models: `Notification` (recipient, type, payload refs, `dedupeKey` unique, read at), `NotificationPreference` (per type × channel, digest frequency), `EmailDelivery` (provider message ID, status, attempts, last error, bounce/complaint).
@@ -609,13 +609,13 @@ This closes the indicator-9 gap found in the legacy self-assessment.
 ### P4.1 Security review
 - [x] Update the threat model against the built system. Run an internal review of every item in PRD §12.2 (cross-tenant access, OAuth takeover, CSRF, XSS, injection, webhook spoofing/replay, privilege escalation, malicious attachments, repository prompt injection, model data leakage, supply chain, funding fraud).
 - [x] Headers: strict CSP (nonces), HSTS, frame-ancestors none, Referrer-Policy, Permissions-Policy. CSRF protection for state-changing routes (Auth.js plus an Origin check).
-- [ ] Rate limits on auth, webhooks, assistant, reports and public search (Redis sliding window via a domain `RateLimiter` port).
+- [x] Rate limits on auth, webhooks, assistant, reports and public search (Redis sliding window via a domain `RateLimiter` port). *Built: fixed windows counted in Postgres (`enforceLimit`), shared by all replicas, instead of a Redis sliding window; see threat model T13.*
 - [ ] An external penetration test if budget allows. Otherwise run OWASP ZAP and a structured internal test. Fix all critical and high findings or record formal risk decisions.
 - [x] Extend the AI red-team suite (injection via issues, PR titles, file names; exfiltration attempts; tool-call escalation). Test the emergency kill switch.
 
 ### P4.2 Accessibility and UX quality
 - [ ] Target WCAG 2.2 AA: axe checks in Playwright on every page, plus manual keyboard and screen-reader passes (VoiceOver, NVDA) on the key journeys.
-- [ ] Low-bandwidth: page weight budgets, no heavy client bundles on public pages, image optimization, progressive loading. Test on throttled 3G.
+- [x] Low-bandwidth: page weight budgets, no heavy client bundles on public pages, image optimization, progressive loading. Test on throttled 3G.
 - [x] Check copy for the mandatory labels: AI-generated, internal readiness vs official recognition, commitment vs payment.
 
 ### P4.3 Privacy operations (PRD §12.1)

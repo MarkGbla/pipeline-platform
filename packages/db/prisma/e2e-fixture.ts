@@ -36,6 +36,20 @@ async function user(email: string, handle: string, roles: ('ADMIN' | 'MODERATOR'
 const owner = await user('owner@e2e.test', 'owner');
 const funder = await user('funder@e2e.test', 'funder');
 const admin = await user('admin@e2e.test', 'admin', ['ADMIN'], true);
+// A public contributor portfolio, so /contributors/:handle is covered by the accessibility scan.
+await prisma.contributorProfile.upsert({
+  where: { userId: owner.id },
+  create: {
+    userId: owner.id,
+    handle: 'e2e-owner',
+    headline: 'Maps and data',
+    skills: ['typescript'],
+    sdgInterests: [6],
+    experience: 'SOME',
+    publicFields: ['name', 'headline', 'skills', 'sdgInterests'],
+  },
+  update: {},
+});
 
 const project = await prisma.project.upsert({
   where: { slug: 'e2e-water' },
@@ -65,6 +79,21 @@ await prisma.task.upsert({
   },
   update: {},
 });
+// Reset on every run: the journey spec requests and approves work on this task.
+const JOURNEY_TASK = '00000000-0000-7000-8000-00000000e2e2';
+await prisma.taskAssignment.deleteMany({ where: { taskId: JOURNEY_TASK } });
+await prisma.task.upsert({
+  where: { id: JOURNEY_TASK },
+  create: {
+    id: JOURNEY_TASK,
+    projectId: project.id,
+    title: 'Translate the README',
+    state: 'OPEN',
+    source: 'MAINTAINER',
+    skills: ['docs'],
+  },
+  update: { state: 'OPEN' },
+});
 const org = await prisma.organization.upsert({
   where: { slug: 'e2e-fund' },
   create: {
@@ -90,6 +119,7 @@ writeFileSync(
       slug: project.slug,
       orgId: org.id,
       proposalId: proposal.id,
+      journeyTaskId: JOURNEY_TASK,
       sessions: { owner: owner.token, funder: funder.token, admin: admin.token },
     },
     null,

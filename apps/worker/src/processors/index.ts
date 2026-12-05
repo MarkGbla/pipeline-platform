@@ -25,6 +25,7 @@ import {
   SUMMARY_REQUESTED,
   SUMMARY_RESUME,
   TASK_ACCEPTED,
+  MATCHES_EXPLAIN_REQUESTED,
   TASK_PUBLISH_ISSUE,
 } from '@pipeline/domain';
 import type { Container } from '../container';
@@ -93,6 +94,11 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
       run: (job) => c.services.github.publishTaskIssue(job.data.aggregateId),
     },
     // Accepted work: reassess the linked rules. The run decides the status, never the acceptance itself.
+    [MATCHES_EXPLAIN_REQUESTED]: {
+      timeoutMs: 90_000,
+      run: (job) =>
+        c.services.discovery.explainMatches(job.data.aggregateId, { correlationId: job.data.correlationId }),
+    },
     [TASK_ACCEPTED]: {
       timeoutMs: 30_000,
       run: (job) => {
