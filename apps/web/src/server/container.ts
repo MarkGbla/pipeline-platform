@@ -9,6 +9,7 @@ import {
   createContributionService,
   createTaskDiscoveryService,
   createNotificationService,
+  createAssistantService,
   createPublicDiscoveryService,
   createInvitationService,
   createProjectService,
@@ -86,6 +87,8 @@ function build() {
       contributors: createContributorService({ uow, clock }),
       contributions: createContributionService({ uow, clock }),
       discovery: createTaskDiscoveryService({ uow }),
+      // Web side: asks and reads; the worker answers.
+      assistant: createAssistantService({ uow, clock }),
       // Web side: inbox, preferences, unsubscribe and bounces. Emails are sent by the worker.
       notifications: createNotificationService({
         uow,

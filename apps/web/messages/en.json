@@ -275,7 +275,11 @@
     "rate_limited_assignmentRequest": "You’ve sent many requests today. Try again tomorrow.",
     "notification_essential": "Account and safety notices can’t be turned off.",
     "notification_unknown_type": "Unknown notification type.",
-    "notification_bad_token": "This unsubscribe link is invalid or expired."
+    "notification_bad_token": "This unsubscribe link is invalid or expired.",
+    "rate_limited_assistant": "You’ve asked a lot of questions this hour. Try again later.",
+    "assistant_not_found": "That answer wasn’t found.",
+    "assistant_no_such_task": "That suggested task wasn’t found.",
+    "task_duplicate": "A task like this is already on the roadmap."
   },
   "Account": {
     "title": "Account",
@@ -372,7 +376,8 @@
     "sync": "Sync now",
     "unlink": "Unlink",
     "connectGitHub": "Connect GitHub",
-    "roadmap": "Roadmap"
+    "roadmap": "Roadmap",
+    "assistant": "Ask the assistant"
   },
   "Wizard": {
     "title": "Project details",
@@ -805,5 +810,22 @@
     "done": "Done. You won’t get this kind of email any more.",
     "invalid": "This link is invalid.",
     "manage": "Manage notification settings"
+  },
+  "Assistant": {
+    "back": "Back to project",
+    "title": "Project assistant",
+    "disclaimer": "Answers are AI-generated from your latest assessment and roadmap. Check the cited rules and tasks; nothing here changes your results. Your conversation is private and deleted after 90 days.",
+    "you": "You",
+    "aiLabel": "AI-generated",
+    "thinking": "Writing an answer…",
+    "failed": "The assistant couldn’t answer. Try again later.",
+    "ask": "Your question",
+    "placeholder": "e.g. What should we fix first to raise readiness?",
+    "send": "Ask",
+    "noRef": "interpretation, no cited data",
+    "recommendations": "Recommendations",
+    "proposedTasks": "Suggested tasks",
+    "addTask": "Add to roadmap as proposed",
+    "added": "Added: view roadmap"
   }
 }

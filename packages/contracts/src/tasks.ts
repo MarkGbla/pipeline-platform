@@ -45,3 +45,6 @@ export const TaskTransitionBody = z.object({
 });
 export const IssuePublishingBody = z.object({ enabled: z.boolean() });
 export const TaskMergeBody = z.object({ intoTaskId: z.uuid() });
+
+export const AssistantAskBody = z.object({ text: z.string().trim().min(3).max(2000) });
+export const AssistantProposeBody = z.object({ index: z.number().int().min(0).max(4) });
