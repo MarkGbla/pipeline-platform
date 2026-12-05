@@ -1,7 +1,13 @@
-import { createAgentRuntime, createEligibilityScreener, parseAiSwitch } from '@pipeline/agents';
+import {
+  createAgentRuntime,
+  createAssessmentInterpreter,
+  createEligibilityScreener,
+  parseAiSwitch,
+} from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
 import {
   createAdmissionService,
+  createAssessmentService,
   createGitHubService,
   createJobService,
   createNotificationService,
@@ -9,6 +15,8 @@ import {
   createSdgService,
   createSummaryService,
   systemClock,
+  type AgentCall,
+  type AssessmentService,
 } from '@pipeline/domain';
 import {
   createBullJobQueue,
@@ -31,12 +39,46 @@ export function createContainer(cfg: WorkerConfig) {
   const agents = createAgentRuntime({ models, storage: { connectionString: cfg.databaseUrl } });
   const email = createEmailProvider(cfg.integrations.email);
 
+  const recordRun =
+    (trigger: string) =>
+    async ({
+      projectId,
+      correlationId,
+      ...call
+    }: AgentCall & { projectId: string; correlationId?: string }) =>
+      (await uow.run((r) => r.agentRuns.record({ ...call, projectId, correlationId, trigger }))).id;
+  let assessmentRef: AssessmentService | undefined;
+  // The worker never signs or verifies browser tokens; it only processes deliveries and syncs.
+  const github = createGitHubService({
+    uow,
+    clock: systemClock,
+    github: cfg.integrations.github ? createGitHubAppClient(cfg.integrations.github) : null,
+    signer: {
+      sign: () => {
+        throw new Error('not used in the worker');
+      },
+      verify: () => null,
+    },
+    onSynced: (projectId, sha) => assessmentRef!.requestSystemRun(projectId, 'repository.changed', sha),
+  });
+  const assessment = (assessmentRef = createAssessmentService({
+    uow,
+    clock: systemClock,
+    interpreter: createAssessmentInterpreter({
+      model: models.reasoning,
+      provider: models.provider,
+      aiSwitch,
+      recordRun: recordRun('assessment'),
+    }),
+    syncProject: (projectId) => github.syncProject(projectId),
+  }));
+
   const services = {
     sdgs: createSdgService({ uow }),
     jobs: createJobService({ uow }),
     outboxRelay: createOutboxRelayService({ uow, queue, clock: systemClock }),
     summaries: createSummaryService({ uow, workflow: agents.summaryWorkflow }),
-    // With AI off (AI_ENABLED=false or AI_DISABLED_AGENTS), screening reports "unavailable" and review continues.
+    // With AI off (AI_ENABLED=false or AI_DISABLED_AGENTS), screening and AI checks report "unavailable"; manual paths continue.
     admission: createAdmissionService({
       uow,
       clock: systemClock,
@@ -44,27 +86,12 @@ export function createContainer(cfg: WorkerConfig) {
         model: models.reasoning,
         provider: models.provider,
         aiSwitch,
-        recordRun: async ({ projectId, correlationId, ...call }) =>
-          (
-            await uow.run((r) =>
-              r.agentRuns.record({ ...call, projectId, correlationId, trigger: 'project.submitted' }),
-            )
-          ).id,
+        recordRun: recordRun('project.submitted'),
       }),
     }),
     notifications: createNotificationService({ uow, email, appUrl: cfg.appUrl }),
-    // The worker never signs or verifies browser tokens; it only processes deliveries and syncs.
-    github: createGitHubService({
-      uow,
-      clock: systemClock,
-      github: cfg.integrations.github ? createGitHubAppClient(cfg.integrations.github) : null,
-      signer: {
-        sign: () => {
-          throw new Error('not used in the worker');
-        },
-        verify: () => null,
-      },
-    }),
+    github,
+    assessment,
   };
 
   return {

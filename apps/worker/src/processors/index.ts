@@ -1,4 +1,5 @@
 import {
+  ASSESSMENT_REQUESTED,
   GITHUB_WEBHOOK,
   REPOSITORY_SYNC,
   PROJECT_APPROVED,
@@ -41,7 +42,24 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
       timeoutMs: 300_000,
       run: (job) => c.services.github.syncRepository(job.data.aggregateId),
     },
-    [PROJECT_APPROVED]: notify,
+    [ASSESSMENT_REQUESTED]: {
+      timeoutMs: 600_000,
+      run: (job) =>
+        c.services.assessment.execute(job.data.aggregateId, { correlationId: job.data.correlationId }),
+    },
+    // Approval: queue the baseline assessment, then tell the owners. Both are idempotent on retry.
+    [PROJECT_APPROVED]: {
+      timeoutMs: 60_000,
+      run: async (job, ctx) => {
+        await c.services.assessment.requestSystemRun(
+          job.data.aggregateId,
+          'baseline',
+          'approved',
+          job.data.correlationId,
+        );
+        return notify.run(job, ctx);
+      },
+    },
     [PROJECT_CHANGES_REQUESTED]: notify,
     [PROJECT_REJECTED]: notify,
     [PROJECT_MODERATED]: notify,
