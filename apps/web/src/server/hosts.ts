@@ -4,7 +4,8 @@
  * (session cookies are host-only), so a main-site session never reaches admin pages.
  */
 /** `authUrl`: AUTH_URL is set, so Auth.js pins every link to it and the Host header can't redirect sign-in links. */
-export type Hosts = { app: URL | null; admin: string | null; authUrl: boolean };
+/** `extra`: EXTRA_HOSTS, more hosts for the main site (e.g. a dev tunnel), comma-separated. */
+export type Hosts = { app: URL | null; admin: string | null; authUrl: boolean; extra: string[] };
 
 export function hostsFromEnv(env: Record<string, string | undefined> = process.env): Hosts {
   const raw = env.APP_URL ?? env.AUTH_URL;
@@ -12,6 +13,10 @@ export function hostsFromEnv(env: Record<string, string | undefined> = process.e
     app: raw ? new URL(raw) : null,
     admin: env.ADMIN_HOST?.trim().toLowerCase() || null,
     authUrl: !!env.AUTH_URL,
+    extra: (env.EXTRA_HOSTS ?? '')
+      .split(',')
+      .map((h) => h.trim().toLowerCase())
+      .filter(Boolean),
   };
 }
 
@@ -20,7 +25,7 @@ export function hostsFromEnv(env: Record<string, string | undefined> = process.e
  * Anything else could make sign-in emails link to an attacker's domain.
  */
 export const allowedHosts = (h: Hosts) =>
-  h.app && !h.authUrl ? [h.app.host, ...(h.admin ? [h.admin] : [])] : null;
+  h.app && !h.authUrl ? [h.app.host, ...(h.admin ? [h.admin] : []), ...h.extra] : null;
 
 const ADMIN_HOST_PATHS = ['/admin', '/api/', '/signin', '/account'];
 

@@ -49,6 +49,7 @@ in `osv-scanner.toml` with an expiry date. Dependabot groups related packages; `
 | Variable | Example | Meaning |
 | --- | --- | --- |
 | `APP_URL` | `https://pipeline.example` | Public URL of the main site: links in emails, secure cookies on https |
+| `EXTRA_HOSTS` | `pipeline.example.org` | Optional, comma-separated. More hosts the main site answers on (another domain, a dev tunnel); email links use the host the request came in on |
 | `ADMIN_HOST` | `admin.pipeline.example` | Optional. The admin area and admin API answer only on this host, with their own sign-in |
 
 - With `ADMIN_HOST`, `/admin/*` on the main site redirects to the admin host, `/api/v1/admin/*` on the main site
