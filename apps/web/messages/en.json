@@ -252,7 +252,9 @@
     "task_invalid_transition": "That step isn’t possible from the task’s current state.",
     "task_state_changed": "The task changed in the meantime. Reload and try again.",
     "task_unknown_rule": "That rule doesn’t exist in the DPG Standard.",
-    "task_merge_self": "A task can’t be merged into itself."
+    "task_merge_self": "A task can’t be merged into itself.",
+    "task_issue_publishing_not_authorized": "The project owner hasn’t turned on issue publishing.",
+    "task_not_publishable": "Only open or in-progress tasks can be published."
   },
   "Account": {
     "title": "Account",
@@ -590,6 +592,11 @@
       "acceptWork": "Accept work",
       "requestChanges": "Request changes",
       "reopen": "Reopen"
-    }
+    },
+    "issue": "Issue #{n}",
+    "publishIssue": "Publish to GitHub",
+    "publishing": "Publishing…",
+    "issuePublishing": "Publish tasks as GitHub issues",
+    "issuePublishingHelp": "Owner only. Pipeline creates issues on your primary repository; the GitHub App also needs the “Issues: read and write” permission, which the installer must accept on GitHub. Closing an issue never marks a rule met."
   }
 }

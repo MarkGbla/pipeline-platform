@@ -140,3 +140,56 @@ export function NewTask({ projectId, rules }: { projectId: string; rules: { id: 
     </form>
   );
 }
+
+export function PublishIssue({ taskId }: { taskId: string }) {
+  const t = useTranslations('Roadmap');
+  const { run, busy, error } = useAction();
+  const [queued, setQueued] = useState(false);
+  if (queued) return <span className="text-xs text-muted-foreground">{t('publishing')}</span>;
+  return (
+    <span className="flex flex-col items-end">
+      <Button
+        size="xs"
+        variant="outline"
+        disabled={busy}
+        onClick={() =>
+          run(async () => {
+            await api(`/api/v1/tasks/${taskId}/publish-issue`, { method: 'POST' });
+            setQueued(true);
+          })
+        }
+      >
+        {t('publishIssue')}
+      </Button>
+      <FormError code={error} />
+    </span>
+  );
+}
+
+/** Owner opt-in to publishing tasks as GitHub issues (the app must also have issues: write). */
+export function IssuePublishing({ projectId, enabled }: { projectId: string; enabled: boolean }) {
+  const t = useTranslations('Roadmap');
+  const { run, busy, error } = useAction();
+  return (
+    <div className="max-w-sm space-y-1 text-sm">
+      <label className="flex items-center gap-2 font-medium">
+        <input
+          type="checkbox"
+          checked={enabled}
+          disabled={busy}
+          onChange={(e) =>
+            run(() =>
+              api(`/api/v1/projects/${projectId}/settings/issue-publishing`, {
+                method: 'PUT',
+                body: { enabled: e.target.checked },
+              }),
+            )
+          }
+        />
+        {t('issuePublishing')}
+      </label>
+      <p className="text-xs text-muted-foreground">{t('issuePublishingHelp')}</p>
+      <FormError code={error} />
+    </div>
+  );
+}

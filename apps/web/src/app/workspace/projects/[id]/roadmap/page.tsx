@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
-import { NewTask, TaskActions } from './actions';
+import { IssuePublishing, NewTask, PublishIssue, TaskActions } from './actions';
 
 const Badge = ({
   children,
@@ -57,6 +57,12 @@ export default async function RoadmapPage({
     throw e;
   }
   const { tasks, canManage } = data;
+  const s = getContainer().services;
+  const [publishing, repos] = await Promise.all([
+    s.tasks.issuePublishing(actor, id),
+    s.github.listRepositories(actor, id).catch(() => []),
+  ]);
+  const repoById = new Map(repos.map((r) => [r.id, r.fullName]));
   const skills = [...new Set(tasks.flatMap((x) => x.skills))].sort();
   const rules = CURRENT_STANDARD.rules.map((r) => ({ id: r.id, label: `${r.id}` }));
 
@@ -121,7 +127,12 @@ export default async function RoadmapPage({
         </button>
       </form>
 
-      {canManage && <NewTask projectId={id} rules={rules} />}
+      {canManage && (
+        <div className="flex flex-wrap items-start gap-6">
+          <NewTask projectId={id} rules={rules} />
+          <IssuePublishing projectId={id} enabled={publishing.enabled} />
+        </div>
+      )}
 
       {tasks.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('empty')}</p>
@@ -162,7 +173,27 @@ export default async function RoadmapPage({
                             )}
                           </div>
                         </div>
-                        {canManage && <TaskActions taskId={task.id} state={task.state} />}
+                        <div className="flex flex-col items-end gap-1">
+                          {canManage && <TaskActions taskId={task.id} state={task.state} />}
+                          {task.githubIssueNumber &&
+                          task.githubIssueRepositoryId &&
+                          repoById.get(task.githubIssueRepositoryId) ? (
+                            <a
+                              className="text-xs underline"
+                              href={`https://github.com/${repoById.get(task.githubIssueRepositoryId)}/issues/${task.githubIssueNumber}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {t('issue', { n: task.githubIssueNumber })}
+                            </a>
+                          ) : (
+                            canManage &&
+                            publishing.enabled &&
+                            ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'IN_REVIEW', 'CHANGES_REQUESTED'].includes(
+                              task.state,
+                            ) && <PublishIssue taskId={task.id} />
+                          )}
+                        </div>
                       </div>
                       {(task.description || g.proposedChange) && (
                         <details className="mt-2">

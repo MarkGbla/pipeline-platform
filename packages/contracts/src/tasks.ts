@@ -43,4 +43,5 @@ export const TaskTransitionBody = z.object({
   to: TaskStateEnum,
   note: z.string().trim().max(2000).optional(),
 });
+export const IssuePublishingBody = z.object({ enabled: z.boolean() });
 export const TaskMergeBody = z.object({ intoTaskId: z.uuid() });
