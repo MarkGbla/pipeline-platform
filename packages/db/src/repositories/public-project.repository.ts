@@ -96,6 +96,9 @@ export function createPublicProjectRepository(db: DbClient) {
     findBySlug: (slug: string) =>
       db.project.findFirst({ where: { ...PUBLIC_WHERE, slug }, select: publicProfile }),
     /** Slugs for sitemaps and cache revalidation. */
+    /** Reports target a public page by slug; ids stay internal. */
+    idBySlug: async (slug: string) =>
+      (await db.project.findFirst({ where: { ...PUBLIC_WHERE, slug }, select: { id: true } }))?.id ?? null,
     listSlugs: () => db.project.findMany({ where: PUBLIC_WHERE, select: { slug: true, updatedAt: true } }),
   };
 }

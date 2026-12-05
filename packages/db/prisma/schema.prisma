@@ -887,6 +887,8 @@ model ContributorProfile {
   publicFields      String[]         @default([])
   /// Opt-in: show verified contributions on the public portfolio.
   publicAttribution Boolean          @default(false)
+  /// Set by a moderator: the public portfolio is hidden until an appeal reverses it.
+  hiddenAt          DateTime?
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
   user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -1096,4 +1098,72 @@ model AssistantMessage {
 
   @@index([projectId, userId, createdAt])
   @@index([expiresAt])
+}
+
+// ── Phase 2: moderation (P2.9) ──────────────────────────────────────────────
+
+enum ReportTarget {
+  PROJECT
+  CONTRIBUTOR
+}
+
+enum ReportStatus {
+  OPEN
+  ACTIONED
+  DISMISSED
+}
+
+/// A signed-in user's report about public content. Reporter identity is visible to moderators only.
+model AbuseReport {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  targetType     ReportTarget
+  /// Project id, or the contributor's user id.
+  targetId       String       @db.Uuid
+  reason         String
+  details        String       @default("")
+  reporterUserId String       @db.Uuid
+  status         ReportStatus @default(OPEN)
+  actionId       String?      @db.Uuid
+  decidedById    String?      @db.Uuid
+  decidedAt      DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+model ModerationAction {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  targetType     ReportTarget
+  targetId       String       @db.Uuid
+  /// suspend_project | hide_profile
+  action         String
+  reason         String
+  affectedUserId String       @db.Uuid
+  decidedById    String       @db.Uuid
+  reversedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  appeal         Appeal?
+}
+
+enum AppealStatus {
+  OPEN
+  UPHELD
+  REVERSED
+}
+
+/// One appeal per action, decided by a moderator other than the one who acted.
+model Appeal {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  actionId    String           @unique @db.Uuid
+  userId      String           @db.Uuid
+  text        String
+  status      AppealStatus     @default(OPEN)
+  note        String?
+  decidedById String?          @db.Uuid
+  decidedAt   DateTime?
+  createdAt   DateTime         @default(now())
+  action      ModerationAction @relation(fields: [actionId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
 }
