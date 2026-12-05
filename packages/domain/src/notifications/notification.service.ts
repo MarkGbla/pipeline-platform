@@ -25,6 +25,7 @@ export const NOTIFICATION_TYPES = {
   'task.assignment': { email: 'IMMEDIATE', essential: false },
   'task.review_requested': { email: 'IMMEDIATE', essential: false },
   'contribution.verified': { email: 'IMMEDIATE', essential: false },
+  'org.verification': { email: 'IMMEDIATE', essential: false },
   'moderation.action': { email: 'IMMEDIATE', essential: true },
   'security.event': { email: 'IMMEDIATE', essential: true },
 } as const satisfies Record<string, { email: Frequency; essential: boolean }>;
@@ -281,6 +282,26 @@ export function createNotificationService({
             link: `/appeals/${aggregateId}`,
             key: `moderation:${aggregateId}`,
           });
+        case 'org.verification_decided': {
+          const org = await uow.read.organizations.findById(aggregateId);
+          const admins = (org?.memberships ?? [])
+            .filter((m) => m.role === 'OWNER' || m.role === 'ADMIN')
+            .map((m) => m.userId);
+          const titles: Record<string, string> = {
+            VERIFIED: 'is now verified',
+            REJECTED: 'verification was not approved',
+            INFO_REQUESTED: 'verification needs more information',
+            REVOKED: 'verification was revoked',
+          };
+          return notify({
+            type: 'org.verification',
+            userIds: admins,
+            title: `${org?.name ?? 'Your organization'} ${titles[p.state as string] ?? 'verification updated'}`,
+            body: p.reason ? `Reason: ${p.reason}` : '',
+            link: `/workspace/orgs/${aggregateId}`,
+            key: `org-verification:${p.verificationId as string}:${p.state as string}`,
+          });
+        }
         case 'moderation.appeal_decided':
           return notify({
             type: 'moderation.action',
