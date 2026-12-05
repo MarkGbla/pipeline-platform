@@ -24,6 +24,7 @@ export {
   EngineeringOutputSchema,
   buildEngineeringPrompt,
 } from './engineering/guidance';
+export { createMatchExplainer, MatchExplanationSchema, buildMatchPrompt } from './community/match-explainer';
 export { createProjectAssistant, AssistantOutputSchema, buildAssistantPrompt } from './assistant/assistant';
 export {
   createFundingAdvisor,

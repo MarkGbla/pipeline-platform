@@ -47,6 +47,13 @@ export const AGENT_REGISTRY = {
     maxOutputTokens: 3000,
     timeoutMs: 90_000,
   },
+  'community-matching': {
+    purpose:
+      'Explains in one sentence why a matched open task could suit a contributor (P2.6). Advisory; never ranks people.',
+    tier: 'fast',
+    maxOutputTokens: 2000,
+    timeoutMs: 60_000,
+  },
   'engineering-guidance': {
     purpose:
       'Turns assessment gaps into proposed roadmap tasks with guidance (P2.2). Advisory; never changes results.',
