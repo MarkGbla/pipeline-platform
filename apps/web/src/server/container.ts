@@ -18,6 +18,7 @@ import {
   createMilestoneService,
   createRewardService,
   createApplicationService,
+  createApplicationPopulationService,
   createPublicDiscoveryService,
   createInvitationService,
   createProjectService,
@@ -73,6 +74,7 @@ function build() {
   const projects = createProjectService({ uow, clock, tokens, email, appUrl });
   // No screener in the web process: screening runs in the worker.
   const admission = createAdmissionService({ uow, clock });
+  const application = createApplicationService({ uow, clock });
   return {
     prisma,
     uow,
@@ -95,7 +97,8 @@ function build() {
       funding: createFundingService({ uow, clock, tokens }),
       milestones: createMilestoneService({ uow }),
       rewards: createRewardService({ uow, clock }),
-      application: createApplicationService({ uow, clock }),
+      application,
+      applicationPopulation: createApplicationPopulationService({ uow, clock, application }),
       invitations: createInvitationService({ uow, tokens, organizations, projects }),
       github,
       // No interpreter or sync here: runs execute in the worker.

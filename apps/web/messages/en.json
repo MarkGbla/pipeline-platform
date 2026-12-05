@@ -461,7 +461,8 @@
     "connectGitHub": "Connect GitHub",
     "roadmap": "Roadmap",
     "assistant": "Ask the assistant",
-    "rewards": "Rewards"
+    "rewards": "Rewards",
+    "application": "DPG application"
   },
   "Wizard": {
     "title": "Project details",
@@ -1181,5 +1182,49 @@
       "AGREEMENT_RESERVE": "Funding agreement",
       "OWNER_SPONSORED": "Owner sponsorship"
     }
+  },
+  "Application": {
+    "back": "Project",
+    "title": "DPG application draft",
+    "intro": "Drafted from your verified project data (standard {version}). Review every answer, confirm it, then copy it into the official DPG application portal. Pipeline never submits anything for you.",
+    "checklist": "Completeness",
+    "required": "{done} of {total} required answers filled",
+    "confirmed": "{done} of {total} answers confirmed by you",
+    "complete": "Ready to copy into the official portal.",
+    "incomplete": "Not complete yet.",
+    "issue": {
+      "missing_required": "{n} required answers missing",
+      "invalid": "{n} answers need fixing",
+      "suggestion_pending": "{n} suggested updates to review",
+      "unconfirmed": "{n} answers not confirmed yet"
+    },
+    "refresh": "Refresh from evidence",
+    "yes": "Yes",
+    "choose": "Choose…",
+    "onePerLine": "One per line",
+    "requiredMark": "required",
+    "state": {
+      "MISSING": "Missing",
+      "AI_DRAFT": "Drafted",
+      "OWNER_EDITED": "Edited by you",
+      "OWNER_CONFIRMED": "Confirmed"
+    },
+    "sources": "Sources",
+    "kind": {
+      "project_profile": "project profile",
+      "repository_scan": "repository scan",
+      "assessment_results": "assessment",
+      "contribution_records": "contributions",
+      "owner_input": "your answer"
+    },
+    "suggestion": "Suggested update (not applied)",
+    "added": "added:",
+    "removed": "removed:",
+    "accept": "Use suggestion",
+    "reject": "Dismiss",
+    "save": "Save",
+    "confirm": "Confirm",
+    "copy": "Copy",
+    "copied": "Copied"
   }
 }

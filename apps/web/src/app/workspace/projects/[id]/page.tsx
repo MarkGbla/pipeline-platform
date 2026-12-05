@@ -58,6 +58,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             {t('rewards')}
           </Link>
         )}
+        {project.state === 'APPROVED' && (
+          <Link href={`/workspace/projects/${id}/application`} className="ml-4 text-sm font-medium underline">
+            {t('application')}
+          </Link>
+        )}
       </header>
 
       {project.state === 'CHANGES_REQUESTED' && lastReview?.rationale && (
