@@ -59,6 +59,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                 { href: `/workspace/projects/${id}/assistant`, label: t('assistant') },
                 ...(project.state === 'APPROVED'
                   ? [
+                      { href: `/workspace/projects/${id}/showcase`, label: t('showcase') },
                       { href: `/workspace/projects/${id}/rewards`, label: t('rewards') },
                       { href: `/workspace/projects/${id}/application`, label: t('application') },
                     ]

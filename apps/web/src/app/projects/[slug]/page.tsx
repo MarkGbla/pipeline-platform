@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { ActivityFeed } from '@/components/activity-feed';
 import { FundingInterest } from '@/components/funding-interest';
+import { ProjectShowcase } from '@/components/project-showcase';
 import { currentActor } from '@/server/actor';
 import { Readiness } from '@/components/readiness';
 import { Report } from '@/components/report';
@@ -44,6 +45,8 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
   const publicMilestones = await getContainer().services.milestones.publicMilestones(p.slug);
   const recognition = await getContainer().services.externalApplication.recognition(p.slug);
   const actor = await currentActor();
+  const showcase = await getContainer().services.projectMedia.listPublic(p.slug);
+  const ts = await getTranslations('Showcase.public');
   const funderOrgs =
     actor.kind === 'user'
       ? (await getContainer().services.organizations.listMine(actor))
@@ -137,6 +140,31 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
 
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-8">
+          {showcase && (showcase.media.length > 0 || showcase.demoVideoUrl) && (
+            <ProjectShowcase
+              projectId={showcase.projectId}
+              media={showcase.media.map(({ id, kind, caption, width, height }, n) => ({
+                id,
+                kind,
+                caption,
+                width,
+                height,
+                alt: caption || ts('alt', { project: p.name, n: n + 1 }),
+              }))}
+              demoVideoUrl={showcase.demoVideoUrl}
+              canModerate={actor.kind === 'user' && actor.platformRoles.includes('ADMIN')}
+              labels={{
+                title: ts('title'),
+                watch: ts('watch'),
+                phones: ts('phones'),
+                open: ts('open'),
+                close: ts('close'),
+                prev: ts('prev'),
+                next: ts('next'),
+                remove: ts('remove'),
+              }}
+            />
+          )}
           <section aria-labelledby="readiness-h" className={card}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="readiness-h" className="text-lg font-medium">
