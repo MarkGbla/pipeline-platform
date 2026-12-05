@@ -316,6 +316,7 @@ model Project {
   contributions          Contribution[]
   fundingProposals       FundingProposal[]
   rewardCommitments      RewardCommitment[]
+  applicationDraft       ApplicationDraft?
   /// The owner's own reward budget (minor units) when sponsorship is enabled.
   sponsorshipBudgetMinor BigInt?
   sponsorshipCurrency    String?
@@ -1452,4 +1453,67 @@ model RewardCommitment {
   @@index([projectId, state])
   @@index([taskId, state])
   @@index([milestoneId, state])
+}
+
+// ── Phase 3: application drafts (P3.6) ──────────────────────────────────────
+
+/// A snapshot of the standard's application questions; drafts keep the version they started on.
+model ApplicationFormVersion {
+  id        String             @id @default(uuid(7)) @db.Uuid
+  version   String             @unique
+  questions Json
+  createdAt DateTime           @default(now())
+  drafts    ApplicationDraft[]
+}
+
+model ApplicationDraft {
+  id            String                 @id @default(uuid(7)) @db.Uuid
+  projectId     String                 @unique @db.Uuid
+  formVersionId String                 @db.Uuid
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  project       Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  formVersion   ApplicationFormVersion @relation(fields: [formVersionId], references: [id])
+  answers       ApplicationAnswer[]
+}
+
+enum ApplicationAnswerState {
+  MISSING
+  AI_DRAFT
+  OWNER_EDITED
+  OWNER_CONFIRMED
+}
+
+model ApplicationAnswer {
+  id              String                      @id @default(uuid(7)) @db.Uuid
+  draftId         String                      @db.Uuid
+  questionId      String
+  value           Json?
+  state           ApplicationAnswerState      @default(MISSING)
+  /// Evidence refs the value came from: [{ kind, ref, label }].
+  sources         Json                        @default("[]")
+  /// A system/agent proposal for an owner-touched answer: { value, sources, at }. Never applied without the owner.
+  suggestedUpdate Json?
+  revision        Int                         @default(0)
+  updatedById     String?                     @db.Uuid
+  updatedAt       DateTime                    @updatedAt
+  draft           ApplicationDraft            @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  revisions       ApplicationAnswerRevision[]
+
+  @@unique([draftId, questionId])
+}
+
+model ApplicationAnswerRevision {
+  id          String                 @id @default(uuid(7)) @db.Uuid
+  answerId    String                 @db.Uuid
+  value       Json?
+  state       ApplicationAnswerState
+  /// user | agent | system
+  actorKind   String
+  actorUserId String?                @db.Uuid
+  note        String?
+  createdAt   DateTime               @default(now())
+  answer      ApplicationAnswer      @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@index([answerId, createdAt])
 }
