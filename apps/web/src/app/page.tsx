@@ -4,7 +4,8 @@ import { ProjectCard } from '@/components/project-card';
 import { buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
 
-export const revalidate = 60;
+// Reads the database on every request (CDN caching is on the public API); never prerendered at build time.
+export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const t = await getTranslations('Home');

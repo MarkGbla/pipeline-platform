@@ -7,7 +7,8 @@ import { Readiness } from '@/components/readiness';
 import { StatusBadge } from '@/components/status';
 import { getContainer } from '@/server/container';
 
-export const revalidate = 60;
+// Reads the database on every request (CDN caching is on the public API); never prerendered at build time.
+export const dynamic = 'force-dynamic';
 
 async function load(slug: string) {
   try {
