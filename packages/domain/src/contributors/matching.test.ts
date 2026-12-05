@@ -32,6 +32,7 @@ describe('task matching', () => {
   it('gives no explanation without overlap', () => {
     expect(matchTask(profile, { title: 'x', labels: [], skills: [], complexity: null, sdgs: [] })).toEqual({
       score: 0,
+      reasons: [],
       explanation: null,
     });
   });
