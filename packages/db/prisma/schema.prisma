@@ -1240,6 +1240,7 @@ model FundingProposal {
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   agreements         FundingAgreement[]
+  milestones         Milestone[]
   funderOrg          Organization       @relation(fields: [funderOrgId], references: [id], onDelete: Restrict)
   project            Project            @relation(fields: [projectId], references: [id], onDelete: Restrict)
 
@@ -1308,4 +1309,105 @@ model FundingDraft {
   createdAt     DateTime           @default(now())
 
   @@index([proposalId, createdAt])
+}
+
+// ── Phase 3: milestones, evidence, review and external disbursements (P3.4) ──
+
+enum MilestoneState {
+  PLANNED
+  IN_PROGRESS
+  EVIDENCE_SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  CHANGES_REQUESTED
+}
+
+enum PaymentRecordStatus {
+  NONE
+  RECORDED
+  CONFIRMED_BY_RECIPIENT
+  DISPUTED
+}
+
+/// Materialized from the active agreement version, one row per milestone position. An amendment updates the
+/// terms in place and keeps the state; positions the new version drops get removedAt.
+model Milestone {
+  id                 String                 @id @default(uuid(7)) @db.Uuid
+  proposalId         String                 @db.Uuid
+  agreementId        String                 @db.Uuid
+  position           Int
+  title              String
+  deliverables       String[]
+  acceptanceCriteria String[]
+  allocationMinor    BigInt
+  currency           String
+  ruleIds            String[]
+  taskIds            String[]
+  public             Boolean                @default(false)
+  state              MilestoneState         @default(PLANNED)
+  /// External payment status, separate from the review state. Pipeline never moves money.
+  paymentStatus      PaymentRecordStatus    @default(NONE)
+  removedAt          DateTime?
+  revision           Int                    @default(0)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  evidence           MilestoneEvidence[]
+  reviews            MilestoneReview[]
+  disbursements      ExternalDisbursement[]
+  proposal           FundingProposal        @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  @@unique([proposalId, position])
+}
+
+model MilestoneEvidence {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  milestoneId     String    @db.Uuid
+  submittedById   String    @db.Uuid
+  note            String
+  links           String[]
+  contributionIds String[]
+  /// Funding Agent recommendation: { recommendation, rationale, criteria: [{ criterion, met, note }] }. Advisory.
+  aiReview        Json?
+  createdAt       DateTime  @default(now())
+  milestone       Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+}
+
+enum MilestoneDecision {
+  APPROVED
+  CHANGES_REQUESTED
+}
+
+model MilestoneReview {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  milestoneId String            @db.Uuid
+  evidenceId  String?           @db.Uuid
+  reviewerId  String            @db.Uuid
+  decision    MilestoneDecision
+  rationale   String
+  /// Whether an AI recommendation was shown when the human decided.
+  aiShown     Boolean           @default(false)
+  createdAt   DateTime          @default(now())
+  milestone   Milestone         @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+}
+
+enum DisbursementState {
+  RECORDED
+  CONFIRMED_BY_RECIPIENT
+  DISPUTED
+}
+
+/// A payment made outside Pipeline, recorded by the funder. Private to the two parties.
+model ExternalDisbursement {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  milestoneId   String            @db.Uuid
+  amountMinor   BigInt
+  currency      String
+  paidOn        DateTime          @db.Date
+  reference     String
+  recordedById  String            @db.Uuid
+  state         DisbursementState @default(RECORDED)
+  respondedById String?           @db.Uuid
+  responseNote  String?
+  createdAt     DateTime          @default(now())
+  milestone     Milestone         @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
 }

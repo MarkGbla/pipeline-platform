@@ -14,3 +14,4 @@ export type { NewTask, TaskFilter, TaskEditable } from './repositories/task.repo
 export type { ProfileInput, OpenTaskFilter } from './repositories/contributor.repository';
 export type { NewNotification } from './repositories/notification.repository';
 export type { FundingDetail, NewAgreement } from './repositories/funding.repository';
+export type { MilestoneSnapshot } from './repositories/milestone.repository';
