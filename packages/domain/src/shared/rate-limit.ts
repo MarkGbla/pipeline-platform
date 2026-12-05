@@ -11,6 +11,9 @@ export const LIMITS = {
   signInIp: { limit: 20, windowMs: 3600_000 },
   // Uncached public searches per IP (repeats are served by the CDN).
   publicSearch: { limit: 120, windowMs: 60_000 },
+  // Webhook deliveries per source IP, checked before reading the body or the signature. GitHub sends from a few
+  // shared addresses, so this sits well above a legitimate burst (load test: 500/min) and only stops floods.
+  webhookIp: { limit: 1200, windowMs: 60_000 },
 } as const;
 
 export async function enforceLimit(
