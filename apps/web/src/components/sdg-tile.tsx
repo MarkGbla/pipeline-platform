@@ -1,6 +1,6 @@
 /**
  * An SDG as its official UN icon (sdgs.un.org, used unmodified for information, per the UN SDG icon guidelines).
- * The icon's own lettering is decorative here; the goal number and title are always in the accessible name.
+ * Chips use 40px copies in /sdg/sm (2x their 20px size). The icon's own lettering is decorative here; the goal number and title are always in the accessible name.
  */
 export function SdgTile({
   id,
@@ -15,7 +15,7 @@ export function SdgTile({
   const img = (
     // eslint-disable-next-line @next/next/no-img-element -- tiny static files; next/image adds a runtime for nothing here
     <img
-      src={`/sdg/${id}.webp`}
+      src={size === 'sm' ? `/sdg/sm/${id}.webp` : `/sdg/${id}.webp`}
       width={px}
       height={px}
       alt={size === 'sm' ? '' : `Goal ${id}: ${title}`}
