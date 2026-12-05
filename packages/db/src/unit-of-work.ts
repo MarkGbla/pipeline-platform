@@ -1,5 +1,13 @@
 import type { DbClient, PrismaClient } from './client';
+import { createAccessGrantRepository } from './repositories/access-grant.repository';
+import { createAdmissionRepository } from './repositories/admission.repository';
+import { createProjectRepository } from './repositories/project.repository';
 import { createAgentRunRepository } from './repositories/agent-run.repository';
+import { createGitHubRepository } from './repositories/github.repository';
+import { createAssessmentRepository } from './repositories/assessment.repository';
+import { createPublicProjectRepository } from './repositories/public-project.repository';
+import { createInvitationRepository } from './repositories/invitation.repository';
+import { createOrganizationRepository } from './repositories/organization.repository';
 import { createAuditRepository } from './repositories/audit.repository';
 import { createJobRecordRepository } from './repositories/job-record.repository';
 import { createOutboxRepository } from './repositories/outbox.repository';
@@ -15,6 +23,14 @@ export const createRepositories = (db: DbClient) => ({
   agentRuns: createAgentRunRepository(db),
   sessions: createSessionRepository(db),
   users: createUserRepository(db),
+  accessGrants: createAccessGrantRepository(db),
+  organizations: createOrganizationRepository(db),
+  invitations: createInvitationRepository(db),
+  projects: createProjectRepository(db),
+  admission: createAdmissionRepository(db),
+  github: createGitHubRepository(db),
+  assessment: createAssessmentRepository(db),
+  publicProjects: createPublicProjectRepository(db),
 });
 export type Repositories = ReturnType<typeof createRepositories>;
 

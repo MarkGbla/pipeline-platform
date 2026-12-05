@@ -1,14 +1,33 @@
 import 'server-only';
 import { createAuthAdapter, createPrismaClient, createUnitOfWork } from '@pipeline/db';
 import {
+  createAccessService,
+  createAdmissionService,
+  createAssessmentService,
+  createPublicDiscoveryService,
+  createInvitationService,
+  createProjectService,
+  createAuditService,
+  createGitHubService,
+  createIdentityService,
   createJobService,
+  createOrganizationService,
   createSdgService,
-  createSessionService,
   createSummaryService,
+  systemClock,
+  type SecretBox,
 } from '@pipeline/domain';
 // Subpath imports keep worker-only code (BullMQ, Mastra, AI SDK) out of the web bundle.
 import { loadIntegrationsConfig } from '@pipeline/integrations/config';
 import { createEmailProvider } from '@pipeline/integrations/email';
+import { createGitHubAppClient } from '@pipeline/integrations/github';
+import {
+  createGitHubWebhookVerifier,
+  createSecretBox,
+  createSigner,
+  createTotp,
+  tokens,
+} from '@pipeline/integrations/security';
 
 // The web composition root: the only place that builds the Prisma client, unit of work, adapters and services.
 function build() {
@@ -17,16 +36,48 @@ function build() {
   const integrations = loadIntegrationsConfig(process.env);
   const prisma = createPrismaClient(url);
   const uow = createUnitOfWork(prisma);
+  const clock = systemClock;
+  const email = createEmailProvider(integrations.email);
+  const appUrl = process.env.AUTH_URL ?? 'http://localhost:3000';
+  // Lazy, so a missing ENCRYPTION_KEY only breaks TOTP, not every request.
+  let box: SecretBox | undefined;
+  const secretBox: SecretBox = {
+    seal: (p) => (box ??= createSecretBox(process.env.ENCRYPTION_KEY ?? '')).seal(p),
+    open: (s) => (box ??= createSecretBox(process.env.ENCRYPTION_KEY ?? '')).open(s),
+  };
+  const gh = integrations.github;
+  const github = createGitHubService({
+    uow,
+    clock,
+    github: gh ? createGitHubAppClient(gh) : null,
+    // Lazy-safe: AUTH_SECRET is required by Auth.js anyway; the fallback only keeps builds working.
+    signer: createSigner(process.env.AUTH_SECRET ?? 'dev-only-insecure-signer-secret'),
+    verifier: createGitHubWebhookVerifier(gh?.webhookSecret ?? ''),
+    appSlug: gh?.slug,
+  });
+  const organizations = createOrganizationService({ uow, clock, tokens, email, appUrl });
+  const projects = createProjectService({ uow, clock, tokens, email, appUrl });
   return {
     prisma,
     uow,
     authAdapter: createAuthAdapter(prisma),
-    email: createEmailProvider(integrations.email),
+    email,
     services: {
       sdgs: createSdgService({ uow }),
       jobs: createJobService({ uow }),
-      sessions: createSessionService({ uow }),
       summaries: createSummaryService({ uow }),
+      identity: createIdentityService({ uow, clock, totp: createTotp(), secretBox }),
+      access: createAccessService({ uow, clock }),
+      audit: createAuditService({ uow }),
+      organizations,
+      projects,
+      // No screener in the web process: screening runs in the worker.
+      admission: createAdmissionService({ uow, clock }),
+      invitations: createInvitationService({ uow, tokens, organizations, projects }),
+      github,
+      // No interpreter or sync here: runs execute in the worker.
+      assessment: createAssessmentService({ uow, clock }),
+      publicDiscovery: createPublicDiscoveryService({ uow }),
     },
   };
 }

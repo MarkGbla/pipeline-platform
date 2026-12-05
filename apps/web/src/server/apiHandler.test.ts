@@ -4,10 +4,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 vi.mock('server-only', () => ({}));
-vi.mock('./auth', () => ({ auth: async () => null }));
 vi.mock('./container', () => ({
   getContainer: () => ({
-    services: { sdgs: { list: async () => [{ id: 1, code: 'SDG1', title: 'No Poverty' }] } },
+    services: {
+      sdgs: { list: async () => [{ id: 1, code: 'SDG1', title: 'No Poverty' }] },
+      identity: { actorForSessionToken: async () => ({ kind: 'anonymous' }) },
+    },
   }),
 }));
 const { apiHandler } = await import('./apiHandler');

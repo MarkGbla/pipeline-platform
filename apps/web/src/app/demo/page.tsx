@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function DemoPage() {
   const session = await auth();
-  if (!session) redirect('/api/auth/signin?callbackUrl=/demo');
+  if (!session) redirect('/signin?callbackUrl=/demo');
   const t = await getTranslations('Demo');
   return (
     <main className="mx-auto max-w-2xl p-8">

@@ -1,8 +1,23 @@
 {
   "Home": {
-    "title": "Pipeline",
-    "summary": "Reference slice: {count, plural, one {# SDG} other {# SDGs}} loaded through service → repository.",
-    "tryDemo": "Try the job flow demo"
+    "headline": "Help open projects become digital public goods.",
+    "lede": "Pipeline assesses open-source projects against the Digital Public Goods Standard, shows owners what is missing, and connects them with contributors and funders.",
+    "explore": "Explore projects",
+    "register": "Register a project",
+    "howTitle": "How it works",
+    "step1": {
+      "title": "Register",
+      "body": "Describe your project, link its GitHub repository and the SDGs it advances."
+    },
+    "step2": {
+      "title": "Get assessed",
+      "body": "After review, Pipeline checks your project against the nine DPG indicators and lists concrete next steps."
+    },
+    "step3": {
+      "title": "Close the gaps",
+      "body": "Track readiness on your dashboard and reassess as you improve."
+    },
+    "latest": "Recently accepted"
   },
   "Demo": {
     "title": "Job flow demo",
@@ -14,5 +29,505 @@
     "reject": "Reject draft",
     "requestFailed": "Request failed",
     "reviewFailed": "Review failed"
+  },
+  "Admin": {
+    "nav": "Admin",
+    "admissions": "Admissions",
+    "queueTitle": "Admission queue",
+    "filters": "Filters",
+    "filter": {
+      "pending": "Pending",
+      "review": "Ready for review",
+      "harm": "Harm concerns",
+      "approved": "Accepted"
+    },
+    "queueEmpty": "Nothing here.",
+    "colProject": "Project",
+    "colState": "State",
+    "colScreening": "Screening",
+    "colSubmitted": "Submitted",
+    "state": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "SCREENING": "Screening",
+      "UNDER_REVIEW": "Under review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "APPROVED": "Accepted into Pipeline",
+      "REJECTED": "Not accepted",
+      "SUSPENDED": "Suspended",
+      "ARCHIVED": "Archived"
+    },
+    "screening": {
+      "COMPLETED": "Completed",
+      "UNAVAILABLE": "Unavailable"
+    },
+    "harmFlag": "Harm concern",
+    "revision": "Revision {n}",
+    "submission": "Submission",
+    "summary": "Summary",
+    "category": "Category",
+    "problem": "Problem",
+    "intendedUsers": "Intended users",
+    "maturity": "Maturity",
+    "license": "License",
+    "sdgs": "SDGs",
+    "attestation": "Owner attestation",
+    "screeningTitle": "AI screening",
+    "screeningAdvisory": "Advisory only. The decision is yours.",
+    "screeningPending": "Screening has not finished yet.",
+    "screeningUnavailable": "Screening was unavailable (AI off or failed). Review the submission directly.",
+    "section": {
+      "publicPurpose": "Public purpose",
+      "sdgRelevance": "SDG relevance",
+      "maturity": "Maturity",
+      "openSourceIntent": "Open-source intent",
+      "ownershipSignals": "Ownership",
+      "harmfulUseConcerns": "Harmful-use concerns",
+      "dpgPathway": "Path toward the DPG Standard"
+    },
+    "confidence": {
+      "low": "low confidence",
+      "medium": "medium confidence",
+      "high": "high confidence"
+    },
+    "missing": "Missing evidence: {items}",
+    "history": "Review history",
+    "historyEmpty": "No decisions yet.",
+    "decision": {
+      "APPROVE": "Accept",
+      "REQUEST_CHANGES": "Request changes",
+      "REJECT": "Reject",
+      "ESCALATE": "Escalate"
+    },
+    "decide": "Decision",
+    "rationaleRequired": "Rationale (required, shared with the owner)",
+    "rationaleOptional": "Note to the owner (optional)",
+    "approveNote": "Accepting means \"Accepted into Pipeline\". It is not DPG recognition or certification.",
+    "submitDecision": "Record decision",
+    "moderation": "Moderation",
+    "moderationReason": "Reason (required, shared with the owner)",
+    "suspend": "Suspend",
+    "reinstate": "Reinstate",
+    "archive": "Archive",
+    "actionFailed": "That did not work ({code}).",
+    "stepUpPrompt": "This action needs a fresh check. Enter the 6-digit code from your authenticator app.",
+    "stepUpCode": "Authenticator code",
+    "stepUpSubmit": "Verify",
+    "stepUpFailed": "Verification failed ({code}).",
+    "audit": "Audit log",
+    "assessment": "Assessment",
+    "noAssessment": "No assessment yet.",
+    "readinessLine": "{met} of 9 indicators met · {pct}%",
+    "answers": "Owner attestations",
+    "noAnswers": "No answers yet.",
+    "verifiedLabel": "Verified",
+    "verify": "Verify",
+    "override": "Override",
+    "overrideStatus": "New status",
+    "overrideEvidence": "Evidence supporting the override",
+    "noEvidence": "This rule has no evidence to cite yet.",
+    "applyOverride": "Apply override"
+  },
+  "Nav": {
+    "main": "Main",
+    "explore": "Explore",
+    "about": "About",
+    "workspace": "Workspace",
+    "admin": "Admin",
+    "account": "Account",
+    "signIn": "Sign in",
+    "skip": "Skip to content"
+  },
+  "Status": {
+    "MET": "Met",
+    "PARTIAL": "Partly met",
+    "NOT_MET": "Not met",
+    "HUMAN_VERIFICATION_REQUIRED": "Needs verification",
+    "NOT_ASSESSED": "Not assessed",
+    "NOT_APPLICABLE": "Not applicable"
+  },
+  "Readiness": {
+    "count": "{met} of {total} indicators met",
+    "meter": "Readiness",
+    "label": "Internal assessment, not DPG certification"
+  },
+  "Public": {
+    "notAssessed": "Not assessed yet",
+    "exploreTitle": "Explore projects",
+    "search": "Search",
+    "sdg": "SDG",
+    "category": "Category",
+    "readiness": "Readiness",
+    "any": "Any",
+    "apply": "Apply",
+    "categories": {
+      "OPEN_SOFTWARE": "Open software",
+      "OPEN_CONTENT": "Open content",
+      "OPEN_DATA": "Open data",
+      "OPEN_AI_MODEL": "Open AI model"
+    },
+    "readinessFilter": {
+      "50": "50% or more",
+      "78": "7 of 9 or more",
+      "100": "All 9 met",
+      "any": "Any"
+    },
+    "results": "{count, plural, =0 {No projects match} one {# project} other {# projects}}",
+    "pagination": "Pages",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "acceptedLabel": "Accepted into Pipeline",
+    "by": "By {org}",
+    "readinessTitle": "Readiness",
+    "assessedOn": "Assessed {date} against DPG Standard {version}",
+    "registryTitle": "DPG Registry status",
+    "aboutProject": "About the project",
+    "problem": "Problem",
+    "intendedUsers": "Who it is for",
+    "sdgs": "Sustainable Development Goals",
+    "links": {
+      "website": "Website",
+      "docs": "Documentation",
+      "demo": "Demo",
+      "source": "Source code"
+    }
+  },
+  "Static": {
+    "about": {
+      "title": "About Pipeline",
+      "body": "Pipeline is an open-source platform that helps open projects work toward the Digital Public Goods Standard. Owners register a project, a human reviewer accepts it into Pipeline, and an assessment shows how it measures against the nine DPG indicators.\n\nReadiness on Pipeline is an internal assessment. It is not DPG recognition or certification; only the Digital Public Goods Alliance can recognize a digital public good.\n\nGovernance: Pipeline is developed in the open. Decisions, maintainers and the contribution process are described in GOVERNANCE.md and CONTRIBUTING.md in the source repository.",
+      "note": ""
+    },
+    "privacy": {
+      "title": "Privacy",
+      "body": "Pipeline collects the account details you sign in with (name, email, avatar), the project information you submit, and the repository files needed for assessment. Secrets, keys and binary files are never read.\n\nYou can see and revoke your sessions, and request deletion of your account from your account settings.\n\nAI providers process project text for screening and assessment; secrets and contact details are removed before anything is sent.",
+      "note": "Draft text pending legal review."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "body": "By registering a project you confirm you are authorized to represent it and that the information you submit is accurate.\n\nPipeline may suspend or archive projects that break the community guidelines, with a stated reason.\n\nAssessments are advisory and provided as is.",
+      "note": "Draft text pending legal review."
+    },
+    "guidelines": {
+      "title": "Community guidelines",
+      "body": "Be respectful and constructive. Harassment, discrimination and spam are not allowed.\n\nOnly submit projects you are authorized to represent. Do not attempt to manipulate assessments or reviewers.\n\nReport problems to the maintainers listed in the repository. Moderators may suspend projects or accounts that break these guidelines.",
+      "note": "Draft text pending legal review."
+    }
+  },
+  "SignIn": {
+    "title": "Sign in to Pipeline",
+    "github": "Continue with GitHub",
+    "google": "Continue with Google",
+    "email": "Email address",
+    "sendLink": "Email me a sign-in link",
+    "sent": "Check your email for a sign-in link. It expires in 15 minutes.",
+    "error": "Sign-in failed. Try again or use another method.",
+    "terms": "By signing in you agree to the terms of use and community guidelines."
+  },
+  "Errors": {
+    "generic": "Something went wrong ({code}).",
+    "request_failed": "The request failed. Check your connection and try again.",
+    "project_revision_conflict": "This project was changed elsewhere. Reload the page to get the latest version.",
+    "project_not_editable": "This project can no longer be edited.",
+    "project_too_many_sdgs": "Choose at most five SDGs.",
+    "project_incomplete": "Fill in the missing fields before submitting.",
+    "project_attestation_required": "The owner must accept the attestation before submitting.",
+    "project_owner_only": "Only the project owner can do this.",
+    "assessment_cooldown": "Please wait a few minutes before reassessing again.",
+    "assessment_daily_quota": "You have reached today’s reassessment limit.",
+    "assessment_already_running": "An assessment is already running.",
+    "github_not_configured": "GitHub is not set up on this Pipeline instance yet.",
+    "github_no_accessible_repositories": "You don’t have access to any repository in this installation.",
+    "github_invalid_state": "This GitHub link has expired. Start again from your project.",
+    "github_repository_linked_elsewhere": "One of these repositories is already linked to another project.",
+    "invitation_not_found": "This invitation is invalid, expired or already used.",
+    "invitation_wrong_account": "This invitation was sent to a different email address. Sign in with that address.",
+    "organization_owner_required": "An organization must keep at least one owner.",
+    "organization_owner_only": "Only an owner can do this.",
+    "totp_invalid_code": "That code is not valid. Check your authenticator app’s clock and try again.",
+    "request_invalid_body": "Some fields are invalid."
+  },
+  "Account": {
+    "title": "Account",
+    "signOut": "Sign out",
+    "profile": "Profile",
+    "displayName": "Display name",
+    "bio": "Bio",
+    "timezone": "Time zone",
+    "visibility": "Public profile",
+    "showName": "Show my name",
+    "showBio": "Show my bio",
+    "save": "Save",
+    "saved": "Saved",
+    "linked": "Sign-in methods",
+    "emailOnly": "Email link only",
+    "linkedHelp": "Sign in with another provider using the same verified email to add it.",
+    "sessions": "Sessions",
+    "unknownDevice": "Unknown device",
+    "thisDevice": "This device",
+    "expires": "Expires {date}",
+    "revoke": "Sign out",
+    "revokeOthers": "Sign out of all other sessions",
+    "totp": "Two-step verification",
+    "totpOn": "An authenticator app is set up. Admin actions will ask for a code.",
+    "totpWhy": "Admin actions need a code from an authenticator app.",
+    "totpStart": "Set up authenticator app",
+    "totpAdd": "Add this key to your authenticator app, then enter the 6-digit code it shows.",
+    "totpOpenApp": "Open in authenticator app",
+    "totpCode": "Code",
+    "totpConfirm": "Confirm",
+    "deletion": "Delete account",
+    "deletionWhat": "Request deletion of your account and personal data. An administrator processes requests; projects you own may need a new owner first.",
+    "deletionNote": "Anything we should know (optional)",
+    "deletionConfirm": "I understand this cannot be undone",
+    "deletionSubmit": "Request deletion",
+    "deletionPending": "Your deletion request is being processed."
+  },
+  "Workspace": {
+    "projects": "Your projects",
+    "newProject": "Register a project",
+    "noProjects": "You have no projects yet.",
+    "orgs": "Organizations",
+    "newOrg": "New organization",
+    "noOrgs": "You are not in any organization.",
+    "roles": {
+      "OWNER": "Owner",
+      "MAINTAINER": "Maintainer",
+      "COLLABORATOR": "Collaborator"
+    },
+    "orgRoles": {
+      "OWNER": "Owner",
+      "ADMIN": "Admin",
+      "MEMBER": "Member",
+      "FUNDING_APPROVER": "Funding approver"
+    },
+    "newProjectHelp": "Start with a name. You can save a draft and finish later.",
+    "projectName": "Project name",
+    "owner": "Owner",
+    "ownerMe": "Me",
+    "createDraft": "Create draft"
+  },
+  "Project": {
+    "changesRequested": "A reviewer asked for changes",
+    "inReview": "In review",
+    "inReviewHelp": "Your project is being screened and reviewed. You will get an email when there is a decision.",
+    "rejected": "Not accepted into Pipeline",
+    "repositories": "Repositories",
+    "members": "Members",
+    "history": "Review history",
+    "decision": {
+      "APPROVE": "Accept",
+      "REQUEST_CHANGES": "Request changes",
+      "REJECT": "Reject",
+      "ESCALATE": "Escalate"
+    },
+    "roles": {
+      "OWNER": "Owner",
+      "MAINTAINER": "Maintainer",
+      "COLLABORATOR": "Collaborator"
+    },
+    "roleFor": "Role for {name}",
+    "remove": "Remove",
+    "revoke": "Revoke",
+    "invited": "Invited {email} as {role}",
+    "inviteEmail": "Invite by email",
+    "role": "Role",
+    "invite": "Invite",
+    "inviteSent": "Invitation sent",
+    "noRepos": "No repository connected.",
+    "primary": "Primary",
+    "healthy": "Connected",
+    "unhealthy": "Disconnected ({reason}); not scanned",
+    "sync": "Sync now",
+    "unlink": "Unlink",
+    "connectGitHub": "Connect GitHub"
+  },
+  "Wizard": {
+    "title": "Project details",
+    "steps": {
+      "basics": "Basics",
+      "purpose": "Purpose and SDGs",
+      "repository": "Repository",
+      "attestation": "Attestation",
+      "review": "Review and submit"
+    },
+    "saving": "Saving…",
+    "saved": "All changes saved",
+    "name": "Name",
+    "summary": "One-line summary",
+    "category": "Category",
+    "maturity": "Maturity",
+    "license": "License",
+    "links": "Links",
+    "linkLabels": {
+      "website": "Website",
+      "source": "Source code",
+      "docs": "Documentation",
+      "demo": "Demo"
+    },
+    "categories": {
+      "OPEN_SOFTWARE": "Open software",
+      "OPEN_CONTENT": "Open content",
+      "OPEN_DATA": "Open data",
+      "OPEN_AI_MODEL": "Open AI model"
+    },
+    "maturities": {
+      "IDEA": "Idea",
+      "PROTOTYPE": "Prototype",
+      "PILOT": "Pilot",
+      "PRODUCTION": "In production",
+      "SCALING": "Scaling"
+    },
+    "problem": "What problem does it solve?",
+    "intendedUsers": "Who is it for?",
+    "sdgs": "Sustainable Development Goals",
+    "sdgsHelp": "Pick up to five goals your project most directly advances.",
+    "sdgRationale": "How does it advance {sdg}?",
+    "repositoryHelp": "Optional for a draft. Connecting GitHub lets Pipeline check your repository after acceptance.",
+    "agree": "I confirm the statement above",
+    "attest": "Accept attestation",
+    "attested": "Attestation accepted.",
+    "ownerAttests": "The project owner accepts the attestation.",
+    "missingTitle": "Before you can submit:",
+    "missing": {
+      "summary": "Add a summary",
+      "problem": "Describe the problem",
+      "category": "Choose a category",
+      "sdgs": "Select at least one SDG",
+      "attestation": "Accept the attestation"
+    },
+    "ready": "Everything is in place. Submit when ready.",
+    "submit": "Submit for review",
+    "ownerSubmits": "Only the owner can submit.",
+    "back": "Back",
+    "next": "Next"
+  },
+  "Dashboard": {
+    "overview": "Overview",
+    "firstRunning": "The first assessment is running…",
+    "notAssessed": "Not assessed yet",
+    "assessedOn": "Assessed {date} · DPG Standard {version}",
+    "stale": "A repository is disconnected: results may be stale.",
+    "aiUnavailable": "AI checks were unavailable for this run; those rules show as not assessed.",
+    "lastFailed": "The last assessment failed. Try reassessing.",
+    "compare": "Previous run: {before}% → now {after}%",
+    "indicators": "Indicators",
+    "noIndicators": "Indicator results will appear after the first assessment.",
+    "changedFrom": "was {status}",
+    "optional": "optional",
+    "status": {
+      "MET": "Met",
+      "PARTIAL": "Partly met",
+      "NOT_MET": "Not met",
+      "HUMAN_VERIFICATION_REQUIRED": "Needs verification",
+      "NOT_ASSESSED": "Not assessed",
+      "NOT_APPLICABLE": "Not applicable"
+    },
+    "validity": {
+      "STALE": "stale",
+      "SUPERSEDED": "superseded",
+      "INVALIDATED": "no longer present"
+    },
+    "gaps": "Missing: {items}",
+    "override": "Reviewer override: {rationale}",
+    "attestations": "Attestations",
+    "attestationsHelp": "Some indicators need your statement. A reviewer verifies answers before they count.",
+    "saveAnswer": "Save",
+    "verified": "Verified",
+    "awaitingVerification": "Awaiting verification",
+    "runs": "Assessment history",
+    "runDate": "Date",
+    "runTrigger": "Trigger",
+    "runStatus": "Status",
+    "runReadiness": "Readiness",
+    "current": "current",
+    "runStatuses": {
+      "QUEUED": "Queued",
+      "RUNNING": "Running",
+      "COMPLETED": "Completed",
+      "FAILED": "Failed"
+    },
+    "reassess": "Reassess",
+    "running": "Assessment running…",
+    "cooldown": "Available again in {minutes} min",
+    "comingSoon": "Coming in a later phase",
+    "soon": {
+      "tasks": "Tasks",
+      "contributors": "Contributors",
+      "funding": "Funding",
+      "application": "DPG application"
+    }
+  },
+  "GitHubSetup": {
+    "title": "Connect GitHub",
+    "missing": "This page is opened by GitHub after installing the Pipeline app. Start from your project’s Repositories section.",
+    "checking": "Checking your access…",
+    "pick": "Choose the repositories to link to your project.",
+    "private": "private",
+    "primary": "Primary",
+    "link": "Link repositories"
+  },
+  "Orgs": {
+    "new": "New organization",
+    "name": "Name",
+    "type": "Type",
+    "website": "Website",
+    "description": "Description",
+    "create": "Create",
+    "save": "Save",
+    "settings": "Settings",
+    "members": "Members",
+    "types": {
+      "NGO": "NGO",
+      "GOVERNMENT": "Government",
+      "COMPANY": "Company",
+      "ACADEMIC": "Academic",
+      "FUNDER": "Funder",
+      "OTHER": "Other"
+    },
+    "verification": {
+      "UNVERIFIED": "Unverified",
+      "PENDING": "Verification pending",
+      "VERIFIED": "Verified",
+      "REJECTED": "Verification rejected"
+    },
+    "roles": {
+      "OWNER": "Owner",
+      "ADMIN": "Admin",
+      "MEMBER": "Member",
+      "FUNDING_APPROVER": "Funding approver"
+    },
+    "roleFor": "Role for {name}",
+    "transfer": "Make owner",
+    "leave": "Leave",
+    "remove": "Remove",
+    "invited": "Invited {email} as {role}",
+    "transferPending": "new owner (pending)",
+    "revoke": "Revoke",
+    "inviteEmail": "Invite by email",
+    "role": "Role",
+    "invite": "Invite"
+  },
+  "Invitation": {
+    "title": "Invitation",
+    "help": "Accept to join. You must be signed in with the email address the invitation was sent to.",
+    "accept": "Accept invitation"
+  },
+  "Audit": {
+    "title": "Audit log",
+    "filters": {
+      "action": "Action starts with",
+      "targetType": "Target type",
+      "targetId": "Target id",
+      "actorUserId": "Actor user id"
+    },
+    "apply": "Filter",
+    "when": "When",
+    "actor": "Actor",
+    "action": "Action",
+    "target": "Target",
+    "reason": "Reason",
+    "older": "Older entries"
   }
 }

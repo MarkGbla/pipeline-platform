@@ -55,6 +55,15 @@ const heartbeat = setInterval(() => {
     .catch((err: unknown) => logger.warn({ err }, 'heartbeat failed'));
 }, 10_000);
 
+// shortcut: an in-process timer, so each worker replica reconciles; harmless because resyncs dedupe per repo per day. Move to a BullMQ job scheduler when running several replicas.
+const RECONCILE_MS = 6 * 3600 * 1000;
+const reconcile = setInterval(() => {
+  c.services.github
+    .reconcile()
+    .then((r) => logger.info(r, 'github reconciled'))
+    .catch((err: unknown) => logger.error({ err }, 'github reconcile failed'));
+}, RECONCILE_MS);
+
 let stopping = false;
 async function shutdown(signal: string) {
   if (stopping) return;
@@ -65,6 +74,7 @@ async function shutdown(signal: string) {
     process.exit(1);
   }, 30_000);
   clearInterval(heartbeat);
+  clearInterval(reconcile);
   await stopRelay();
   await worker.close(); // waits for active jobs to finish
   await c.close();

@@ -230,6 +230,9 @@ importers:
       '@pipeline/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@pipeline/dpg-standard':
+        specifier: workspace:*
+        version: link:../../packages/dpg-standard
       '@pipeline/integrations':
         specifier: workspace:*
         version: link:../../packages/integrations
@@ -420,10 +423,16 @@ importers:
       '@pipeline/db':
         specifier: workspace:*
         version: link:../db
+      '@pipeline/dpg-standard':
+        specifier: workspace:*
+        version: link:../dpg-standard
     devDependencies:
       '@pipeline/config':
         specifier: workspace:*
         version: link:../config
+      '@testcontainers/postgresql':
+        specifier: 12.2.2
+        version: 12.2.2(bare-buffer@3.7.4)
 
   packages/dpg-standard:
     dependencies:

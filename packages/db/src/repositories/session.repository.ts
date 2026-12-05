@@ -1,9 +1,41 @@
 import type { DbClient } from '../client';
 
+const DAY = 24 * 3600 * 1000;
+
 export function createSessionRepository(db: DbClient) {
   return {
+    /** The API's session lookup: one query for session, user status and roles. */
+    findActive: (sessionToken: string, now: Date) =>
+      db.session.findFirst({
+        where: { sessionToken, expires: { gt: now } },
+        select: {
+          id: true,
+          expires: true,
+          elevatedUntil: true,
+          user: { select: { id: true, status: true, platformRoles: true } },
+        },
+      }),
+    /** Sliding expiry, matching Auth.js `updateAge` (1 day) and `maxAge`. */
+    touch: (id: string, expires: Date, now: Date, maxAgeMs: number) =>
+      expires.getTime() - now.getTime() < maxAgeMs - DAY
+        ? db.session.update({
+            where: { id },
+            data: { expires: new Date(now.getTime() + maxAgeMs) },
+            select: { id: true },
+          })
+        : null,
+    listForUser: (userId: string) =>
+      db.session.findMany({
+        where: { userId },
+        select: { id: true, createdAt: true, expires: true, userAgent: true, elevatedUntil: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+    deleteForUser: async (userId: string, id: string) =>
+      (await db.session.deleteMany({ where: { id, userId } })).count,
     /** Server-side revocation: deleting the rows invalidates the cookies immediately (database sessions). */
     deleteAllForUser: async (userId: string) => (await db.session.deleteMany({ where: { userId } })).count,
+    setElevatedUntil: (id: string, until: Date | null) =>
+      db.session.update({ where: { id }, data: { elevatedUntil: until }, select: { id: true } }),
   };
 }
 export type SessionRepository = ReturnType<typeof createSessionRepository>;

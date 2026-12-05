@@ -12,23 +12,34 @@ datasource db {
 
 enum PlatformRole {
   ADMIN
-  REVIEWER
+  MODERATOR
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_DELETION
 }
 
 // ---------- Auth.js (Prisma adapter schema, database sessions) ----------
 
 model User {
-  id            String         @id @default(uuid(7)) @db.Uuid
-  name          String?
-  email         String?        @unique
-  emailVerified DateTime?
-  image         String?
-  platformRoles PlatformRole[] @default([])
-  revision      Int            @default(0)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  accounts      Account[]
-  sessions      Session[]
+  id                 String              @id @default(uuid(7)) @db.Uuid
+  name               String?
+  email              String?             @unique
+  emailVerified      DateTime?
+  image              String?
+  platformRoles      PlatformRole[]      @default([])
+  status             UserStatus          @default(ACTIVE)
+  revision           Int                 @default(0)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  accounts           Account[]
+  sessions           Session[]
+  profile            UserProfile?
+  totp               TotpCredential?
+  memberships        Membership[]
+  projectMemberships ProjectMembership[]
 }
 
 model Account {
@@ -53,13 +64,16 @@ model Account {
 }
 
 model Session {
-  id           String   @id @default(uuid(7)) @db.Uuid
-  sessionToken String   @unique
-  userId       String   @db.Uuid
-  expires      DateTime
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id            String    @id @default(uuid(7)) @db.Uuid
+  sessionToken  String    @unique
+  userId        String    @db.Uuid
+  expires       DateTime
+  /// Admin step-up (TOTP) is valid until this time. Server-set only.
+  elevatedUntil DateTime?
+  userAgent     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -70,6 +84,379 @@ model VerificationToken {
   expires    DateTime
 
   @@id([identifier, token])
+}
+
+// ---------- Identity (P1.1) ----------
+
+model UserProfile {
+  userId      String   @id @db.Uuid
+  displayName String?
+  avatarUrl   String?
+  bio         String?
+  locale      String   @default("en")
+  timezone    String   @default("UTC")
+  /// Field-level publication: nothing is public unless the user turns it on.
+  showName    Boolean  @default(false)
+  showAvatar  Boolean  @default(false)
+  showBio     Boolean  @default(false)
+  revision    Int      @default(0)
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// TOTP second factor for platform admins. The secret is encrypted at rest (AES-256-GCM, key from env).
+model TotpCredential {
+  userId          String    @id @db.Uuid
+  secretEncrypted String
+  confirmedAt     DateTime?
+  lastUsedStep    BigInt?
+  createdAt       DateTime  @default(now())
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum DataRequestType {
+  DELETION
+  EXPORT
+}
+
+enum DataRequestStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+/// Privacy requests, handled in P4.3.
+model DataRequest {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  userId      String            @db.Uuid
+  type        DataRequestType
+  status      DataRequestStatus @default(OPEN)
+  note        String?
+  createdAt   DateTime          @default(now())
+  completedAt DateTime?
+
+  @@index([userId])
+  @@index([status, createdAt])
+}
+
+/// Time-boxed, reasoned admin access to a private record (P1.2). Creating one is audited.
+model AdminAccessGrant {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  adminUserId String   @db.Uuid
+  targetType  String
+  targetId    String   @db.Uuid
+  reason      String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([adminUserId, targetType, targetId, expiresAt])
+}
+
+// ---------- Organizations (P1.3) ----------
+
+enum OrganizationType {
+  NGO
+  GOVERNMENT
+  COMPANY
+  ACADEMIC
+  FUNDER
+  OTHER
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum OrgRole {
+  OWNER
+  ADMIN
+  MEMBER
+  FUNDING_APPROVER
+}
+
+model Organization {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  slug               String             @unique
+  name               String
+  type               OrganizationType
+  website            String?
+  description        String?
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  revision           Int                @default(0)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  memberships        Membership[]
+  projects           Project[]
+}
+
+model Membership {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  orgId     String       @db.Uuid
+  userId    String       @db.Uuid
+  role      OrgRole
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, userId])
+  @@index([userId])
+}
+
+enum InvitationTarget {
+  ORGANIZATION
+  PROJECT
+}
+
+/// Invitations to an organization or a project. Only the token hash is stored.
+model Invitation {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  targetType  InvitationTarget
+  targetId    String           @db.Uuid
+  email       String
+  role        String
+  tokenHash   String           @unique
+  invitedById String           @db.Uuid
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  acceptedBy  String?          @db.Uuid
+  revokedAt   DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@index([targetType, targetId])
+}
+
+// ---------- Projects (P1.4) ----------
+
+enum ProjectState {
+  DRAFT
+  SUBMITTED
+  SCREENING
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  SUSPENDED
+  ARCHIVED
+}
+
+enum ProjectVisibility {
+  PUBLIC
+  UNLISTED
+}
+
+/// DPG Standard solution categories.
+enum ProjectCategory {
+  OPEN_SOFTWARE
+  OPEN_CONTENT
+  OPEN_DATA
+  OPEN_AI_MODEL
+}
+
+enum ProjectMaturity {
+  IDEA
+  PROTOTYPE
+  PILOT
+  PRODUCTION
+  SCALING
+}
+
+enum ProjectRole {
+  OWNER
+  MAINTAINER
+  COLLABORATOR
+}
+
+model Project {
+  id                 String                   @id @default(uuid(7)) @db.Uuid
+  slug               String                   @unique
+  name               String
+  summary            String?
+  problem            String?
+  intendedUsers      String?
+  category           ProjectCategory?
+  maturity           ProjectMaturity?
+  license            String?
+  /// { website?, docs?, demo?, source? }
+  links              Json                     @default("{}")
+  /// { email?: boolean, githubIssues?: boolean }
+  contactPreferences Json                     @default("{}")
+  state              ProjectState             @default(DRAFT)
+  visibility         ProjectVisibility        @default(PUBLIC)
+  ownerUserId        String?                  @db.Uuid
+  ownerOrgId         String?                  @db.Uuid
+  sponsorshipEnabled Boolean                  @default(false)
+  revision           Int                      @default(0)
+  submittedAt        DateTime?
+  approvedAt         DateTime?
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+  ownerOrg           Organization?            @relation(fields: [ownerOrgId], references: [id])
+  members            ProjectMembership[]
+  sdgs               ProjectSdg[]
+  attestations       OwnerAttestation[]
+  screeningReports   ScreeningReport[]
+  admissionReviews   AdmissionReview[]
+  repositories       Repository[]
+  assessmentRuns     AssessmentRun[]
+  evidence           Evidence[]
+  attestationAnswers AttestationAnswer[]
+  overrides          HumanOverride[]
+  /// Generated column (see migration 20261205010000): weighted tsvector over name, summary and problem.
+  searchVector       Unsupported("tsvector")?
+
+  @@index([state, visibility])
+  @@index([searchVector], map: "Project_searchVector_idx", type: Gin)
+  @@index([ownerUserId])
+  @@index([ownerOrgId])
+}
+
+model ProjectMembership {
+  id        String      @id @default(uuid(7)) @db.Uuid
+  projectId String      @db.Uuid
+  userId    String      @db.Uuid
+  role      ProjectRole
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model ProjectSdg {
+  projectId String  @db.Uuid
+  sdgId     Int
+  /// The owner's explanation of how the project advances this goal.
+  rationale String?
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sdg       Sdg     @relation(fields: [sdgId], references: [id])
+
+  @@id([projectId, sdgId])
+}
+
+/// The owner's attestation at submission. Never deleted (no cascade): it is evidence.
+model OwnerAttestation {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  projectId   String   @db.Uuid
+  userId      String   @db.Uuid
+  textVersion String
+  acceptedAt  DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([projectId])
+}
+
+// ---------- GitHub (P1.6) ----------
+
+model GitHubInstallation {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  installationId BigInt       @unique
+  accountLogin   String
+  accountType    String
+  suspendedAt    DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  repositories   Repository[]
+}
+
+enum ConnectionHealth {
+  HEALTHY
+  UNHEALTHY
+}
+
+/// A GitHub repository linked to a project. Unhealthy repositories are never scanned.
+model Repository {
+  id                  String                @id @default(uuid(7)) @db.Uuid
+  githubRepoId        BigInt                @unique
+  installationRowId   String                @db.Uuid
+  projectId           String                @db.Uuid
+  fullName            String
+  defaultBranch       String
+  private             Boolean               @default(false)
+  isPrimary           Boolean               @default(false)
+  lastSyncedCommitSha String?
+  lastSyncedAt        DateTime?
+  connectionHealth    ConnectionHealth      @default(HEALTHY)
+  healthReason        String?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  installation        GitHubInstallation    @relation(fields: [installationRowId], references: [id])
+  project             Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  inventory           RepositoryInventory[]
+
+  @@index([projectId])
+  @@index([installationRowId])
+}
+
+/// Bounded snapshot of the files that matter for assessment. Text content only for small allowlisted files.
+model RepositoryInventory {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  repositoryId   String     @db.Uuid
+  path           String
+  sha            String
+  size           Int
+  classification String
+  content        String?
+  lastSeenCommit String
+  updatedAt      DateTime   @updatedAt
+  repository     Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@unique([repositoryId, path])
+}
+
+// ---------- Admission (P1.5) ----------
+
+enum ScreeningStatus {
+  COMPLETED
+  UNAVAILABLE
+}
+
+model ScreeningReport {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  projectId       String            @db.Uuid
+  projectRevision Int
+  status          ScreeningStatus
+  /// Structured eligibility findings (P1.7 schema); null when unavailable.
+  findings        Json?
+  harmConcern     Boolean           @default(false)
+  agentRunId      String?           @db.Uuid
+  error           String?
+  createdAt       DateTime          @default(now())
+  project         Project           @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  reviews         AdmissionReview[]
+
+  @@index([projectId, createdAt])
+}
+
+enum AdmissionDecision {
+  APPROVE
+  REJECT
+  REQUEST_CHANGES
+  ESCALATE
+}
+
+/// Full review history; resubmissions add rows, nothing is overwritten.
+model AdmissionReview {
+  id                String            @id @default(uuid(7)) @db.Uuid
+  projectId         String            @db.Uuid
+  screeningReportId String?           @db.Uuid
+  reviewerId        String            @db.Uuid
+  decision          AdmissionDecision
+  rationale         String?
+  /// The project as the reviewer saw it.
+  evidenceSnapshot  Json
+  createdAt         DateTime          @default(now())
+  project           Project           @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  screeningReport   ScreeningReport?  @relation(fields: [screeningReportId], references: [id])
+
+  @@index([projectId, createdAt])
 }
 
 // ---------- Platform infrastructure ----------
@@ -168,12 +555,12 @@ model JobRecord {
 
 /// One model call made by an agent: who triggered it, what it cost, how long it took. Private.
 model AgentRun {
-  id            String    @id @default(uuid(7)) @db.Uuid
+  id            String   @id @default(uuid(7)) @db.Uuid
   agentName     String
   workflowId    String?
   workflowRunId String?
-  jobId         String?   @db.Uuid
-  projectId     String?   @db.Uuid
+  jobId         String?  @db.Uuid
+  projectId     String?  @db.Uuid
   trigger       String
   provider      String
   model         String
@@ -183,16 +570,181 @@ model AgentRun {
   status        String
   error         String?
   correlationId String?
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime @default(now())
 
   @@index([jobId])
   @@index([projectId, createdAt])
 }
 
 model Sdg {
-  id        Int      @id
-  code      String   @unique
+  id        Int          @id
+  code      String       @unique
   title     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  projects  ProjectSdg[]
+}
+
+// ---------- Assessment (P1.9) ----------
+
+enum AssessmentRunStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum AssessmentStatus {
+  NOT_ASSESSED
+  NOT_MET
+  PARTIAL
+  MET
+  HUMAN_VERIFICATION_REQUIRED
+}
+
+enum Applicability {
+  APPLICABLE
+  NOT_APPLICABLE
+}
+
+enum EvidenceSource {
+  REPO_FILE
+  ATTESTATION
+  MANUAL_UPLOAD
+  URL
+  GITHUB_ACTIVITY
+  PROJECT_PROFILE
+}
+
+enum EvidenceVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum EvidenceValidity {
+  CURRENT
+  STALE
+  SUPERSEDED
+  INVALIDATED
+}
+
+model AssessmentRun {
+  id              String              @id @default(uuid(7)) @db.Uuid
+  projectId       String              @db.Uuid
+  standardVersion String
+  assessorVersion String
+  commitSha       String?
+  trigger         String
+  status          AssessmentRunStatus @default(QUEUED)
+  isCurrent       Boolean             @default(false)
+  metCount        Int?
+  readiness       Int?
+  aiAvailable     Boolean?
+  error           String?
+  createdAt       DateTime            @default(now())
+  startedAt       DateTime?
+  completedAt     DateTime?
+  project         Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  indicators      IndicatorResult[]
+  rules           RuleResult[]
+
+  @@index([projectId, createdAt])
+  @@index([projectId, isCurrent])
+}
+
+model IndicatorResult {
+  id                     String           @id @default(uuid(7)) @db.Uuid
+  runId                  String           @db.Uuid
+  indicator              String
+  status                 AssessmentStatus
+  applicability          Applicability    @default(APPLICABLE)
+  applicabilityRationale String?
+  isMetCounted           Boolean          @default(false)
+  run                    AssessmentRun    @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, indicator])
+}
+
+model RuleResult {
+  id                     String               @id @default(uuid(7)) @db.Uuid
+  runId                  String               @db.Uuid
+  ruleId                 String
+  indicator              String
+  ruleType               String
+  mandatory              Boolean
+  status                 AssessmentStatus
+  applicability          Applicability        @default(APPLICABLE)
+  applicabilityRationale String?
+  confidence             String?
+  findings               String?
+  gaps                   String[]
+  recommendedActions     String[]
+  evidenceFingerprint    String
+  overrideId             String?              @db.Uuid
+  run                    AssessmentRun        @relation(fields: [runId], references: [id], onDelete: Cascade)
+  evidence               RuleResultEvidence[]
+
+  @@unique([runId, ruleId])
+}
+
+model Evidence {
+  id          String               @id @default(uuid(7)) @db.Uuid
+  projectId   String               @db.Uuid
+  sourceType  EvidenceSource
+  ref         String
+  commitSha   String?
+  path        String?
+  lineStart   Int?
+  lineEnd     Int?
+  sha         String?
+  excerpt     String?
+  visibility  EvidenceVisibility   @default(PUBLIC)
+  validity    EvidenceValidity     @default(CURRENT)
+  capturedAt  DateTime             @default(now())
+  project     Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  ruleResults RuleResultEvidence[]
+
+  @@index([projectId, validity])
+  @@index([projectId, ref])
+}
+
+model RuleResultEvidence {
+  ruleResultId String     @db.Uuid
+  evidenceId   String     @db.Uuid
+  ruleResult   RuleResult @relation(fields: [ruleResultId], references: [id], onDelete: Cascade)
+  evidence     Evidence   @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+
+  @@id([ruleResultId, evidenceId])
+}
+
+/// A reviewer's override of one rule. Carried into later runs while the rule's evidence is unchanged; otherwise challenged.
+model HumanOverride {
+  id                  String           @id @default(uuid(7)) @db.Uuid
+  projectId           String           @db.Uuid
+  ruleId              String
+  status              AssessmentStatus
+  rationale           String
+  evidenceIds         String[]
+  evidenceFingerprint String
+  actorUserId         String           @db.Uuid
+  challengedByRunId   String?          @db.Uuid
+  createdAt           DateTime         @default(now())
+  project             Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, ruleId])
+}
+
+/// Owner answers to standard questions (attestations); verified by an admin where the standard needs it.
+model AttestationAnswer {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  projectId    String    @db.Uuid
+  questionId   String
+  value        Json
+  answeredById String    @db.Uuid
+  answeredAt   DateTime  @default(now())
+  verifiedById String?   @db.Uuid
+  verifiedAt   DateTime?
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, questionId])
 }

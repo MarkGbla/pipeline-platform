@@ -1,0 +1,43 @@
+/** Every agent the platform can run, with its model tier and budget. Agents not listed here cannot run. */
+export const AGENT_REGISTRY = {
+  summarizer: {
+    purpose: 'Demo summary workflow (P0.6)',
+    tier: 'fast',
+    maxOutputTokens: 1000,
+    timeoutMs: 60_000,
+  },
+  'compliance-eligibility': {
+    purpose: 'Eligibility screening of submitted projects (P1.5). Advisory only; never decides admission.',
+    tier: 'reasoning',
+    maxOutputTokens: 4000,
+    timeoutMs: 120_000,
+  },
+  'compliance-assessment': {
+    purpose:
+      'Interprets evidence for ai_interpretation rules of the DPG Standard (P1.9). Must cite evidence refs.',
+    tier: 'reasoning',
+    maxOutputTokens: 8000,
+    timeoutMs: 180_000,
+  },
+} as const satisfies Record<
+  string,
+  { purpose: string; tier: 'fast' | 'reasoning'; maxOutputTokens: number; timeoutMs: number }
+>;
+export type AgentName = keyof typeof AGENT_REGISTRY;
+
+/** Kill switch: AI can be turned off globally or per agent (env, read at start-up). */
+export type AiSwitch = { enabled: boolean; disabledAgents: string[] };
+export const parseAiSwitch = (env: Record<string, string | undefined>): AiSwitch => ({
+  enabled: (env.AI_ENABLED ?? 'true').toLowerCase() !== 'false',
+  disabledAgents: (env.AI_DISABLED_AGENTS ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+});
+export const agentEnabled = (s: AiSwitch, name: AgentName) => s.enabled && !s.disabledAgents.includes(name);
+
+export class AgentDisabledError extends Error {
+  constructor(name: string) {
+    super(`agent "${name}" is turned off`);
+  }
+}

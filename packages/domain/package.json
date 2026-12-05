@@ -12,9 +12,11 @@
   },
   "dependencies": {
     "@pipeline/contracts": "workspace:*",
-    "@pipeline/db": "workspace:*"
+    "@pipeline/db": "workspace:*",
+    "@pipeline/dpg-standard": "workspace:*"
   },
   "devDependencies": {
-    "@pipeline/config": "workspace:*"
+    "@pipeline/config": "workspace:*",
+    "@testcontainers/postgresql": "12.2.2"
   }
 }

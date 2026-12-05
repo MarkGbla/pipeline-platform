@@ -11,6 +11,7 @@ Secrets never go in the repository, in queue payloads (jobs carry only ids), in 
 | `MIGRATE_DATABASE_URL` (migrator role) | | | ✓ |
 | `REDIS_URL` | ✓ | ✓ | |
 | `AUTH_SECRET` | ✓ | | |
+| `ENCRYPTION_KEY` (TOTP secrets at rest) | ✓ | | |
 | `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET`, `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | ✓ | | |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN` | ✓ (magic links) | ✓ | |
 | `S3_*` (R2 access key, scoped to one bucket) | ✓ | ✓ | |

@@ -8,9 +8,18 @@ import { App, Octokit, RequestError } from 'octokit';
 export function createGitHubAppClient(cfg: {
   appId: string;
   privateKey: string;
+  /** OAuth credentials of the GitHub App, used only to verify the installing user's access. */
+  clientId?: string;
+  clientSecret?: string;
   baseUrl?: string;
+  /** github.com for the OAuth code exchange; overridable for tests and GHES. */
+  oauthBaseUrl?: string;
   fetch?: typeof fetch;
 }): GitHubClient {
+  const doFetch = cfg.fetch ?? fetch;
+  const apiBase = cfg.baseUrl ?? 'https://api.github.com';
+  const [ownerOf, repoOf] = [(f: string) => f.split('/')[0]!, (f: string) => f.split('/')[1]!];
+  const notFound = (e: unknown) => e instanceof RequestError && (e.status === 404 || e.status === 403);
   const MaxRetries = 2;
   const ThrottledOctokit = Octokit.defaults({
     ...(cfg.baseUrl ? { baseUrl: cfg.baseUrl } : {}),
@@ -37,6 +46,88 @@ export function createGitHubAppClient(cfg: {
         private: r.private,
         htmlUrl: r.html_url,
       }));
+    },
+    async getInstallation(installationId) {
+      try {
+        const { data } = await app.octokit.rest.apps.getInstallation({ installation_id: installationId });
+        const account = data.account as { login?: string; slug?: string; type?: string } | null;
+        return {
+          id: Number(data.id),
+          accountLogin: account?.login ?? account?.slug ?? 'unknown',
+          accountType: account?.type ?? 'Organization',
+          suspended: !!data.suspended_at,
+        };
+      } catch (e) {
+        if (notFound(e)) return null;
+        throw e;
+      }
+    },
+    async getRepository(installationId, fullName) {
+      const octokit = await app.getInstallationOctokit(installationId);
+      try {
+        const { data: r } = await octokit.rest.repos.get({
+          owner: ownerOf(fullName),
+          repo: repoOf(fullName),
+        });
+        const { data: branch } = await octokit.rest.repos
+          .getBranch({ owner: ownerOf(fullName), repo: repoOf(fullName), branch: r.default_branch })
+          .catch((e) => {
+            if (notFound(e)) return { data: null };
+            throw e;
+          });
+        return {
+          id: Number(r.id),
+          fullName: r.full_name,
+          defaultBranch: r.default_branch,
+          private: r.private,
+          htmlUrl: r.html_url,
+          headSha: branch?.commit.sha ?? null,
+        };
+      } catch (e) {
+        if (notFound(e)) return null;
+        throw e;
+      }
+    },
+    async getTree(installationId, fullName, ref) {
+      const octokit = await app.getInstallationOctokit(installationId);
+      const { data } = await octokit.rest.git.getTree({
+        owner: ownerOf(fullName),
+        repo: repoOf(fullName),
+        tree_sha: ref,
+        recursive: 'true',
+      });
+      return {
+        truncated: data.truncated,
+        entries: data.tree
+          .filter((t) => t.type === 'blob' && t.path && t.sha)
+          .map((t) => ({ path: t.path!, sha: t.sha!, size: t.size ?? 0 })),
+      };
+    },
+    async userAccessibleRepositoryIds(code, installationId) {
+      if (!cfg.clientId || !cfg.clientSecret)
+        throw new Error('GitHub App OAuth client id/secret are not configured');
+      const tokenRes = await doFetch(`${cfg.oauthBaseUrl ?? 'https://github.com'}/login/oauth/access_token`, {
+        method: 'POST',
+        headers: { accept: 'application/json', 'content-type': 'application/json' },
+        body: JSON.stringify({ client_id: cfg.clientId, client_secret: cfg.clientSecret, code }),
+      });
+      const { access_token: token } = (await tokenRes.json()) as { access_token?: string };
+      if (!token) return [];
+      const ids: number[] = [];
+      for (let page = 1; page <= 10; page++) {
+        const res = await doFetch(
+          `${apiBase}/user/installations/${installationId}/repositories?per_page=100&page=${page}`,
+          {
+            headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' },
+          },
+        );
+        if (res.status === 404 || res.status === 403) return [];
+        if (!res.ok) throw new Error(`GitHub user installation check failed: ${res.status}`);
+        const body = (await res.json()) as { repositories: { id: number }[] };
+        ids.push(...body.repositories.map((r) => Number(r.id)));
+        if (body.repositories.length < 100) break;
+      }
+      return ids; // the user token goes out of scope here and is never stored
     },
     async getFileContent({ installationId, owner, repo, path, ref }) {
       const octokit = await app.getInstallationOctokit(installationId);

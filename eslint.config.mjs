@@ -40,6 +40,8 @@ export default tseslint.config(
       ],
     },
   },
+  // Service integration tests start containers and run migrations, which needs the environment.
+  { files: ['packages/domain/test/**'], rules: { 'no-restricted-globals': 'off' } },
   {
     // Entry points and agents call services, never repositories. Only the composition roots touch @pipeline/db.
     files: ['apps/**', 'packages/agents/**'],
