@@ -60,12 +60,18 @@ export function ProjectShowcase({
   const cur = order[i];
   const alt = (m: Media) => m.alt;
 
-  const thumb = (m: Media, className: string, sizes: { w: number; h: number }) => (
+  const thumb = (
+    m: Media,
+    className: string,
+    sizes: { w: number; h: number },
+    style?: React.CSSProperties,
+  ) => (
     <button
       type="button"
       onClick={() => open(m)}
       aria-label={`${labels.open}: ${alt(m)}`}
       className={`group block w-full cursor-zoom-in overflow-hidden ${className}`}
+      style={style}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- served (re-encoded, sized) by our own route */}
       <img
@@ -75,7 +81,7 @@ export function ProjectShowcase({
         height={sizes.h}
         loading="lazy"
         decoding="async"
-        className="h-full w-full object-cover transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-[1.02]"
+        className="h-full w-full object-cover object-top transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-[1.02]"
       />
     </button>
   );
@@ -145,7 +151,14 @@ export function ProjectShowcase({
               >
                 <figure>
                   <div className="rounded-[1.75rem] border border-[#333] bg-[#111] p-1.5 shadow-[inset_0_0_0_1px_#000]">
-                    {thumb(m, 'aspect-[9/19.5] rounded-[1.35rem] bg-black', { w: m.width, h: m.height })}
+                    {/* Follow the screen's own shape (keypad phones are 3:4), from 4:3 up to a tall smartphone;
+                        only longer captures are cropped, from the top. */}
+                    {thumb(
+                      m,
+                      'rounded-[1.35rem] bg-black',
+                      { w: m.width, h: m.height },
+                      { aspectRatio: `1 / ${Math.min(Math.max(m.height / m.width, 0.75), 19.5 / 9)}` },
+                    )}
                   </div>
                   {m.caption && (
                     <figcaption className="mt-2 text-center text-xs text-muted-foreground">
