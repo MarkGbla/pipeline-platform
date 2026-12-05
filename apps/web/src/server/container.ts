@@ -4,6 +4,7 @@ import {
   createAccessService,
   createAdmissionService,
   createAssessmentService,
+  createTaskService,
   createPublicDiscoveryService,
   createInvitationService,
   createProjectService,
@@ -77,6 +78,7 @@ function build() {
       github,
       // No interpreter or sync here: runs execute in the worker.
       assessment: createAssessmentService({ uow, clock }),
+      tasks: createTaskService({ uow, clock }),
       publicDiscovery: createPublicDiscoveryService({ uow }),
     },
   };

@@ -1,4 +1,5 @@
 import { ANONYMOUS, DomainError } from '@pipeline/domain';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
@@ -38,6 +39,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <header>
         <p className="text-sm text-muted-foreground">{ts(project.state)}</p>
         <h1 className="text-2xl font-semibold">{project.name}</h1>
+        {(project.state === 'APPROVED' || project.state === 'SUSPENDED') && (
+          <Link href={`/workspace/projects/${id}/roadmap`} className="text-sm font-medium underline">
+            {t('roadmap')}
+          </Link>
+        )}
       </header>
 
       {project.state === 'CHANGES_REQUESTED' && lastReview?.rationale && (
