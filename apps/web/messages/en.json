@@ -304,9 +304,22 @@
       "source": "Source code"
     },
     "fundedMilestones": "Funded milestones",
-    "fundedNote": "Shown with both parties’ consent. Amounts and terms are private.",
+    "fundedNote": "Shown with both parties' consent. Amounts and terms are private.",
     "recognized": "Officially recognized digital public good (registry entry checked by Pipeline staff).",
-    "registryEntry": "View registry entry"
+    "registryEntry": "View registry entry",
+    "breadcrumb": "Breadcrumb",
+    "contribute": "Help with this project",
+    "atAGlance": "At a glance",
+    "owner": "Owner",
+    "license": "License",
+    "helpTitle": "Want to help?",
+    "helpBody": "Open tasks on this project come from gaps in its readiness. Pick one that fits what you're good at.",
+    "helpCta": "See open tasks",
+    "exploreLede": "Open projects accepted into Pipeline, with their readiness against the DPG Standard. Filter by goal, type or how close they are.",
+    "searchPlaceholder": "Search by name or what it does",
+    "clear": "Clear filters",
+    "emptyTitle": "No projects match these filters",
+    "emptyBody": "Try fewer filters or a different search."
   },
   "Static": {
     "about": {
@@ -879,7 +892,7 @@
   },
   "Tasks": {
     "title": "Open tasks",
-    "lead": "Help digital public goods get ready. Every task is linked to a gap in a real project’s readiness assessment.",
+    "lead": "Small, specific jobs that help open projects meet the DPG Standard. Each one is tied to a real gap in a project's readiness.",
     "recommended": "Recommended for you",
     "addProfile": "Add skills and interests to your contributor profile to get recommendations.",
     "filters": "Filter tasks",
@@ -893,7 +906,7 @@
     "size": "Size {n}/5",
     "indicator": "Indicator {n}",
     "signInToHelp": "Sign in to help",
-    "request": "I’d like to work on this",
+    "request": "I'd like to work on this",
     "message": "Message to the maintainers (optional)",
     "send": "Send request",
     "requested": "Request sent. The maintainers will reply.",

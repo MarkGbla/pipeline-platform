@@ -41,7 +41,7 @@ export function RequestTask({ taskId }: { taskId: string }) {
           onChange={(e) => setMessage(e.target.value)}
           maxLength={1000}
           rows={2}
-          className="mt-1 w-full rounded-md border bg-background p-1"
+          className="field mt-1 h-auto w-full py-2"
         />
       </label>
       <FormError code={error} />

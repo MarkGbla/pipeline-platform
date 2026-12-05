@@ -6,6 +6,9 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
+import { Sparkles } from 'lucide-react';
+import { Reveal } from '@/components/motion';
+import { Button } from '@/components/ui/button';
 import { RequestTask } from './request';
 
 export const dynamic = 'force-dynamic';
@@ -19,54 +22,68 @@ function TaskCard({
   why,
   aiWhy,
   t,
+  featured = false,
 }: {
   task: Card;
   signedIn: boolean;
   why?: string | null;
   aiWhy?: string | null;
   t: (k: string, v?: Record<string, string | number>) => string;
+  featured?: boolean;
 }) {
+  const chip = 'rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground';
   return (
-    <li className="space-y-2 rounded-lg border p-4 text-sm">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <p className="font-medium">{task.title}</p>
-          <Link href={`/projects/${task.project.slug}`} className="text-muted-foreground hover:underline">
+    <article
+      className={`flex h-full flex-col gap-3 rounded-2xl border p-5 transition-colors duration-300 ${featured ? 'border-violet/30 bg-violet/[0.06] hover:border-violet/50' : 'border-border bg-card hover:border-[#3a3a3a]'}`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-medium">{task.title}</h3>
+          <Link
+            href={`/projects/${task.project.slug}`}
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
             {task.project.name}
           </Link>
         </div>
         {signedIn ? (
           <RequestTask taskId={task.id} />
         ) : (
-          <Link href={`/signin?callbackUrl=/tasks`} className="text-sm font-medium underline">
+          <Link
+            href={`/signin?callbackUrl=/tasks`}
+            className="text-sm font-medium text-primary hover:underline"
+          >
             {t('signInToHelp')}
           </Link>
         )}
       </div>
       {aiWhy && (
-        <p className="text-xs">
-          <span className="mr-1 rounded border px-1 text-[10px] font-medium uppercase">{t('aiLabel')}</span>
+        <p className="text-sm">
+          <span className="mr-1.5 inline-flex items-center gap-1 rounded-md border border-violet/40 px-1.5 py-px text-[11px] font-medium text-violet">
+            <Sparkles aria-hidden className="size-3" />
+            {t('aiLabel')}
+          </span>
           {aiWhy}
         </p>
       )}
-      {why && <p className={aiWhy ? 'text-xs text-muted-foreground' : 'text-xs'}>{why}</p>}
-      <p className="line-clamp-3 whitespace-pre-wrap text-muted-foreground">{task.description}</p>
-      <div className="flex flex-wrap gap-1 text-xs">
-        {task.skills.map((s) => (
-          <span key={s} className="rounded border px-1.5 py-0.5">
-            {s}
-          </span>
-        ))}
-        {task.complexity && (
-          <span className="rounded border px-1.5 py-0.5">{t('size', { n: task.complexity })}</span>
-        )}
+      {why && <p className={aiWhy ? 'text-xs text-muted-foreground' : 'text-sm'}>{why}</p>}
+      {task.description && (
+        <p className="line-clamp-3 text-sm whitespace-pre-wrap text-muted-foreground">{task.description}</p>
+      )}
+      <ul className="mt-auto flex flex-wrap gap-1.5 pt-1">
         {task.indicators.map((i) => (
-          <span key={i.ruleId} className="rounded border px-1.5 py-0.5">
+          <li key={i.ruleId} className="rounded-md border border-primary/30 px-2 py-0.5 text-xs text-primary">
             {t('indicator', { n: i.indicator })}
-          </span>
+          </li>
         ))}
-      </div>
-    </li>
+        {task.skills.map((s) => (
+          <li key={s} className={chip}>
+            {s}
+          </li>
+        ))}
+        {task.complexity && <li className={chip}>{t('size', { n: task.complexity })}</li>}
+      </ul>
+    </article>
   );
 }
 
@@ -90,100 +107,98 @@ export default async function TasksPage({
   ]);
   const signedIn = actor.kind === 'user';
   return (
-    <main id="main" className="mx-auto max-w-5xl space-y-8 px-6 py-10">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-semibold">{t('title')}</h1>
-        <p className="text-muted-foreground">{t('lead')}</p>
+    <main>
+      <header className="border-b border-border">
+        <div className="mx-auto max-w-7xl px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
+          <h1 className="animate-rise text-4xl font-semibold tracking-[-0.03em] sm:text-6xl">{t('title')}</h1>
+          <p className="mt-4 max-w-[60ch] animate-rise text-lg text-muted-foreground [animation-delay:60ms]">
+            {t('lead')}
+          </p>
+          <form
+            role="search"
+            aria-label={t('filters')}
+            className="mt-10 flex animate-rise flex-wrap items-end gap-3 [animation-delay:120ms]"
+          >
+            {(
+              [
+                ['skill', t('skill'), q.skill, skills.map((k) => [k.slug, k.name])],
+                ['sdg', t('sdg'), q.sdg, sdgs.map((g) => [g.id, `${g.id}. ${g.title}`])],
+                [
+                  'indicator',
+                  t('indicatorFilter'),
+                  q.indicator,
+                  CURRENT_STANDARD.indicators.map((i) => [i.id, `${i.id}. ${i.name}`]),
+                ],
+              ] as const
+            ).map(([name, label, value, options]) => (
+              <label key={name} className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+                {label}
+                <select name={name} defaultValue={value ?? ''} className="field max-w-64">
+                  <option value="">{t('any')}</option>
+                  {options.map(([v, l]) => (
+                    <option key={v} value={v}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            <Button type="submit" size="lg">
+              {t('apply')}
+            </Button>
+          </form>
+        </div>
       </header>
 
-      {recommended.length > 0 && (
-        <section aria-labelledby="rec-h" className="space-y-3">
-          <h2 id="rec-h" className="text-lg font-semibold">
-            {t('recommended')}
-          </h2>
-          <ul className="grid gap-3 md:grid-cols-2">
-            {recommended.map((m) => (
-              <TaskCard
-                key={m.task.id}
-                task={m.task}
-                signedIn
-                why={m.explanation}
-                aiWhy={m.aiExplanation}
-                t={t}
-              />
-            ))}
-          </ul>
-        </section>
-      )}
-      {signedIn && recommended.length === 0 && (
-        <p className="text-sm">
-          <Link href="/workspace/profile" className="underline">
-            {t('addProfile')}
-          </Link>
-        </p>
-      )}
-
-      <form role="search" aria-label={t('filters')} className="flex flex-wrap items-end gap-3 text-sm">
-        <label className="flex flex-col gap-1">
-          {t('skill')}
-          <select
-            name="skill"
-            defaultValue={q.skill ?? ''}
-            className="rounded-md border bg-background px-2 py-1"
-          >
-            <option value="">{t('any')}</option>
-            {skills.map((k) => (
-              <option key={k.slug} value={k.slug}>
-                {k.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          {t('sdg')}
-          <select name="sdg" defaultValue={q.sdg ?? ''} className="rounded-md border bg-background px-2 py-1">
-            <option value="">{t('any')}</option>
-            {sdgs.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.id}. {g.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          {t('indicatorFilter')}
-          <select
-            name="indicator"
-            defaultValue={q.indicator ?? ''}
-            className="rounded-md border bg-background px-2 py-1"
-          >
-            <option value="">{t('any')}</option>
-            {CURRENT_STANDARD.indicators.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.id}. {i.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" className="rounded-md border px-3 py-1 font-medium hover:bg-muted">
-          {t('apply')}
-        </button>
-      </form>
-
-      <section aria-labelledby="all-h" className="space-y-3">
-        <h2 id="all-h" className="text-lg font-semibold">
-          {t('all', { n: tasks.length })}
-        </h2>
-        {tasks.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('empty')}</p>
-        ) : (
-          <ul className="grid gap-3 md:grid-cols-2">
-            {tasks.map((task) => (
-              <TaskCard key={task.id} task={task} signedIn={signedIn} t={t} />
-            ))}
-          </ul>
+      <div className="mx-auto max-w-7xl space-y-14 px-5 py-10 sm:px-8">
+        {recommended.length > 0 && (
+          <section aria-labelledby="rec-h" className="space-y-4">
+            <h2 id="rec-h" className="text-xl font-semibold">
+              {t('recommended')}
+            </h2>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {recommended.map((m) => (
+                <li key={m.task.id}>
+                  <TaskCard
+                    task={m.task}
+                    signedIn
+                    why={m.explanation}
+                    aiWhy={m.aiExplanation}
+                    t={t}
+                    featured
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
-      </section>
+        {signedIn && recommended.length === 0 && (
+          <p className="rounded-2xl border border-violet/30 bg-violet/[0.06] p-5 text-sm">
+            <Link href="/workspace/profile" className="font-medium text-violet hover:underline">
+              {t('addProfile')}
+            </Link>
+          </p>
+        )}
+
+        <section aria-labelledby="all-h" className="space-y-4">
+          <h2 id="all-h" className="text-xl font-semibold">
+            {t('all', { n: tasks.length })}
+          </h2>
+          {tasks.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#333] px-6 py-16 text-center text-sm text-muted-foreground">
+              {t('empty')}
+            </div>
+          ) : (
+            <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {tasks.map((task, i) => (
+                <Reveal as="li" key={task.id} delay={(i % 3) * 0.05}>
+                  <TaskCard task={task} signedIn={signedIn} t={t} />
+                </Reveal>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </main>
   );
 }
