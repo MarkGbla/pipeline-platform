@@ -24,3 +24,4 @@ export {
   EngineeringOutputSchema,
   buildEngineeringPrompt,
 } from './engineering/guidance';
+export { createProjectAssistant, AssistantOutputSchema, buildAssistantPrompt } from './assistant/assistant';
