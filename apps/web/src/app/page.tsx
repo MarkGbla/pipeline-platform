@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Reveal } from '@/components/motion';
+import { Partners } from '@/components/partners';
 import { ProjectCard } from '@/components/project-card';
 import { buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
@@ -26,7 +27,6 @@ const EXAMPLE: Record<(typeof TOP)[number], HeroRow['status']> = {
   '9': 'MET',
 };
 const STANDARD_URL = 'https://github.com/DPGAlliance/DPG-Standard/blob/main/standard.md';
-const REPO = 'https://github.com/saidubundukamara/pipeline-platform';
 const shell = 'mx-auto max-w-7xl px-5 sm:px-8';
 
 export default async function Home() {
@@ -57,6 +57,9 @@ export default async function Home() {
               </Link>
             </div>
             <p className="mt-8 text-sm text-muted-foreground">{t('trust')}</p>
+            <div className="mt-6">
+              <Partners label={t('partners')} size={44} />
+            </div>
           </div>
           <div className="animate-rise min-w-0 [animation-delay:120ms]">
             <HeroAssessment
@@ -168,6 +171,40 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Product preview: the real dashboard, leading to the full tour. */}
+      <section aria-labelledby="tour-h" className={`${shell} pb-24 sm:pb-32`}>
+        <div className="grid items-end gap-6 sm:grid-cols-[1fr_auto]">
+          <div>
+            <h2 id="tour-h" className="text-3xl font-medium sm:text-4xl">
+              {t('tourTitle')}
+            </h2>
+            <p className="mt-3 max-w-[55ch] text-muted-foreground">{t('tourBody')}</p>
+          </div>
+          <Link href="/tour" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+            {t('tourCta')}
+            <ArrowRight aria-hidden />
+          </Link>
+        </div>
+        <Reveal className="mt-10">
+          <Link
+            href="/tour"
+            aria-label={t('tourCta')}
+            className="group block overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-[#3a3a3a]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- static screenshot below the fold */}
+            <img
+              src="/tour/preview.webp"
+              width={1200}
+              height={750}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-full transition-transform duration-700 ease-(--ease-out-expo) group-hover:scale-[1.01]"
+            />
+          </Link>
+        </Reveal>
+      </section>
+
       {latest.items.length > 0 && (
         <section aria-labelledby="latest-h" className={`${shell} pb-24 sm:pb-32`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -207,14 +244,9 @@ export default async function Home() {
               <p className="text-sm text-muted-foreground">
                 {t.rich('openSource', {
                   link: (c) => (
-                    <a
-                      href={REPO}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-foreground underline hover:text-primary"
-                    >
+                    <Link href="/compliance" className="text-foreground underline hover:text-primary">
                       {c}
-                    </a>
+                    </Link>
                   ),
                 })}
               </p>

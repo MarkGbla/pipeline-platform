@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Wordmark } from './brand/wordmark';
+import { Partners } from './partners';
 
 // Pipeline's own source code (public). Update if the repository moves.
-const REPO = 'https://github.com/saidubundukamara/pipeline-platform';
+export const REPO = 'https://github.com/saidubundukamara/pipeline-platform';
 
 export async function SiteFooter() {
   const t = await getTranslations('Footer');
@@ -13,6 +14,7 @@ export async function SiteFooter() {
       links: [
         ['/explore', t('explore')],
         ['/tasks', t('tasks')],
+        ['/tour', t('tour')],
         ['/workspace/projects/new', t('register')],
       ],
     },
@@ -20,6 +22,8 @@ export async function SiteFooter() {
       title: t('about'),
       links: [
         ['/about', t('aboutPipeline')],
+        ['/digital-public-goods', t('dpg')],
+        ['/compliance', t('compliance')],
         ['/guidelines', t('guidelines')],
         [REPO, t('source')],
       ],
@@ -29,6 +33,8 @@ export async function SiteFooter() {
       links: [
         ['/privacy', t('privacy')],
         ['/terms', t('terms')],
+        ['/cookies', t('cookies')],
+        ['/dpa', t('dpa')],
       ],
     },
   ] as const;
@@ -38,6 +44,7 @@ export async function SiteFooter() {
         <div className="max-w-xs space-y-4">
           <Wordmark className="h-3.5 w-auto text-primary" />
           <p className="text-sm text-muted-foreground">{t('blurb')}</p>
+          <Partners label={t('partners')} size={40} />
         </div>
         {cols.map((c) => (
           <nav key={c.title} aria-label={c.title}>

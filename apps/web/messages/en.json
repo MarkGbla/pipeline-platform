@@ -4,7 +4,7 @@
     "lede": "Pipeline checks your repository against the nine indicators of the Digital Public Goods Standard, tells you in plain words what's missing, and helps you find people to fix it.",
     "register": "Register a project",
     "explore": "Explore projects",
-    "trust": "Free and open source. Built by Christex Foundation.",
+    "trust": "Free to use. Built by Christex Foundation.",
     "hero": {
       "example": "Example",
       "project": "Community clinic records",
@@ -83,7 +83,7 @@
         "body": "Pipeline drafts the application. You read it, change what you like and submit it yourself."
       }
     },
-    "openSource": "Pipeline is open source under the MIT license, and we hold it to the same standard it checks. <link>Read the code on GitHub</link>.",
+    "openSource": "Pipeline's code is public, and we hold it to the same standard it checks. <link>See how it measures up</link>.",
     "faqTitle": "Questions",
     "faq": {
       "what": {
@@ -112,7 +112,11 @@
       }
     },
     "closeTitle": "Start with your repository",
-    "closeBody": "Register your project. Once it's accepted, you get a first assessment and a list of what to do next."
+    "closeBody": "Register your project. Once it's accepted, you get a first assessment and a list of what to do next.",
+    "tourTitle": "See the product",
+    "tourBody": "Screens from the real app: the owner dashboard, the task board, funding and review.",
+    "tourCta": "Take the tour",
+    "partners": "Supported by"
   },
   "Demo": {
     "title": "Job flow demo",
@@ -245,7 +249,8 @@
     "inbox": "Inbox",
     "unread": "unread",
     "menu": "Menu",
-    "register": "Register a project"
+    "register": "Register a project",
+    "tour": "Tour"
   },
   "Status": {
     "MET": "Met",
@@ -1451,7 +1456,295 @@
     "legal": "Legal",
     "privacy": "Privacy",
     "terms": "Terms",
-    "owner": "© Christex Foundation. MIT licensed.",
-    "notCertified": "Pipeline readiness is an internal estimate, not DPG certification."
+    "owner": "© Christex Foundation",
+    "notCertified": "Pipeline readiness is an internal estimate, not DPG certification.",
+    "dpg": "What is a DPG?",
+    "compliance": "Pipeline against the standard",
+    "tour": "Product tour",
+    "cookies": "Cookies",
+    "dpa": "Data processing",
+    "partners": "Supported by"
+  },
+  "Pages": {
+    "draft": "Draft. Christex Foundation hasn't reviewed this page yet, so it isn't final.",
+    "dpg": {
+      "title": "What is a digital public good?",
+      "lede": "Digital public goods are open-source software, open data, open AI models, open standards and open content that anyone can use for free, and that help reach the Sustainable Development Goals.",
+      "body": "Two things make them public goods. Nobody can be shut out of using them, and one person using them doesn't leave less for anyone else. Two countries can run the same records system without either paying for it or waiting on the other.",
+      "kindsTitle": "Five kinds",
+      "kinds": {
+        "software": {
+          "t": "Open-source software",
+          "b": "Code anyone can read, change and share. Linux is the best-known example."
+        },
+        "data": {
+          "t": "Open data",
+          "b": "Datasets published under an open license so anyone can reuse them, like the World Bank's open data."
+        },
+        "ai": {
+          "t": "Open AI models",
+          "b": "Models whose weights and training details are published under an open license, so others can run, study and adapt them."
+        },
+        "content": {
+          "t": "Open content",
+          "b": "Text, images and video that anyone can use and adapt. Wikipedia is the obvious one."
+        },
+        "standards": {
+          "t": "Open standards",
+          "b": "Shared specifications that let systems work together. HTML is why a web page opens in any browser."
+        }
+      },
+      "whyTitle": "Why they matter",
+      "why": {
+        "build": {
+          "t": "Nobody starts from zero",
+          "b": "A team can take working code and adapt it to their country instead of writing it again."
+        },
+        "access": {
+          "t": "Cost doesn't keep people out",
+          "b": "There are no license fees, so a small NGO gets the same tool as a large ministry."
+        },
+        "together": {
+          "t": "Problems get worked on together",
+          "b": "During COVID-19, open health data let researchers in different countries work from the same numbers."
+        },
+        "trust": {
+          "t": "Anyone can check them",
+          "b": "Open code and data can be inspected, so governments and donors can see what they are paying for."
+        },
+        "local": {
+          "t": "Local businesses build on them",
+          "b": "Startups across Africa build products on open platforms and sell them where they live."
+        },
+        "interop": {
+          "t": "Systems can talk to each other",
+          "b": "Open standards let one system exchange data with another without a custom bridge."
+        }
+      },
+      "standardTitle": "The DPG Standard",
+      "standardBody": "The Digital Public Goods Alliance maintains the standard. It comes out of the UN Secretary-General's Roadmap for Digital Cooperation and has nine indicators. A project that meets all nine can be listed in the DPG Registry.",
+      "ctaTitle": "Want to know where your project stands?",
+      "ctaBody": "Register it on Pipeline. Once it is accepted, you get an assessment against all nine indicators and a list of what to fix."
+    },
+    "compliance": {
+      "title": "Pipeline against the DPG Standard",
+      "lede": "Pipeline asks projects to meet the nine indicators, so it should meet them too. This is our own register, updated with each release. It is a self-assessment: only the Digital Public Goods Alliance can recognize a digital public good.",
+      "done": "In place",
+      "open": "Open items",
+      "none": "Nothing open",
+      "evidence": "Read the evidence",
+      "summary": "{open, plural, =0 {Every indicator is in place} one {# indicator has open items} other {# indicators have open items}}",
+      "items": {
+        "1": {
+          "done": "Projects pick their SDGs and explain each choice, and the assessment checks that explanation.",
+          "open": ["Pipeline's own SDG mapping isn't written yet. SDG 9 and SDG 17 are the likely goals."]
+        },
+        "2": {
+          "done": "All of the code is public on GitHub.",
+          "open": [
+            "There is no license file yet. MIT is proposed, but a license on a public repository can't be withdrawn, so the owner decides first."
+          ]
+        },
+        "3": {
+          "done": "Christex Foundation runs the project, and GOVERNANCE.md names the maintainers and how decisions are made.",
+          "open": ["The legal owner still has to be confirmed."]
+        },
+        "4": {
+          "done": "Every hosted service has a documented open alternative, and the whole stack runs on Docker Compose.",
+          "open": []
+        },
+        "5": {
+          "done": "Setup, architecture and operations guides live in the repository.",
+          "open": ["API reference", "User guide", "An automated clean-install test"]
+        },
+        "6": {
+          "done": "Public projects, assessments and tasks download as JSON or CSV with published schemas. Owners can export a whole project, and anyone can export their own data.",
+          "open": ["An open-data license for the datasets (CC BY 4.0 is proposed)"]
+        },
+        "7": {
+          "done": "A data inventory, scheduled retention purges, personal data export and account deletion are built in.",
+          "open": [
+            "The privacy policy, retention periods and lawful bases need legal review",
+            "The list of applicable laws is still to compile"
+          ]
+        },
+        "8": {
+          "done": "Typed code, automated tests, accessibility checks and security scans run on every change.",
+          "open": ["OpenAPI schemas"]
+        },
+        "9": {
+          "done": "Secrets are stripped before anything reaches an AI model, people can report abuse and appeal decisions, and public pages never show email addresses.",
+          "open": [
+            "The harm assessment isn't written yet",
+            "Security and conduct contacts are still to confirm"
+          ]
+        }
+      }
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "lede": "Pipeline sets only the cookies it needs to sign you in and keep forms safe. There are no analytics, advertising or tracking cookies, and none from third parties.",
+      "name": "Cookie",
+      "purpose": "What it does",
+      "lasts": "How long it lasts",
+      "rows": {
+        "session": {
+          "n": "authjs.session-token",
+          "p": "Keeps you signed in. It holds a random id; the session itself is stored in our database.",
+          "l": "30 days, or until you sign out"
+        },
+        "csrf": {
+          "n": "authjs.csrf-token",
+          "p": "Protects the sign-in form from requests sent by other sites.",
+          "l": "Until you close the browser"
+        },
+        "callback": {
+          "n": "authjs.callback-url",
+          "p": "Remembers which page to send you back to after you sign in.",
+          "l": "Until you close the browser"
+        }
+      },
+      "secureNote": "On HTTPS the session cookie is named __Host-authjs.session-token, which stops other sites from setting or reading it.",
+      "sections": {
+        "consent": {
+          "t": "Why there is no cookie banner",
+          "b": "These cookies are strictly necessary for signing in, so the law doesn't require consent for them. If we ever add one that isn't, we will ask first and update this page."
+        },
+        "block": {
+          "t": "Blocking cookies",
+          "b": "You can block or delete cookies in your browser settings. Public pages keep working; signing in won't."
+        },
+        "providers": {
+          "t": "Signing in with GitHub or Google",
+          "b": "If you sign in through GitHub or Google, their pages may set their own cookies under their own policies."
+        },
+        "local": {
+          "t": "Nothing else in your browser",
+          "b": "Pipeline doesn't use local storage or other browser storage to track you."
+        }
+      }
+    },
+    "dpa": {
+      "title": "Data processing",
+      "lede": "Who handles personal data for Pipeline, what they receive and how it's protected. Self-hosted instances replace these services with their own and keep their own record.",
+      "processorsTitle": "Services that process data",
+      "service": "Service",
+      "role": "Role",
+      "data": "Data they receive",
+      "processors": {
+        "vercel": {
+          "s": "Vercel",
+          "r": "Web hosting",
+          "d": "All web traffic"
+        },
+        "aws": {
+          "s": "AWS",
+          "r": "Background jobs and secrets",
+          "d": "Job data and secrets"
+        },
+        "postgres": {
+          "s": "PostgreSQL host",
+          "r": "Database",
+          "d": "Everything Pipeline stores"
+        },
+        "upstash": {
+          "s": "Upstash",
+          "r": "Job queue",
+          "d": "Job ids and references only, no personal content"
+        },
+        "cloudflare": {
+          "s": "Cloudflare",
+          "r": "Email delivery and file storage",
+          "d": "Email addresses and message content"
+        },
+        "identity": {
+          "s": "GitHub, Google",
+          "r": "Sign-in and repositories",
+          "d": "Sign-in details and repository data, only if you choose them"
+        },
+        "ai": {
+          "s": "Anthropic",
+          "r": "AI processing",
+          "d": "Task text with secrets removed. No retention and no training on it"
+        }
+      },
+      "sections": {
+        "security": {
+          "t": "How data is protected",
+          "b": "Traffic is encrypted in transit. Admin actions need a second factor and go into an append-only audit log. TOTP secrets are encrypted, and GitHub user tokens are never stored."
+        },
+        "transfers": {
+          "t": "Transfers abroad",
+          "b": "Where a service runs outside your country, the transfer relies on that service's data processing agreement and standard contractual clauses. These are still being confirmed."
+        },
+        "retention": {
+          "t": "How long data is kept",
+          "b": "Sessions expire after 30 days, sign-in links after 15 minutes and assistant messages after 90 days. Expired data is purged every day."
+        },
+        "deletion": {
+          "t": "Deleting your account",
+          "b": "Deletion removes your sign-in details, profile, notifications and memberships. Records other people rely on, like contributions and approvals, stay under an anonymous id with no name, email or GitHub identity."
+        },
+        "breaches": {
+          "t": "If something goes wrong",
+          "b": "If personal data is exposed, we will tell the people affected and the relevant authority without undue delay."
+        }
+      }
+    },
+    "tour": {
+      "title": "See Pipeline before you sign up",
+      "lede": "These are screens from the real app, filled with demo data. Pick a role to see what it gets.",
+      "demo": "Demo data",
+      "open": "View full size",
+      "close": "Close",
+      "prev": "Previous screen",
+      "next": "Next screen",
+      "of": "{n} of {total}",
+      "roles": {
+        "owner": "Project owner",
+        "public": "Anyone",
+        "contributor": "Contributor",
+        "funder": "Funder",
+        "admin": "Reviewer"
+      },
+      "shots": {
+        "owner-dashboard": {
+          "t": "Readiness and what to do next",
+          "b": "Every indicator with its status, the gaps behind it and the action that closes each gap."
+        },
+        "owner-roadmap": {
+          "t": "Gaps become tasks",
+          "b": "Pipeline turns what is missing into tasks contributors can pick up."
+        },
+        "owner-application": {
+          "t": "Draft the DPG application",
+          "b": "Pipeline drafts answers from your evidence. You check them and submit them yourself."
+        },
+        "public-project": {
+          "t": "A public page for every accepted project",
+          "b": "Readiness, SDGs and activity, so contributors and funders can see where the project stands."
+        },
+        "public-explore": {
+          "t": "Find projects",
+          "b": "Search by goal, category and readiness."
+        },
+        "contributor-tasks": {
+          "t": "Work that counts",
+          "b": "Each task is tied to the indicator it moves forward."
+        },
+        "contributor-profile": {
+          "t": "Your contributor profile",
+          "b": "Skills and interests decide which tasks you see first. You choose what is public."
+        },
+        "funder-proposal": {
+          "t": "Fund milestones",
+          "b": "A funding proposal ties money to milestones that are checked against evidence."
+        },
+        "admin-admissions": {
+          "t": "Review new projects",
+          "b": "A person reviews every project before it is accepted into Pipeline."
+        }
+      }
+    }
   }
 }
