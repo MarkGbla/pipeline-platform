@@ -52,3 +52,5 @@ export * from './contributors/discovery.service';
 export * from './assistant/assistant.service';
 export type * from './ports/project-assistant';
 export * from './moderation/moderation.service';
+export * from './activity/activity.service';
+export * from './ops/job-monitor.service';
