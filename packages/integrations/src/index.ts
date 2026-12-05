@@ -5,6 +5,7 @@ export { createCloudflareEmailProvider, CloudflareEmailError } from './email/clo
 export { createS3ObjectStorage, type S3StorageConfig } from './storage/s3';
 export { createGitHubAppClient } from './github/app-client';
 export { createModels, type AiConfig, type Models, type ModelInstance } from './ai/models';
+export { sampleFromSchema } from './ai/mock-object';
 export { createRedisConnection, assertNoEviction } from './queue/redis';
 export { createBullJobQueue, toJobId, QUEUE_NAME, DEFAULT_JOB_OPTIONS } from './queue/bullmq';
 export * from './security';

@@ -2,6 +2,7 @@ import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import type { LanguageModelV4 } from '@ai-sdk/provider';
 import { MockLanguageModelV4 } from 'ai/test';
+import { mockAnswer } from './mock-object';
 
 export type AiConfig =
   /** `baseUrl` only for a gateway or proxy in front of the API (and the contract test). */
@@ -45,10 +46,11 @@ export function createModels(cfg: AiConfig): Models {
         new MockLanguageModelV4({
           provider: 'mock',
           modelId: 'mock',
-          doGenerate: async () => {
+          doGenerate: async ({ responseFormat }) => {
             if (cfg.delayMs) await new Promise((r) => setTimeout(r, cfg.delayMs));
+            const schema = responseFormat?.type === 'json' ? responseFormat.schema : undefined;
             return {
-              content: [{ type: 'text', text: cfg.response }],
+              content: [{ type: 'text', text: mockAnswer(cfg.response, schema as never) }],
               finishReason: { unified: 'stop', raw: 'stop' },
               usage: {
                 inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 },

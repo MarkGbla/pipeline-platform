@@ -1906,7 +1906,8 @@
     "role": {
       "ADMIN": "Admin",
       "MODERATOR": "Moderator"
-    }
+    },
+    "agents": "AI agents"
   },
   "AdminHome": {
     "title": "Overview",
@@ -2005,5 +2006,73 @@
     "auditEmpty": "No entries match these filters.",
     "back": "Project reviews",
     "decisions": "Decisions"
+  },
+  "AdminAgents": {
+    "lede": "Every call Pipeline makes to an AI model: which agent ran, for which project, how long it took and whether it worked. Agents only advise; people decide.",
+    "agentsTitle": "Agents, last {days} days",
+    "agentCol": "Agent",
+    "runs": "Runs",
+    "failed": "Failed",
+    "tokens": "Tokens",
+    "avgTime": "Average time",
+    "lastRun": "Last run",
+    "never": "Never",
+    "seconds": "{s} s",
+    "runsTitle": "Recent runs",
+    "status": "Status",
+    "all": "All",
+    "projectId": "Project id",
+    "apply": "Filter",
+    "empty": "No runs match these filters.",
+    "when": "When",
+    "project": "Project",
+    "model": "Model",
+    "time": "Time",
+    "error": "Show error",
+    "deleted": "(deleted project)",
+    "platform": "Platform",
+    "older": "Older runs",
+    "statusName": {
+      "succeeded": "Succeeded",
+      "failed": "Failed"
+    },
+    "agent": {
+      "compliance-eligibility": {
+        "name": "Eligibility screening",
+        "purpose": "Screens submitted projects for the reviewer. Advisory; never decides admission."
+      },
+      "compliance-assessment": {
+        "name": "Standard assessment",
+        "purpose": "Reads evidence for the DPG Standard rules that need interpretation, citing it."
+      },
+      "engineering-guidance": {
+        "name": "Engineering guidance",
+        "purpose": "Turns assessment gaps into proposed roadmap tasks."
+      },
+      "application-drafter": {
+        "name": "Application drafter",
+        "purpose": "Drafts long DPG application answers from verified evidence for the owner to confirm."
+      },
+      "project-assistant": {
+        "name": "Project assistant",
+        "purpose": "Answers maintainer questions from the project’s own assessment and roadmap."
+      },
+      "community-matching": {
+        "name": "Task matching",
+        "purpose": "Explains why an open task could suit a contributor. Never ranks people."
+      },
+      "funding-milestones": {
+        "name": "Funding milestones",
+        "purpose": "Drafts milestone plans with budget weights for proposals."
+      },
+      "funding-evidence-review": {
+        "name": "Milestone evidence review",
+        "purpose": "Recommends a decision on milestone evidence to the human funder."
+      },
+      "summarizer": {
+        "name": "Demo summary",
+        "purpose": "The demo workflow used to check the agent runtime."
+      }
+    }
   }
 }
