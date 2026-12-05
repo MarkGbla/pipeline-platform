@@ -91,3 +91,13 @@ export const OverrideBody = z.object({
   rationale: z.string().trim().min(10).max(4000),
   evidenceIds: z.array(z.uuid()).min(1).max(20),
 });
+
+export const PublicProjectsQuery = z.object({
+  q: z.string().max(200).optional(),
+  sdg: z.coerce.number().int().min(1).max(17).optional(),
+  category: ProjectCategoryEnum.optional(),
+  readinessMin: z.coerce.number().int().min(0).max(100).optional(),
+  readinessMax: z.coerce.number().int().min(0).max(100).optional(),
+  page: z.coerce.number().int().min(1).max(500).optional(),
+});
+export const SlugParams = z.object({ slug: z.string().regex(/^[a-z0-9-]{1,140}$/) });

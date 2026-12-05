@@ -17,7 +17,7 @@ type Ctx<P, Q, B> = {
   correlationId: string;
   meta: RequestMeta;
 };
-type Result = { status?: number; body?: unknown };
+type Result = { status?: number; body?: unknown; headers?: Record<string, string> };
 
 // Auth.js database-session cookie (the `__Host-` name is used on HTTPS, see auth.ts).
 const SESSION_COOKIES = ['__Host-authjs.session-token', 'authjs.session-token'];
@@ -102,7 +102,10 @@ export function apiHandler<P = unknown, Q = unknown, B = unknown>(
       const status = res.status ?? 200;
       return status === 204
         ? new NextResponse(null, { status, headers: { 'x-correlation-id': correlationId } })
-        : NextResponse.json(res.body ?? null, { status, headers: { 'x-correlation-id': correlationId } });
+        : NextResponse.json(res.body ?? null, {
+            status,
+            headers: { ...res.headers, 'x-correlation-id': correlationId },
+          });
     } catch (e) {
       if (e instanceof DomainError)
         return errorResponse(ERROR_KINDS[e.kind], e.code, e.message, correlationId, e.details);
