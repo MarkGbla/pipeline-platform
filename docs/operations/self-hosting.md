@@ -73,5 +73,5 @@ Every adapter has a contract test that runs in CI (`pnpm test` in `ci.yml`, agai
 | Email | SMTP, Cloudflare REST, fake | `packages/integrations/test/email.contract.test.ts` |
 | Storage | any S3 API (RustFS in tests) | `packages/integrations/test/storage.contract.test.ts` |
 | GitHub | REST/App, fake | `packages/integrations/test/github.contract.test.ts` |
-| AI | Anthropic, OpenAI-compatible, mock | `packages/agents/test/` (mock model; red-team suite) |
-| Queue | BullMQ on any Redis 6.2+ | `packages/domain` and worker tests |
+| AI | Anthropic, OpenAI-compatible, mock | `packages/integrations/test/ai.contract.test.ts` (real SDKs against a local fake API); `packages/agents/test/` red-team suite |
+| Queue | BullMQ on any Redis 6.2+ | `packages/integrations/test/queue.contract.test.ts` (dedupe, retry, eviction guard) |
