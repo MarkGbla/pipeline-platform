@@ -73,7 +73,8 @@ describe('privacy operations (P4.3)', () => {
       code: 'data_request.note_required',
     });
     const r = await privacy.request(bob, 'CORRECTION', 'My name is misspelled');
-    expect(r.dueAt!.getTime() - r.createdAt.getTime()).toBeGreaterThanOrEqual(29 * 864e5);
+    // Measure from the service clock: createdAt is the database's real time, the harness clock is fixed.
+    expect(r.dueAt!.getTime() - h.clock.now().getTime()).toBeGreaterThanOrEqual(29 * 864e5);
     await expect(privacy.request(bob, 'CORRECTION', 'again')).rejects.toMatchObject({
       code: 'data_request.already_open',
     });
