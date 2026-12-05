@@ -158,6 +158,52 @@ export function ModerationForm({ projectId, state }: { projectId: string; state:
   );
 }
 
+export function SponsorshipForm({ projectId, enabled }: { projectId: string; enabled: boolean }) {
+  const t = useTranslations('Admin');
+  const id = useId();
+  const [reason, setReason] = useState('');
+  const { run, error, busy, stepUp } = useAdminAction();
+  return (
+    <section aria-labelledby={`${id}-h`} className="space-y-3 rounded-lg border p-4">
+      <h2 id={`${id}-h`} className="text-lg font-semibold">
+        {t('sponsorship')}
+      </h2>
+      <p className="text-sm">{t(enabled ? 'sponsorshipOn' : 'sponsorshipOff')}</p>
+      <label htmlFor={`${id}-why`} className="block text-sm font-medium">
+        {t('moderationReason')}
+      </label>
+      <textarea
+        id={`${id}-why`}
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        maxLength={2000}
+        rows={2}
+        className="w-full rounded-md border bg-background p-2 text-sm"
+      />
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {t('actionFailed', { code: error })}
+        </p>
+      )}
+      <Button
+        variant={enabled ? 'outline' : 'default'}
+        disabled={busy || reason.trim().length < 10}
+        onClick={() =>
+          void run(() =>
+            api(`/api/v1/admin/projects/${projectId}/sponsorship`, {
+              method: 'POST',
+              body: { enabled: !enabled, reason },
+            }),
+          )
+        }
+      >
+        {t(enabled ? 'disableSponsorship' : 'enableSponsorship')}
+      </Button>
+      {stepUp}
+    </section>
+  );
+}
+
 export function VerifyAnswer({ projectId, questionId }: { projectId: string; questionId: string }) {
   const t = useTranslations('Admin');
   const { run, error, busy, stepUp } = useAdminAction();

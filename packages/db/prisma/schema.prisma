@@ -192,6 +192,8 @@ model Organization {
   updatedAt          DateTime           @updatedAt
   memberships        Membership[]
   projects           Project[]
+  verifications      OrgVerification[]
+  fundingProposals   FundingProposal[]
 }
 
 model Membership {
@@ -273,45 +275,53 @@ enum ProjectRole {
 }
 
 model Project {
-  id                 String                   @id @default(uuid(7)) @db.Uuid
-  slug               String                   @unique
-  name               String
-  summary            String?
-  problem            String?
-  intendedUsers      String?
-  category           ProjectCategory?
-  maturity           ProjectMaturity?
-  license            String?
+  id                     String                     @id @default(uuid(7)) @db.Uuid
+  slug                   String                     @unique
+  name                   String
+  summary                String?
+  problem                String?
+  intendedUsers          String?
+  category               ProjectCategory?
+  maturity               ProjectMaturity?
+  license                String?
   /// { website?, docs?, demo?, source? }
-  links              Json                     @default("{}")
+  links                  Json                       @default("{}")
   /// { email?: boolean, githubIssues?: boolean }
-  contactPreferences Json                     @default("{}")
-  state              ProjectState             @default(DRAFT)
-  visibility         ProjectVisibility        @default(PUBLIC)
-  ownerUserId        String?                  @db.Uuid
-  ownerOrgId         String?                  @db.Uuid
-  sponsorshipEnabled Boolean                  @default(false)
-  revision           Int                      @default(0)
-  submittedAt        DateTime?
-  approvedAt         DateTime?
-  createdAt          DateTime                 @default(now())
-  updatedAt          DateTime                 @updatedAt
-  ownerOrg           Organization?            @relation(fields: [ownerOrgId], references: [id])
-  members            ProjectMembership[]
-  sdgs               ProjectSdg[]
-  attestations       OwnerAttestation[]
-  screeningReports   ScreeningReport[]
-  admissionReviews   AdmissionReview[]
-  repositories       Repository[]
-  assessmentRuns     AssessmentRun[]
-  evidence           Evidence[]
-  attestationAnswers AttestationAnswer[]
-  overrides          HumanOverride[]
+  contactPreferences     Json                       @default("{}")
+  state                  ProjectState               @default(DRAFT)
+  visibility             ProjectVisibility          @default(PUBLIC)
+  ownerUserId            String?                    @db.Uuid
+  ownerOrgId             String?                    @db.Uuid
+  sponsorshipEnabled     Boolean                    @default(false)
+  revision               Int                        @default(0)
+  submittedAt            DateTime?
+  approvedAt             DateTime?
+  createdAt              DateTime                   @default(now())
+  updatedAt              DateTime                   @updatedAt
+  ownerOrg               Organization?              @relation(fields: [ownerOrgId], references: [id])
+  members                ProjectMembership[]
+  sdgs                   ProjectSdg[]
+  attestations           OwnerAttestation[]
+  screeningReports       ScreeningReport[]
+  admissionReviews       AdmissionReview[]
+  repositories           Repository[]
+  assessmentRuns         AssessmentRun[]
+  evidence               Evidence[]
+  attestationAnswers     AttestationAnswer[]
+  overrides              HumanOverride[]
   /// Generated column (see migration 20261205010000): weighted tsvector over name, summary and problem.
-  searchVector       Unsupported("tsvector")?
-  tasks              Task[]
-  setting            ProjectSetting?
-  contributions      Contribution[]
+  searchVector           Unsupported("tsvector")?
+  tasks                  Task[]
+  setting                ProjectSetting?
+  contributions          Contribution[]
+  fundingProposals       FundingProposal[]
+  rewardCommitments      RewardCommitment[]
+  applicationDraft       ApplicationDraft?
+  externalApplication    ExternalApplicationStatus?
+  registryVerifications  RegistryVerification[]
+  /// The owner's own reward budget (minor units) when sponsorship is enabled.
+  sponsorshipBudgetMinor BigInt?
+  sponsorshipCurrency    String?
 
   @@index([state, visibility])
   @@index([searchVector], map: "Project_searchVector_idx", type: Gin)
@@ -1166,4 +1176,383 @@ model Appeal {
   action      ModerationAction @relation(fields: [actionId], references: [id], onDelete: Cascade)
 
   @@index([status, createdAt])
+}
+
+// ── Phase 3: institution verification (P3.1) ────────────────────────────────
+
+enum OrgVerificationState {
+  PENDING
+  INFO_REQUESTED
+  VERIFIED
+  REJECTED
+  REVOKED
+  SUPERSEDED
+}
+
+/// One verification request. Organization.verificationStatus is the current outcome; these rows are the history.
+model OrgVerification {
+  id                  String               @id @default(uuid(7)) @db.Uuid
+  orgId               String               @db.Uuid
+  state               OrgVerificationState @default(PENDING)
+  legalName           String
+  /// ISO 3166-1 alpha-2.
+  registrationCountry String
+  registrationNumber  String?
+  website             String
+  /// Must be on the website's domain; confirmed by an emailed link.
+  officialEmail       String
+  emailTokenHash      String?              @unique
+  emailTokenExpiresAt DateTime?
+  emailVerifiedAt     DateTime?
+  /// Links to supporting documents (registration certificate, etc.). Private to the org and admins.
+  documents           String[]             @default([])
+  contactName         String
+  requestedById       String               @db.Uuid
+  decidedById         String?              @db.Uuid
+  decisionReason      String?
+  decidedAt           DateTime?
+  createdAt           DateTime             @default(now())
+  org                 Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@index([state, createdAt])
+}
+
+// ── Phase 3: funding (P3.2) ─────────────────────────────────────────────────
+// Money is always BigInt minor units + an ISO 4217 currency. No floats, no Decimal.
+
+enum FundingState {
+  INTEREST
+  PROPOSED
+  NEGOTIATING
+  AGREED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model FundingProposal {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  funderOrgId        String             @db.Uuid
+  projectId          String             @db.Uuid
+  state              FundingState       @default(INTEREST)
+  currency           String?
+  proposedTotalMinor BigInt?
+  notes              String             @default("")
+  /// The agreement version both parties approved and activated. Amendments don't change it until activated.
+  activeAgreementId  String?            @db.Uuid
+  cancelReason       String?
+  createdById        String             @db.Uuid
+  revision           Int                @default(0)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  agreements         FundingAgreement[]
+  milestones         Milestone[]
+  funderOrg          Organization       @relation(fields: [funderOrgId], references: [id], onDelete: Restrict)
+  project            Project            @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([projectId, state])
+  @@index([funderOrgId, state])
+}
+
+/// Immutable once written: a change is a new version. contentHash covers terms, total, currency and milestones.
+model FundingAgreement {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  proposalId  String              @db.Uuid
+  version     Int
+  contentHash String
+  terms       String
+  totalMinor  BigInt
+  currency    String
+  /// [{ title, deliverables, acceptanceCriteria, allocationMinor (string), ruleIds, taskIds, public }]
+  milestones  Json
+  createdById String              @db.Uuid
+  createdAt   DateTime            @default(now())
+  proposal    FundingProposal     @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  approvals   AgreementApproval[]
+
+  @@unique([proposalId, version])
+}
+
+enum AgreementParty {
+  FUNDER
+  OWNER
+}
+
+model AgreementApproval {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  agreementId    String           @db.Uuid
+  party          AgreementParty
+  approverUserId String           @db.Uuid
+  /// The hash the approver saw; activation requires both parties' hashes to match the version.
+  contentHash    String
+  approvedAt     DateTime         @default(now())
+  agreement      FundingAgreement @relation(fields: [agreementId], references: [id], onDelete: Cascade)
+
+  @@unique([agreementId, party])
+}
+
+// ── Phase 3: Funding Agent milestone drafts (P3.3) ──────────────────────────
+
+enum FundingDraftStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+/// A suggested milestone plan for a proposal. Never an agreement version: a person copies it into the editor.
+model FundingDraft {
+  id            String             @id @default(uuid(7)) @db.Uuid
+  proposalId    String             @db.Uuid
+  requestedById String             @db.Uuid
+  status        FundingDraftStatus @default(PENDING)
+  currency      String
+  totalMinor    BigInt
+  /// AI | STANDARD (no AI: one milestone per indicator with open gaps)
+  source        String?
+  /// Same shape as FundingAgreement.milestones, allocations already summing to totalMinor.
+  milestones    Json?
+  error         String?
+  createdAt     DateTime           @default(now())
+
+  @@index([proposalId, createdAt])
+}
+
+// ── Phase 3: milestones, evidence, review and external disbursements (P3.4) ──
+
+enum MilestoneState {
+  PLANNED
+  IN_PROGRESS
+  EVIDENCE_SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  CHANGES_REQUESTED
+}
+
+enum PaymentRecordStatus {
+  NONE
+  RECORDED
+  CONFIRMED_BY_RECIPIENT
+  DISPUTED
+}
+
+/// Materialized from the active agreement version, one row per milestone position. An amendment updates the
+/// terms in place and keeps the state; positions the new version drops get removedAt.
+model Milestone {
+  id                 String                 @id @default(uuid(7)) @db.Uuid
+  proposalId         String                 @db.Uuid
+  agreementId        String                 @db.Uuid
+  position           Int
+  title              String
+  deliverables       String[]
+  acceptanceCriteria String[]
+  allocationMinor    BigInt
+  currency           String
+  ruleIds            String[]
+  taskIds            String[]
+  public             Boolean                @default(false)
+  state              MilestoneState         @default(PLANNED)
+  /// External payment status, separate from the review state. Pipeline never moves money.
+  paymentStatus      PaymentRecordStatus    @default(NONE)
+  removedAt          DateTime?
+  revision           Int                    @default(0)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  evidence           MilestoneEvidence[]
+  reviews            MilestoneReview[]
+  disbursements      ExternalDisbursement[]
+  proposal           FundingProposal        @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+
+  @@unique([proposalId, position])
+}
+
+model MilestoneEvidence {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  milestoneId     String    @db.Uuid
+  submittedById   String    @db.Uuid
+  note            String
+  links           String[]
+  contributionIds String[]
+  /// Funding Agent recommendation: { recommendation, rationale, criteria: [{ criterion, met, note }] }. Advisory.
+  aiReview        Json?
+  createdAt       DateTime  @default(now())
+  milestone       Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+}
+
+enum MilestoneDecision {
+  APPROVED
+  CHANGES_REQUESTED
+}
+
+model MilestoneReview {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  milestoneId String            @db.Uuid
+  evidenceId  String?           @db.Uuid
+  reviewerId  String            @db.Uuid
+  decision    MilestoneDecision
+  rationale   String
+  /// Whether an AI recommendation was shown when the human decided.
+  aiShown     Boolean           @default(false)
+  createdAt   DateTime          @default(now())
+  milestone   Milestone         @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+}
+
+enum DisbursementState {
+  RECORDED
+  CONFIRMED_BY_RECIPIENT
+  DISPUTED
+}
+
+/// A payment made outside Pipeline, recorded by the funder. Private to the two parties.
+model ExternalDisbursement {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  milestoneId   String            @db.Uuid
+  amountMinor   BigInt
+  currency      String
+  paidOn        DateTime          @db.Date
+  reference     String
+  recordedById  String            @db.Uuid
+  state         DisbursementState @default(RECORDED)
+  respondedById String?           @db.Uuid
+  responseNote  String?
+  createdAt     DateTime          @default(now())
+  milestone     Milestone         @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+}
+
+// ── Phase 3: reward commitments (P3.5) ──────────────────────────────────────
+
+enum RewardState {
+  PROPOSED
+  COMMITTED
+  EXTERNALLY_RECORDED
+  CANCELLED
+}
+
+enum RewardSource {
+  AGREEMENT_RESERVE
+  OWNER_SPONSORED
+}
+
+/// A promise to reward work on a task. Funding commitment, not a payment: any payment happens outside Pipeline.
+model RewardCommitment {
+  id                String       @id @default(uuid(7)) @db.Uuid
+  projectId         String       @db.Uuid
+  taskId            String       @db.Uuid
+  contributorUserId String?      @db.Uuid
+  amountMinor       BigInt
+  currency          String
+  source            RewardSource
+  /// AGREEMENT_RESERVE: the milestone whose allocation reserves the money.
+  milestoneId       String?      @db.Uuid
+  state             RewardState  @default(PROPOSED)
+  createdById       String       @db.Uuid
+  decidedById       String?      @db.Uuid
+  note              String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  project           Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, state])
+  @@index([taskId, state])
+  @@index([milestoneId, state])
+}
+
+// ── Phase 3: application drafts (P3.6) ──────────────────────────────────────
+
+/// A snapshot of the standard's application questions; drafts keep the version they started on.
+model ApplicationFormVersion {
+  id        String             @id @default(uuid(7)) @db.Uuid
+  version   String             @unique
+  questions Json
+  createdAt DateTime           @default(now())
+  drafts    ApplicationDraft[]
+}
+
+model ApplicationDraft {
+  id            String                 @id @default(uuid(7)) @db.Uuid
+  projectId     String                 @unique @db.Uuid
+  formVersionId String                 @db.Uuid
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  project       Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  formVersion   ApplicationFormVersion @relation(fields: [formVersionId], references: [id])
+  answers       ApplicationAnswer[]
+}
+
+enum ApplicationAnswerState {
+  MISSING
+  AI_DRAFT
+  OWNER_EDITED
+  OWNER_CONFIRMED
+}
+
+model ApplicationAnswer {
+  id              String                      @id @default(uuid(7)) @db.Uuid
+  draftId         String                      @db.Uuid
+  questionId      String
+  value           Json?
+  state           ApplicationAnswerState      @default(MISSING)
+  /// Evidence refs the value came from: [{ kind, ref, label }].
+  sources         Json                        @default("[]")
+  /// A system/agent proposal for an owner-touched answer: { value, sources, at }. Never applied without the owner.
+  suggestedUpdate Json?
+  revision        Int                         @default(0)
+  updatedById     String?                     @db.Uuid
+  updatedAt       DateTime                    @updatedAt
+  draft           ApplicationDraft            @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  revisions       ApplicationAnswerRevision[]
+
+  @@unique([draftId, questionId])
+}
+
+model ApplicationAnswerRevision {
+  id          String                 @id @default(uuid(7)) @db.Uuid
+  answerId    String                 @db.Uuid
+  value       Json?
+  state       ApplicationAnswerState
+  /// user | agent | system
+  actorKind   String
+  actorUserId String?                @db.Uuid
+  note        String?
+  createdAt   DateTime               @default(now())
+  answer      ApplicationAnswer      @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@index([answerId, createdAt])
+}
+
+// ── Phase 3: external application status (P3.8) ─────────────────────────────
+
+enum ExternalApplicationState {
+  SUBMITTED
+  IN_REVIEW
+  CHANGES_REQUESTED
+  DECLINED
+  RECOGNIZED_PENDING_VERIFICATION
+}
+
+/// What the owner reports about their application on the official DPGA portal. Self-reported, never fetched.
+model ExternalApplicationStatus {
+  projectId   String                   @id @db.Uuid
+  state       ExternalApplicationState
+  submittedOn DateTime                 @db.Date
+  /// The registry entry the owner points to once recognized; an admin verifies it.
+  registryUrl String?
+  note        String?
+  updatedById String                   @db.Uuid
+  updatedAt   DateTime                 @updatedAt
+  project     Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+/// An admin checked the project's entry in the official DPG registry. Only this makes it "officially recognized".
+model RegistryVerification {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  projectId    String    @db.Uuid
+  url          String
+  verifiedById String    @db.Uuid
+  verifiedAt   DateTime  @default(now())
+  revokedAt    DateTime?
+  revokedById  String?   @db.Uuid
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, revokedAt])
 }

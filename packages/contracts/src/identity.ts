@@ -30,3 +30,21 @@ export const AuditQuery = z.object({
   before: z.coerce.date().optional(),
   limit: z.coerce.number().int().min(1).max(200).optional(),
 });
+
+export const OrgVerificationBody = z.object({
+  legalName: z.string().trim().min(2).max(200),
+  registrationCountry: z.string().regex(/^[A-Za-z]{2}$/),
+  registrationNumber: z.string().trim().max(100).optional(),
+  website: z.url({ protocol: /^https?$/ }).max(300),
+  officialEmail: z.email().max(320),
+  documents: z
+    .array(z.url({ protocol: /^https$/ }).max(500))
+    .min(1)
+    .max(10),
+  contactName: z.string().trim().min(2).max(200),
+});
+export const OrgVerificationDecisionBody = z.object({
+  decision: z.enum(['VERIFIED', 'REJECTED', 'INFO_REQUESTED']),
+  reason: z.string().trim().min(10).max(2000),
+});
+export const ReasonBody = z.object({ reason: z.string().trim().min(10).max(2000) });

@@ -25,3 +25,11 @@ export {
   buildEngineeringPrompt,
 } from './engineering/guidance';
 export { createProjectAssistant, AssistantOutputSchema, buildAssistantPrompt } from './assistant/assistant';
+export {
+  createFundingAdvisor,
+  createEvidenceReviewer,
+  EvidenceReviewSchema,
+  FundingMilestonesSchema,
+  buildFundingPrompt,
+} from './funding/milestones';
+export { createApplicationDrafter, ApplicationDraftSchema } from './application/drafter';

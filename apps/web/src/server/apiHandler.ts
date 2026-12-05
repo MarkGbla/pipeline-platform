@@ -17,7 +17,8 @@ type Ctx<P, Q, B> = {
   correlationId: string;
   meta: RequestMeta;
 };
-type Result = { status?: number; body?: unknown; headers?: Record<string, string> };
+/** `raw`: send this text as-is (downloads) instead of JSON; set the content type in `headers`. */
+type Result = { status?: number; body?: unknown; raw?: string; headers?: Record<string, string> };
 
 // Auth.js database-session cookie (the `__Host-` name is used on HTTPS, see auth.ts).
 const SESSION_COOKIES = ['__Host-authjs.session-token', 'authjs.session-token'];
@@ -100,6 +101,11 @@ export function apiHandler<P = unknown, Q = unknown, B = unknown>(
         meta: requestMeta(req, correlationId),
       });
       const status = res.status ?? 200;
+      if (res.raw !== undefined)
+        return new NextResponse(res.raw, {
+          status,
+          headers: { ...res.headers, 'x-correlation-id': correlationId },
+        });
       return status === 204
         ? new NextResponse(null, { status, headers: { 'x-correlation-id': correlationId } })
         : NextResponse.json(res.body ?? null, {

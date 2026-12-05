@@ -9,6 +9,7 @@ import { Members } from './members';
 import { Repositories } from './repositories';
 import { Wizard } from './wizard';
 import { ActivityFeed } from '@/components/activity-feed';
+import { FundingList } from '@/components/funding-list';
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -24,12 +25,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     if (e instanceof DomainError && e.code === 'project.not_found') notFound();
     throw e;
   }
-  const [team, history, sdgs, repos, activity] = await Promise.all([
+  const [team, history, sdgs, repos, activity, funding] = await Promise.all([
     s.projects.listMembers(actor, id),
     s.admission.history(actor, id),
     s.sdgs.list(ANONYMOUS),
     s.github.listRepositories(actor, id).catch(() => []),
     s.activity.projectFeed(actor, id).catch(() => null),
+    s.funding.listForProject(actor, id).catch(() => []),
   ]);
   const me = actor.kind === 'user' ? project.members.find((m) => m.userId === actor.userId)?.role : undefined;
   const editable = project.state === 'DRAFT' || project.state === 'CHANGES_REQUESTED';
@@ -49,6 +51,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         {(project.state === 'APPROVED' || project.state === 'SUSPENDED') && (
           <Link href={`/workspace/projects/${id}/assistant`} className="ml-4 text-sm font-medium underline">
             {t('assistant')}
+          </Link>
+        )}
+        {project.state === 'APPROVED' && (
+          <Link href={`/workspace/projects/${id}/rewards`} className="ml-4 text-sm font-medium underline">
+            {t('rewards')}
+          </Link>
+        )}
+        {project.state === 'APPROVED' && (
+          <Link href={`/workspace/projects/${id}/application`} className="ml-4 text-sm font-medium underline">
+            {t('application')}
           </Link>
         )}
       </header>
@@ -130,6 +142,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </ol>
         </section>
       )}
+      <FundingList rows={funding} />
       {activity && project.state !== 'DRAFT' && <ActivityFeed feed={activity} />}
     </main>
   );

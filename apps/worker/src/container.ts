@@ -4,6 +4,9 @@ import {
   createEligibilityScreener,
   createEngineeringAdvisor,
   createProjectAssistant,
+  createFundingAdvisor,
+  createEvidenceReviewer,
+  createApplicationDrafter,
   parseAiSwitch,
 } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
@@ -12,6 +15,10 @@ import {
   createAssessmentService,
   createEngineeringService,
   createAssistantService,
+  createFundingService,
+  createMilestoneService,
+  createApplicationService,
+  createApplicationPopulationService,
   createGitHubService,
   createJobService,
   createNotificationService,
@@ -26,6 +33,7 @@ import {
   createBullJobQueue,
   createEmailProvider,
   createSigner,
+  tokens,
   createGitHubAppClient,
   createModels,
   createRedisConnection,
@@ -78,7 +86,20 @@ export function createContainer(cfg: WorkerConfig) {
     syncProject: (projectId) => github.syncProject(projectId),
   }));
 
+  const application = createApplicationService({ uow, clock: systemClock });
   const services = {
+    application,
+    applicationPopulation: createApplicationPopulationService({
+      uow,
+      clock: systemClock,
+      application,
+      drafter: createApplicationDrafter({
+        model: models.reasoning,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('application.populate'),
+      }),
+    }),
     sdgs: createSdgService({ uow }),
     jobs: createJobService({ uow }),
     outboxRelay: createOutboxRelayService({ uow, queue, clock: systemClock }),
@@ -104,6 +125,26 @@ export function createContainer(cfg: WorkerConfig) {
     }),
     github,
     assessment,
+    funding: createFundingService({
+      uow,
+      clock: systemClock,
+      tokens, // content hashes only (sha-256)
+      advisor: createFundingAdvisor({
+        model: models.reasoning,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('funding.draft_requested'),
+      }),
+    }),
+    milestones: createMilestoneService({
+      uow,
+      reviewer: createEvidenceReviewer({
+        model: models.reasoning,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('milestone.evidence_submitted'),
+      }),
+    }),
     assistant: createAssistantService({
       uow,
       clock: systemClock,
