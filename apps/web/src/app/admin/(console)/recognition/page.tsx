@@ -1,44 +1,57 @@
-import { DomainError } from '@pipeline/domain';
-import { notFound } from 'next/navigation';
+import { ExternalLink } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
-import { StepUp } from '../step-up';
+import { AdminPage, Empty, guarded, Panel, Pill, STEP_UP, StepUpPage } from '../ui';
 import { VerifyRegistry } from './verify';
 
 /** Owners who report DPG recognition. Open the registry entry by hand, then verify (P3.8). */
 export default async function RecognitionPage() {
   const t = await getTranslations('Recognition');
-  let rows;
-  try {
-    rows = await getContainer().services.externalApplication.queue(await currentActor());
-  } catch (e) {
-    if (e instanceof DomainError && e.code === 'auth.step_up_required') return <StepUp />;
-    if (e instanceof DomainError && e.kind === 'FORBIDDEN') notFound();
-    throw e;
-  }
+  const tp = await getTranslations('AdminPages');
+  const title = (await getTranslations('AdminShell'))('recognition');
+  const rows = await guarded(async () =>
+    getContainer().services.externalApplication.queue(await currentActor()),
+  );
+  if (rows === STEP_UP) return <StepUpPage title={title} lede={t('help')} />;
+
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-semibold">{t('queue', { n: rows.length })}</h1>
-      <p className="text-sm text-muted-foreground">{t('help')}</p>
-      <ul className="space-y-3">
-        {rows.map((r) => (
-          <li key={r.projectId} className="space-y-1 rounded-md border p-3 text-sm">
-            <p className="font-medium">{r.project.name}</p>
-            {r.registryUrl && (
-              <a
-                href={r.registryUrl}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="block break-all underline"
-              >
-                {r.registryUrl}
-              </a>
-            )}
-            <VerifyRegistry projectId={r.projectId} url={r.registryUrl ?? ''} />
-          </li>
-        ))}
-      </ul>
-    </main>
+    <AdminPage
+      title={title}
+      lede={t('help')}
+      meta={<Pill tone={rows.length ? 'lime' : 'neutral'}>{tp('waiting', { n: rows.length })}</Pill>}
+    >
+      {rows.length === 0 ? (
+        <Empty>{tp('recognitionEmpty')}</Empty>
+      ) : (
+        <ul className="grid gap-4 lg:grid-cols-2">
+          {rows.map((r) => (
+            <li key={r.projectId}>
+              <Panel id={`r-${r.projectId}`} title={r.project.name} className="h-full">
+                <div className="space-y-5 border-t border-border p-6">
+                  <div>
+                    <p className="text-xs text-muted-foreground">{tp('registry')}</p>
+                    {r.registryUrl ? (
+                      <a
+                        href={r.registryUrl}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="mt-1 inline-flex items-center gap-1 text-sm break-all text-primary hover:underline"
+                      >
+                        {r.registryUrl}
+                        <ExternalLink aria-hidden className="size-3 shrink-0" />
+                      </a>
+                    ) : (
+                      <p className="mt-1 text-sm text-muted-foreground">{tp('noRegistry')}</p>
+                    )}
+                  </div>
+                  <VerifyRegistry projectId={r.projectId} url={r.registryUrl ?? ''} />
+                </div>
+              </Panel>
+            </li>
+          ))}
+        </ul>
+      )}
+    </AdminPage>
   );
 }

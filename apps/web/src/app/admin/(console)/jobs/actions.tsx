@@ -12,14 +12,14 @@ export function JobActions({ id }: { id: string }) {
   return (
     <div className="flex items-center gap-2">
       <Button
-        size="xs"
+        size="sm"
         disabled={busy}
         onClick={() => run(() => api(`/api/v1/admin/jobs/${id}/retry`, { method: 'POST' }))}
       >
         {t('retry')}
       </Button>
       <Button
-        size="xs"
+        size="sm"
         variant="outline"
         disabled={busy}
         onClick={() => run(() => api(`/api/v1/admin/jobs/${id}/discard`, { method: 'POST' }))}

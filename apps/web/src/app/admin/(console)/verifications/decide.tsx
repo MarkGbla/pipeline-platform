@@ -6,6 +6,7 @@ import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
+import { area, label } from '../classes';
 
 export function Decide({ id, canVerify }: { id: string; canVerify: boolean }) {
   const t = useTranslations('OrgVerification');
@@ -17,25 +18,25 @@ export function Decide({ id, canVerify }: { id: string; canVerify: boolean }) {
     );
   const off = busy || reason.trim().length < 10;
   return (
-    <div className="space-y-1">
-      <label className="block">
+    <div className="space-y-3">
+      <label className={label}>
         {t('reason')}
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          rows={2}
-          className="mt-1 w-full rounded-md border bg-background p-1"
+          rows={3}
+          className={`${area} mt-2 font-normal`}
         />
       </label>
       <FormError code={error} />
-      <div className="flex gap-2">
-        <Button size="sm" disabled={off || !canVerify} onClick={() => send('VERIFIED')}>
+      <div className="flex flex-wrap gap-2">
+        <Button disabled={off || !canVerify} onClick={() => send('VERIFIED')}>
           {t('verify')}
         </Button>
-        <Button size="sm" variant="outline" disabled={off} onClick={() => send('INFO_REQUESTED')}>
+        <Button variant="outline" disabled={off} onClick={() => send('INFO_REQUESTED')}>
           {t('askInfo')}
         </Button>
-        <Button size="sm" variant="destructive" disabled={off} onClick={() => send('REJECTED')}>
+        <Button variant="destructive" disabled={off} onClick={() => send('REJECTED')}>
           {t('reject')}
         </Button>
       </div>

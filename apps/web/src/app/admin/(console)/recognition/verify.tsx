@@ -10,9 +10,8 @@ export function VerifyRegistry({ projectId, url }: { projectId: string; url: str
   const t = useTranslations('Recognition');
   const { run, busy, error } = useAction();
   return (
-    <div>
+    <div className="space-y-2">
       <Button
-        size="sm"
         disabled={busy || !url}
         onClick={() =>
           run(() => api(`/api/v1/admin/projects/${projectId}/registry`, { method: 'POST', body: { url } }))
