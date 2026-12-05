@@ -5,6 +5,7 @@ import {
   APPEAL_DECIDED,
   ORG_VERIFICATION_DECIDED,
   FUNDING_UPDATED,
+  FUNDING_DRAFT_REQUESTED,
   MODERATION_ACTION,
   ASSIGNMENT_DECIDED,
   ASSIGNMENT_REQUESTED,
@@ -122,6 +123,11 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
     [APPEAL_DECIDED]: notice,
     [ORG_VERIFICATION_DECIDED]: notice,
     [FUNDING_UPDATED]: notice,
+    [FUNDING_DRAFT_REQUESTED]: {
+      timeoutMs: 240_000,
+      run: (job) =>
+        c.services.funding.processDraft(job.data.aggregateId, { correlationId: job.data.correlationId }),
+    },
     [ASSISTANT_REQUESTED]: {
       timeoutMs: 120_000,
       run: (job, ctx) =>

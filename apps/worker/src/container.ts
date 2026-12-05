@@ -4,6 +4,7 @@ import {
   createEligibilityScreener,
   createEngineeringAdvisor,
   createProjectAssistant,
+  createFundingAdvisor,
   parseAiSwitch,
 } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
@@ -12,6 +13,7 @@ import {
   createAssessmentService,
   createEngineeringService,
   createAssistantService,
+  createFundingService,
   createGitHubService,
   createJobService,
   createNotificationService,
@@ -26,6 +28,7 @@ import {
   createBullJobQueue,
   createEmailProvider,
   createSigner,
+  tokens,
   createGitHubAppClient,
   createModels,
   createRedisConnection,
@@ -104,6 +107,17 @@ export function createContainer(cfg: WorkerConfig) {
     }),
     github,
     assessment,
+    funding: createFundingService({
+      uow,
+      clock: systemClock,
+      tokens, // content hashes only (sha-256)
+      advisor: createFundingAdvisor({
+        model: models.reasoning,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('funding.draft_requested'),
+      }),
+    }),
     assistant: createAssistantService({
       uow,
       clock: systemClock,
