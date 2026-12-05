@@ -80,7 +80,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route */}
                       <img
-                        src={`/api/v1/public/media/${m.id}`}
+                        src={`/api/v1/public/media/${m.id}?size=thumb`}
                         alt={m.caption || ts('alt', { project: p.name, n: n + 1 })}
                         loading="lazy"
                         decoding="async"
