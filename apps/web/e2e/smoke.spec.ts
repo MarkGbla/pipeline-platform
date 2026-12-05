@@ -1,20 +1,35 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test('home page lists the 17 SDGs and has no serious accessibility issues', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Pipeline' })).toBeVisible();
-  await expect(page.getByRole('listitem')).toHaveCount(17);
+const noSeriousA11yIssues = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+};
+
+test('landing and explore pages render without serious accessibility issues', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Explore projects' })).toBeVisible();
+  await noSeriousA11yIssues(page);
+  await page.goto('/explore?q=water');
+  await expect(page.getByRole('search')).toBeVisible();
+  await noSeriousA11yIssues(page);
 });
 
-test('the demo asks anonymous visitors to sign in, with a provider-independent email option', async ({
+test('signed-out visitors are sent to sign in, with a provider-independent email option', async ({
   page,
 }) => {
-  await page.goto('/demo');
-  await expect(page).toHaveURL(/\/api\/auth\/signin/);
+  await page.goto('/workspace');
+  await expect(page).toHaveURL(/\/signin\?callbackUrl=%2Fworkspace|\/signin\?callbackUrl=\/workspace/);
   await expect(page.getByLabel(/email/i)).toBeVisible();
+  await noSeriousA11yIssues(page);
+});
+
+test('hidden and missing projects look the same to the public', async ({ page, request }) => {
+  const res = await request.get('/api/v1/public/projects/does-not-exist');
+  expect(res.status()).toBe(404);
+  expect(await res.json()).toEqual({ error: { code: 'project.not_found', message: 'project.not_found' } });
+  expect((await page.goto('/projects/does-not-exist'))?.status()).toBe(404);
 });
 
 test('the API rejects anonymous job requests with a stable error code', async ({ request }) => {
