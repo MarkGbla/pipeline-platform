@@ -4,12 +4,27 @@ import { authorize } from '../authz/guard';
 import type { Clock } from '../ports/clock';
 import { loadProjectForAuthz } from '../projects/project.service';
 import type { Actor } from '../shared/actor';
-import { ConflictError, NotFoundError, UnauthenticatedError, ValidationError } from '../shared/errors';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  PreconditionFailedError,
+  UnauthenticatedError,
+  ValidationError,
+} from '../shared/errors';
 import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
 import { assertTransition } from '../shared/state-machine';
 import { taskStateMachine, type TaskState } from './state';
 
 export const TASK_ACCEPTED = 'task.accepted';
+export const TASK_PUBLISH_ISSUE = 'task.publish_issue';
+const PUBLISHABLE: readonly TaskState[] = [
+  'OPEN',
+  'ASSIGNED',
+  'IN_PROGRESS',
+  'IN_REVIEW',
+  'CHANGES_REQUESTED',
+];
 
 type Deps = { uow: UnitOfWork; clock: Clock; standard?: StandardVersion };
 export type TaskInput = TaskEditable & { title: string; ruleIds?: string[] };
@@ -148,6 +163,63 @@ export function createTaskService({ uow, clock, standard = CURRENT_STANDARD }: D
           });
         await audit(r, actor, 'task.transition', taskId, meta, { from: task.state, to });
         return { state: to };
+      });
+    },
+
+    /** Owner opt-in (or out) to publishing tasks as GitHub issues. Recorded with the actor and time. */
+    async setIssuePublishing(actor: Actor, projectId: string, enabled: boolean, meta?: RequestMeta) {
+      const by = userId(actor);
+      return uow.run(async (r) => {
+        const { project, ctx } = await loadProjectForAuthz(r, actor, projectId, clock.now());
+        authorize(actor, 'project.authorizeGitHub', ctx, {
+          hideAs: 'not_found',
+          notFoundCode: 'project.not_found',
+        });
+        if (!project.members.some((m) => m.userId === by && m.role === 'OWNER'))
+          throw new ForbiddenError('project.owner_only');
+        await r.tasks.setIssuePublishing(projectId, enabled ? by : null, enabled ? clock.now() : null);
+        await r.audit.record({
+          ...auditActor(actor),
+          ...auditMeta(meta),
+          action: enabled ? 'project.issue_publishing.enable' : 'project.issue_publishing.disable',
+          targetType: 'project',
+          targetId: projectId,
+        });
+        return { enabled };
+      });
+    },
+
+    async issuePublishing(actor: Actor, projectId: string) {
+      const { ctx } = await loadProjectForAuthz(uow.read, actor, projectId, clock.now());
+      authorize(actor, 'project.viewPrivate', ctx, {
+        hideAs: 'not_found',
+        notFoundCode: 'project.not_found',
+      });
+      const s = await uow.read.tasks.getSetting(projectId);
+      return {
+        enabled: !!s?.issuePublishingAuthorizedAt,
+        authorizedAt: s?.issuePublishingAuthorizedAt ?? null,
+      };
+    },
+
+    /** Queue publishing a task as a GitHub issue. Forbidden until the owner opts in. Idempotent in the worker. */
+    async publishIssue(actor: Actor, taskId: string, meta?: RequestMeta) {
+      userId(actor);
+      return uow.run(async (r) => {
+        const { task } = await load(r, actor, taskId, 'task.manage');
+        if (task.githubIssueNumber)
+          return { status: 'published' as const, issueNumber: task.githubIssueNumber };
+        if (!(await r.tasks.getSetting(task.projectId))?.issuePublishingAuthorizedAt)
+          throw new ForbiddenError('task.issue_publishing_not_authorized');
+        if (!PUBLISHABLE.includes(task.state)) throw new PreconditionFailedError('task.not_publishable');
+        await r.outbox.add({
+          type: TASK_PUBLISH_ISSUE,
+          aggregateId: task.id,
+          dedupeKey: `${TASK_PUBLISH_ISSUE}:${task.id}:${clock.now().getTime()}`,
+          correlationId: meta?.correlationId,
+        });
+        await audit(r, actor, 'task.publish_issue', taskId, meta);
+        return { status: 'queued' as const };
       });
     },
 

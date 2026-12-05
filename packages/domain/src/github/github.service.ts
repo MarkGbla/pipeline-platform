@@ -44,7 +44,19 @@ type Hook = {
   repository?: { id: number; full_name: string; default_branch: string; private: boolean };
   ref?: string;
   after?: string;
+  issue?: { number: number; pull_request?: unknown };
+  pull_request?: {
+    id: number;
+    number: number;
+    merged?: boolean;
+    body?: string | null;
+    user?: { id: number; login: string };
+  };
 };
+
+const TASK_MARKER = /pipeline-task:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi;
+const CLOSING_REF = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d{1,9})\b/gi;
+export const taskMarker = (taskId: string) => `pipeline-task:${taskId}`;
 
 export function createGitHubService({ uow, clock, github, signer, verifier, appSlug, onSynced }: Deps) {
   const gh = () => {
@@ -293,6 +305,42 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
           ) {
             await queueSync(r, repo.id, p.after);
           }
+        } else if (d.event === 'issues' && p.repository && p.issue && !p.issue.pull_request) {
+          // Hint only: closing an issue never marks a rule met; maintainers still review the work.
+          const repo = await r.github.findRepositoryByGitHubId(p.repository.id);
+          const task = repo && (await r.tasks.findByIssue(repo.id, p.issue.number));
+          if (task && (p.action === 'closed' || p.action === 'reopened'))
+            await r.tasks.addEvent({
+              taskId: task.id,
+              kind: `github.issue_${p.action}`,
+              note: `#${p.issue.number}`,
+            });
+        } else if (
+          d.event === 'pull_request' &&
+          p.repository &&
+          p.pull_request &&
+          p.action === 'closed' &&
+          p.pull_request.merged
+        ) {
+          const repo = await r.github.findRepositoryByGitHubId(p.repository.id);
+          if (repo) {
+            const body = (p.pull_request.body ?? '').slice(0, 20_000);
+            const taskIds = new Set([...body.matchAll(TASK_MARKER)].map((m) => m[1]!.toLowerCase()));
+            for (const [, n] of body.matchAll(CLOSING_REF)) {
+              const t = await r.tasks.findByIssue(repo.id, Number(n));
+              if (t) taskIds.add(t.id);
+            }
+            for (const id of taskIds) {
+              const t = await r.tasks.find(id);
+              if (t?.projectId !== repo.projectId) continue; // a marker can't link another project's task
+              if (await r.tasks.addPr(t.id, p.pull_request.number))
+                await r.tasks.addEvent({
+                  taskId: t.id,
+                  kind: 'github.pr_merged',
+                  note: `#${p.pull_request.number}`,
+                });
+            }
+          }
         }
         await r.github.finishDelivery(d.id, 'PROCESSED');
       });
@@ -390,6 +438,59 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
       for (const repo of await uow.read.github.listForProject(projectId)) {
         if (repo.connectionHealth === 'HEALTHY') await this.syncRepository(repo.id, { notify: false });
       }
+    },
+
+    /**
+     * Worker: publish a task as an issue on the project's primary repository. Idempotent: the body carries a
+     * hidden marker that is looked up first, so a retried job never creates a second issue.
+     */
+    async publishTaskIssue(taskId: string): Promise<'published' | 'already' | 'not_permitted' | 'skipped'> {
+      const task = await uow.read.tasks.find(taskId);
+      if (!task) return 'skipped';
+      if (task.githubIssueNumber) return 'already';
+      if (!(await uow.read.tasks.getSetting(task.projectId))?.issuePublishingAuthorizedAt)
+        return 'not_permitted';
+      const repos = await uow.read.github.listForProject(task.projectId);
+      const repo =
+        repos.find((x) => x.isPrimary && x.connectionHealth === 'HEALTHY') ??
+        repos.find((x) => x.connectionHealth === 'HEALTHY');
+      const client = gh();
+      if (!repo) throw new PreconditionFailedError('github.no_healthy_repository');
+      const full = await uow.read.github.findRepository(repo.id);
+      const instId = full!.installation.installationId;
+      const inst = await client.getInstallation(instId);
+      if (inst?.permissions.issues !== 'write') {
+        await uow.run((r) =>
+          r.tasks.addEvent({
+            taskId,
+            kind: 'github.publish_blocked',
+            note: 'The GitHub App needs the issues: write permission',
+          }),
+        );
+        return 'not_permitted';
+      }
+      const marker = taskMarker(task.id);
+      let number = await client.findIssueByMarker(instId, repo.fullName, marker);
+      if (!number) {
+        const g = (task.guidance ?? {}) as { acceptanceCriteria?: string[]; evidenceNeeded?: string[] };
+        const body = [
+          task.description,
+          g.acceptanceCriteria?.length
+            ? `### Acceptance criteria\n${g.acceptanceCriteria.map((c) => `- [ ] ${c}`).join('\n')}`
+            : '',
+          `Linked DPG Standard rules: ${task.indicators.map((i) => i.ruleId).join(', ') || 'none'}`,
+          `<!-- ${marker} -->`,
+        ]
+          .filter(Boolean)
+          .join('\n\n');
+        number = (await client.createIssue(instId, repo.fullName, { title: task.title, body, labels: [] }))
+          .number;
+      }
+      await uow.run(async (r) => {
+        if ((await r.tasks.setIssue(task.id, repo.id, number)).count)
+          await r.tasks.addEvent({ taskId, kind: 'github.issue_published', note: `#${number}` });
+      });
+      return 'published';
     },
 
     /** Cron: catches missed webhooks (removed access, deleted installs) and queues stale resyncs. */

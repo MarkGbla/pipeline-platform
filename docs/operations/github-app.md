@@ -13,11 +13,14 @@ the install redirect is used once to check which repositories the installing use
 | Webhook secret | random 32+ bytes → `GITHUB_WEBHOOK_SECRET` |
 | Where can it be installed | Any account |
 
-**Repository permissions (read-only):** Contents, Metadata. Nothing else; Phase 2 issue creation will add Issues
-(read & write) behind an owner opt-in.
+**Repository permissions:** Contents (read), Metadata (read), Issues (read & write). Issues is used only to publish
+roadmap tasks, and only for projects whose owner turned on "Publish tasks as GitHub issues" (recorded with who and
+when). Adding the permission to an existing app makes GitHub ask each installer to accept it; until they do, publishing
+is blocked and the task history says why.
 
-**Subscribe to events:** Installation target, Push, Repository. (`installation` and `installation_repositories` are
-always delivered.)
+**Subscribe to events:** Installation target, Push, Repository, Issues, Pull request. (`installation` and
+`installation_repositories` are always delivered.) Issue and pull request events only add hints to linked tasks
+(issue closed, PR merged); they never mark a rule met.
 
 ## Environment
 
