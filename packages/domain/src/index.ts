@@ -55,3 +55,6 @@ export * from './moderation/moderation.service';
 export * from './activity/activity.service';
 export * from './ops/job-monitor.service';
 export * from './orgs/verification.service';
+export * from './shared/money';
+export * from './funding/state';
+export * from './funding/funding.service';
