@@ -378,7 +378,8 @@
     "data_request_resolution_required": "Write a resolution of at least 10 characters.",
     "data_request_not_found": "Request not found.",
     "data_request_sole_owner": "This person is the only owner of a project or organization. Ask them to hand over ownership first.",
-    "data_request_closed": "This request is already closed."
+    "data_request_closed": "This request is already closed.",
+    "export_owner_only": "Only the project owner can download the full project data."
   },
   "Account": {
     "title": "Account",
@@ -497,7 +498,8 @@
     "roadmap": "Roadmap",
     "assistant": "Ask the assistant",
     "rewards": "Rewards",
-    "application": "DPG application"
+    "application": "DPG application",
+    "exportProject": "Download project data"
   },
   "Wizard": {
     "title": "Project details",

@@ -63,6 +63,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             {t('application')}
           </Link>
         )}
+        {me === 'OWNER' && (
+          <a href={`/api/v1/projects/${id}/export`} download className="ml-4 text-sm font-medium underline">
+            {t('exportProject')}
+          </a>
+        )}
       </header>
 
       {project.state === 'CHANGES_REQUESTED' && lastReview?.rationale && (
