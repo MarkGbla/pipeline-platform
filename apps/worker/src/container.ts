@@ -6,6 +6,7 @@ import {
   createProjectAssistant,
   createFundingAdvisor,
   createEvidenceReviewer,
+  createApplicationDrafter,
   parseAiSwitch,
 } from '@pipeline/agents';
 import { createPrismaClient, createUnitOfWork } from '@pipeline/db';
@@ -16,6 +17,8 @@ import {
   createAssistantService,
   createFundingService,
   createMilestoneService,
+  createApplicationService,
+  createApplicationPopulationService,
   createGitHubService,
   createJobService,
   createNotificationService,
@@ -83,7 +86,20 @@ export function createContainer(cfg: WorkerConfig) {
     syncProject: (projectId) => github.syncProject(projectId),
   }));
 
+  const application = createApplicationService({ uow, clock: systemClock });
   const services = {
+    application,
+    applicationPopulation: createApplicationPopulationService({
+      uow,
+      clock: systemClock,
+      application,
+      drafter: createApplicationDrafter({
+        model: models.reasoning,
+        provider: models.provider,
+        aiSwitch,
+        recordRun: recordRun('application.populate'),
+      }),
+    }),
     sdgs: createSdgService({ uow }),
     jobs: createJobService({ uow }),
     outboxRelay: createOutboxRelayService({ uow, queue, clock: systemClock }),

@@ -73,15 +73,19 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
     },
     // Engineering Agent proposes tasks for open gaps (notifications hook in here in P2.7).
     [ASSESSMENT_UPDATED]: {
-      timeoutMs: 240_000,
-      // Both steps are idempotent (task dedupe, notification keys), so a retry repeats them safely.
+      timeoutMs: 420_000,
+      // All steps are idempotent (task dedupe, notification keys, unchanged answers skipped), so a retry repeats them safely.
+      // Accepted tasks reach the application this way too: task.accepted → targeted run → assessment.updated.
       run: async (job) => {
         const payload = job.data.payload as { runId: string };
         const tasks = await c.services.engineering.proposeFromRun(payload.runId, {
           correlationId: job.data.correlationId,
         });
         const notices = await c.services.notifications.handle(job.name, job.data.aggregateId, payload);
-        return { ...tasks, ...notices };
+        const application = await c.services.applicationPopulation.populate(job.data.aggregateId, {
+          correlationId: job.data.correlationId,
+        });
+        return { ...tasks, ...notices, application };
       },
     },
     [TASK_PUBLISH_ISSUE]: {
@@ -137,8 +141,14 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
           correlationId: job.data.correlationId,
         }),
     },
-    // shortcut: no consumer yet; the Application Agent (P3.7) refreshes the application draft on approval.
-    [MILESTONE_APPROVED]: { timeoutMs: 10_000, run: async () => 'noop' },
+    // An approved milestone is new verified evidence: refresh the application draft.
+    [MILESTONE_APPROVED]: {
+      timeoutMs: 240_000,
+      run: (job) =>
+        c.services.applicationPopulation.populate((job.data.payload as { projectId: string }).projectId, {
+          correlationId: job.data.correlationId,
+        }),
+    },
     [ASSISTANT_REQUESTED]: {
       timeoutMs: 120_000,
       run: (job, ctx) =>
