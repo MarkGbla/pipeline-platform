@@ -4,6 +4,7 @@ import {
   ASSISTANT_REQUESTED,
   APPEAL_DECIDED,
   ORG_VERIFICATION_DECIDED,
+  FUNDING_UPDATED,
   MODERATION_ACTION,
   ASSIGNMENT_DECIDED,
   ASSIGNMENT_REQUESTED,
@@ -120,6 +121,7 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
     [MODERATION_ACTION]: notice,
     [APPEAL_DECIDED]: notice,
     [ORG_VERIFICATION_DECIDED]: notice,
+    [FUNDING_UPDATED]: notice,
     [ASSISTANT_REQUESTED]: {
       timeoutMs: 120_000,
       run: (job, ctx) =>
