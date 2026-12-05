@@ -36,6 +36,20 @@ async function user(email: string, handle: string, roles: ('ADMIN' | 'MODERATOR'
 const owner = await user('owner@e2e.test', 'owner');
 const funder = await user('funder@e2e.test', 'funder');
 const admin = await user('admin@e2e.test', 'admin', ['ADMIN'], true);
+// A public contributor portfolio, so /contributors/:handle is covered by the accessibility scan.
+await prisma.contributorProfile.upsert({
+  where: { userId: owner.id },
+  create: {
+    userId: owner.id,
+    handle: 'e2e-owner',
+    headline: 'Maps and data',
+    skills: ['typescript'],
+    sdgInterests: [6],
+    experience: 'SOME',
+    publicFields: ['name', 'headline', 'skills', 'sdgInterests'],
+  },
+  update: {},
+});
 
 const project = await prisma.project.upsert({
   where: { slug: 'e2e-water' },
