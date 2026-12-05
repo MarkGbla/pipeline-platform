@@ -107,6 +107,31 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
       return { ...view(project), attestation, attestationRequired: OWNER_ATTESTATION };
     },
 
+    /** Members and open invitations, for project members (managers also see invitations). */
+    async listMembers(actor: Actor, projectId: string) {
+      const { ctx } = await loadProjectForAuthz(uow.read, actor, projectId, clock.now());
+      authorize(actor, 'project.viewPrivate', ctx, {
+        hideAs: 'not_found',
+        notFoundCode: 'project.not_found',
+      });
+      const members = (await uow.read.projects.membersWithUsers(projectId)).map((m) => ({
+        userId: m.userId,
+        role: m.role,
+        name: m.user.profile?.displayName ?? m.user.name ?? m.user.email,
+        email: m.user.email,
+      }));
+      let canManage = true;
+      try {
+        authorize(actor, 'project.manageMembers', ctx);
+      } catch {
+        canManage = false;
+      }
+      const invitations = canManage
+        ? await uow.read.invitations.listOpen('PROJECT', projectId, clock.now())
+        : [];
+      return { members, invitations, canManage };
+    },
+
     listMine: (actor: Actor) => uow.read.projects.listForUser(requireUser(actor).userId),
 
     async updateDraft(
@@ -247,6 +272,19 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
           from: target.role,
           to: role,
         });
+      });
+    },
+
+    async revokeInvitation(actor: Actor, projectId: string, invitationId: string, meta?: RequestMeta) {
+      await uow.run(async (r) => {
+        const { ctx } = await loadProjectForAuthz(r, actor, projectId, clock.now());
+        authorize(actor, 'project.manageMembers', ctx, {
+          hideAs: 'not_found',
+          notFoundCode: 'project.not_found',
+        });
+        if (!(await r.invitations.revoke(invitationId, 'PROJECT', projectId, clock.now())))
+          throw new NotFoundError('invitation.not_found');
+        await record(r, actor, 'project.invitation.revoke', projectId, meta, { invitationId });
       });
     },
 

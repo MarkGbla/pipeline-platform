@@ -156,6 +156,19 @@ export function createOrganizationService({ uow, clock, tokens, email, appUrl }:
       });
     },
 
+    /** Members by name, for members of the organization. */
+    async listMembers(actor: Actor, orgId: string) {
+      const org = await load(uow.read, orgId);
+      if (actor.kind !== 'user' || !org.memberships.some((m) => m.userId === actor.userId))
+        throw new NotFoundError('organization.not_found');
+      return (await uow.read.organizations.membersWithUsers(orgId)).map((m) => ({
+        userId: m.userId,
+        role: m.role,
+        name: m.user.profile?.displayName ?? m.user.name ?? m.user.email,
+        email: m.user.email,
+      }));
+    },
+
     async listInvitations(actor: Actor, orgId: string) {
       const org = await load(uow.read, orgId);
       authorize(actor, 'org.manageMembers', ctxOf(org));

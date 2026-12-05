@@ -118,6 +118,20 @@ export function createProjectRepository(db: DbClient) {
     countOwners: (projectId: string) => db.projectMembership.count({ where: { projectId, role: 'OWNER' } }),
     lock: (projectId: string) =>
       db.$queryRaw`SELECT id FROM "Project" WHERE id = ${projectId}::uuid FOR UPDATE`,
+    /** Team view for members: who is on the project, by name. */
+    membersWithUsers: (projectId: string) =>
+      db.projectMembership.findMany({
+        where: { projectId },
+        select: {
+          userId: true,
+          role: true,
+          createdAt: true,
+          user: {
+            select: { name: true, email: true, image: true, profile: { select: { displayName: true } } },
+          },
+        },
+        orderBy: { createdAt: 'asc' },
+      }),
     /** Notification recipients; emails never leave the worker. */
     memberEmails: async (projectId: string, roles: ProjectRole[]) =>
       (

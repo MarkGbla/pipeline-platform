@@ -39,6 +39,17 @@ export function createOrganizationRepository(db: DbClient) {
           data: { ...data, revision: { increment: 1 } },
         })
       ).count === 1,
+    membersWithUsers: (orgId: string) =>
+      db.membership.findMany({
+        where: { orgId },
+        select: {
+          userId: true,
+          role: true,
+          createdAt: true,
+          user: { select: { name: true, email: true, profile: { select: { displayName: true } } } },
+        },
+        orderBy: { createdAt: 'asc' },
+      }),
     listForUser: (userId: string) =>
       db.membership.findMany({
         where: { userId },

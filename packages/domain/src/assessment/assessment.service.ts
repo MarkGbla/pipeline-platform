@@ -383,6 +383,17 @@ export function createAssessmentService({
       };
     },
 
+    /** Reviewer view (admin, step-up): current run with evidence and the owner's answers, to verify and override. */
+    async reviewView(actor: Actor, projectId: string) {
+      authorize(actor, 'admission.decide', { now: clock.now() });
+      const [current, answers, overrides] = await Promise.all([
+        uow.read.assessment.currentRun(projectId),
+        uow.read.assessment.listAnswers(projectId),
+        uow.read.assessment.overrideHistory(projectId),
+      ]);
+      return { current, answers, overrides, questions: standard.questions };
+    },
+
     /** Poll one run's status. */
     async getRun(actor: Actor, projectId: string, runId: string) {
       const { ctx } = await loadProjectForAuthz(uow.read, actor, projectId, clock.now());

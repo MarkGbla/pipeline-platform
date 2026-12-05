@@ -101,3 +101,4 @@ export const PublicProjectsQuery = z.object({
   page: z.coerce.number().int().min(1).max(500).optional(),
 });
 export const SlugParams = z.object({ slug: z.string().regex(/^[a-z0-9-]{1,140}$/) });
+export const ProjectInvitationParams = z.object({ id: z.uuid(), invitationId: z.uuid() });
