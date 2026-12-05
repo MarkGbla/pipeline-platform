@@ -1,8 +1,23 @@
 {
   "Home": {
-    "title": "Pipeline",
-    "summary": "Reference slice: {count, plural, one {# SDG} other {# SDGs}} loaded through service → repository.",
-    "tryDemo": "Try the job flow demo"
+    "headline": "Help open projects become digital public goods.",
+    "lede": "Pipeline assesses open-source projects against the Digital Public Goods Standard, shows owners what is missing, and connects them with contributors and funders.",
+    "explore": "Explore projects",
+    "register": "Register a project",
+    "howTitle": "How it works",
+    "step1": {
+      "title": "Register",
+      "body": "Describe your project, link its GitHub repository and the SDGs it advances."
+    },
+    "step2": {
+      "title": "Get assessed",
+      "body": "After review, Pipeline checks your project against the nine DPG indicators and lists concrete next steps."
+    },
+    "step3": {
+      "title": "Close the gaps",
+      "body": "Track readiness on your dashboard and reassess as you improve."
+    },
+    "latest": "Recently accepted"
   },
   "Demo": {
     "title": "Job flow demo",
@@ -99,5 +114,92 @@
     "stepUpCode": "Authenticator code",
     "stepUpSubmit": "Verify",
     "stepUpFailed": "Verification failed ({code})."
+  },
+  "Nav": {
+    "main": "Main",
+    "explore": "Explore",
+    "about": "About",
+    "workspace": "Workspace",
+    "admin": "Admin",
+    "account": "Account",
+    "signIn": "Sign in",
+    "skip": "Skip to content"
+  },
+  "Status": {
+    "MET": "Met",
+    "PARTIAL": "Partly met",
+    "NOT_MET": "Not met",
+    "HUMAN_VERIFICATION_REQUIRED": "Needs verification",
+    "NOT_ASSESSED": "Not assessed",
+    "NOT_APPLICABLE": "Not applicable"
+  },
+  "Readiness": {
+    "count": "{met} of {total} indicators met",
+    "meter": "Readiness",
+    "label": "Internal assessment, not DPG certification"
+  },
+  "Public": {
+    "notAssessed": "Not assessed yet",
+    "exploreTitle": "Explore projects",
+    "search": "Search",
+    "sdg": "SDG",
+    "category": "Category",
+    "readiness": "Readiness",
+    "any": "Any",
+    "apply": "Apply",
+    "categories": {
+      "OPEN_SOFTWARE": "Open software",
+      "OPEN_CONTENT": "Open content",
+      "OPEN_DATA": "Open data",
+      "OPEN_AI_MODEL": "Open AI model"
+    },
+    "readinessFilter": {
+      "50": "50% or more",
+      "78": "7 of 9 or more",
+      "100": "All 9 met",
+      "any": "Any"
+    },
+    "results": "{count, plural, =0 {No projects match} one {# project} other {# projects}}",
+    "pagination": "Pages",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "acceptedLabel": "Accepted into Pipeline",
+    "by": "By {org}",
+    "readinessTitle": "Readiness",
+    "assessedOn": "Assessed {date} against DPG Standard {version}",
+    "registryTitle": "DPG Registry status",
+    "aboutProject": "About the project",
+    "problem": "Problem",
+    "intendedUsers": "Who it is for",
+    "sdgs": "Sustainable Development Goals",
+    "links": {
+      "website": "Website",
+      "docs": "Documentation",
+      "demo": "Demo",
+      "source": "Source code"
+    }
+  },
+  "Static": {
+    "about": {
+      "title": "About Pipeline",
+      "body": "Pipeline is an open-source platform that helps open projects work toward the Digital Public Goods Standard. Owners register a project, a human reviewer accepts it into Pipeline, and an assessment shows how it measures against the nine DPG indicators.\n\nReadiness on Pipeline is an internal assessment. It is not DPG recognition or certification; only the Digital Public Goods Alliance can recognize a digital public good.\n\nGovernance: Pipeline is developed in the open. Decisions, maintainers and the contribution process are described in GOVERNANCE.md and CONTRIBUTING.md in the source repository.",
+      "note": ""
+    },
+    "privacy": {
+      "title": "Privacy",
+      "body": "Pipeline collects the account details you sign in with (name, email, avatar), the project information you submit, and the repository files needed for assessment. Secrets, keys and binary files are never read.\n\nYou can see and revoke your sessions, and request deletion of your account from your account settings.\n\nAI providers process project text for screening and assessment; secrets and contact details are removed before anything is sent.",
+      "note": "Draft text pending legal review."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "body": "By registering a project you confirm you are authorized to represent it and that the information you submit is accurate.\n\nPipeline may suspend or archive projects that break the community guidelines, with a stated reason.\n\nAssessments are advisory and provided as is.",
+      "note": "Draft text pending legal review."
+    },
+    "guidelines": {
+      "title": "Community guidelines",
+      "body": "Be respectful and constructive. Harassment, discrimination and spam are not allowed.\n\nOnly submit projects you are authorized to represent. Do not attempt to manipulate assessments or reviewers.\n\nReport problems to the maintainers listed in the repository. Moderators may suspend projects or accounts that break these guidelines.",
+      "note": "Draft text pending legal review."
+    }
   }
 }
