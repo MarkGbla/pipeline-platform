@@ -141,13 +141,18 @@ function build() {
 }
 export type Container = ReturnType<typeof build>;
 
-// One instance per server process. In dev it survives hot reloads (one Prisma pool), but is rebuilt when this module
-// itself is reloaded, so newly added services appear without restarting `pnpm dev`.
-const g = globalThis as { __pipelineContainer?: { build: typeof build; container: Container } };
+// Production: one instance per server process, even when Next loads this module more than once.
+// Dev: one per version of this module, so services added by a hot reload appear without restarting `pnpm dev`
+// (Next may hold several copies at once, so old ones are kept, never closed).
+// shortcut: each reload of this file leaves its old Prisma pool open until the dev server restarts; fine for dev.
+const g = globalThis as {
+  __pipelineContainer?: Container;
+  __pipelineDevContainers?: Map<typeof build, Container>;
+};
 export const getContainer = (): Container => {
-  if (g.__pipelineContainer?.build !== build) {
-    void g.__pipelineContainer?.container?.prisma.$disconnect().catch(() => undefined);
-    g.__pipelineContainer = { build, container: build() };
-  }
-  return g.__pipelineContainer.container;
+  if (process.env.NODE_ENV === 'production') return (g.__pipelineContainer ??= build());
+  const byVersion = (g.__pipelineDevContainers ??= new Map());
+  let c = byVersion.get(build);
+  if (!c) byVersion.set(build, (c = build()));
+  return c;
 };
