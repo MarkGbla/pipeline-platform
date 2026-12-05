@@ -12,3 +12,4 @@ export type { RepositoryRow } from './repositories/github.repository';
 export type { NewEvidence, NewRuleResult } from './repositories/assessment.repository';
 export type { NewTask, TaskFilter, TaskEditable } from './repositories/task.repository';
 export type { ProfileInput, OpenTaskFilter } from './repositories/contributor.repository';
+export type { NewNotification } from './repositories/notification.repository';

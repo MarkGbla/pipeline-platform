@@ -998,3 +998,72 @@ model RateLimitBucket {
   @@id([key, windowStart])
   @@index([windowStart])
 }
+
+// ── Phase 2: notifications (P2.7) ───────────────────────────────────────────
+
+/// In-app notification. Text is safe to show and email: no private evidence or credentials, only a link back.
+model Notification {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  recipientUserId String    @db.Uuid
+  type            String
+  title           String
+  body            String    @default("")
+  /// App-relative path, e.g. /workspace/projects/<id>.
+  link            String
+  dedupeKey       String    @unique
+  readAt          DateTime?
+  emailedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([recipientUserId, readAt, createdAt])
+  @@index([emailedAt, createdAt])
+}
+
+enum EmailFrequency {
+  IMMEDIATE
+  DAILY
+  WEEKLY
+  NEVER
+}
+
+/// Per user and notification type. Missing row = the type's defaults.
+model NotificationPreference {
+  userId    String         @db.Uuid
+  type      String
+  inApp     Boolean        @default(true)
+  email     EmailFrequency @default(IMMEDIATE)
+  updatedAt DateTime       @updatedAt
+
+  @@id([userId, type])
+}
+
+enum EmailDeliveryStatus {
+  SENT
+  FAILED
+  SUPPRESSED
+  BOUNCED
+  COMPLAINED
+}
+
+model EmailDelivery {
+  id                String              @id @default(uuid(7)) @db.Uuid
+  /// One row per notification email or digest (digest:<user>:<window>).
+  key               String              @unique
+  toAddress         String
+  subject           String
+  providerMessageId String?
+  status            EmailDeliveryStatus
+  attempts          Int                 @default(0)
+  lastError         String?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([providerMessageId])
+}
+
+/// Addresses that bounced or complained: never emailed again until the user fixes it.
+model EmailSuppression {
+  email     String   @id
+  reason    String
+  createdAt DateTime @default(now())
+}

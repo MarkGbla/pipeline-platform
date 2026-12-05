@@ -14,6 +14,7 @@ import { createOutboxRepository } from './repositories/outbox.repository';
 import { createTaskRepository } from './repositories/task.repository';
 import { createContributorRepository } from './repositories/contributor.repository';
 import { createRateLimitRepository } from './repositories/rate-limit.repository';
+import { createNotificationRepository } from './repositories/notification.repository';
 import { createSdgRepository } from './repositories/sdg.repository';
 import { createSessionRepository } from './repositories/session.repository';
 import { createUserRepository } from './repositories/user.repository';
@@ -37,6 +38,7 @@ export const createRepositories = (db: DbClient) => ({
   tasks: createTaskRepository(db),
   contributors: createContributorRepository(db),
   rateLimits: createRateLimitRepository(db),
+  notifications: createNotificationRepository(db),
 });
 export type Repositories = ReturnType<typeof createRepositories>;
 
