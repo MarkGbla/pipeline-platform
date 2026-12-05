@@ -14,6 +14,43 @@
   --animate-meter: meter 1.2s var(--ease-out-expo) 0.15s both;
   --animate-rise: rise 0.8s var(--ease-out-expo) both;
   --animate-bar: bar 1s var(--ease-out-expo) both;
+  --animate-flow-x: flow-x var(--dur, 9s) cubic-bezier(0.45, 0, 0.55, 1) infinite both;
+  --animate-flow-y: flow-y var(--dur, 9s) cubic-bezier(0.45, 0, 0.55, 1) infinite both;
+  --animate-breathe: breathe 12s ease-in-out infinite;
+  /* A pulse crosses in the first 55% of its cycle, then rests, so the grid is quiet most of the time. */
+  @keyframes flow-x {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    55%,
+    100% {
+      transform: translateX(100vw);
+      opacity: 0;
+    }
+  }
+  @keyframes flow-y {
+    0% {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    55%,
+    100% {
+      transform: translateY(56rem);
+      opacity: 0;
+    }
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.55;
+    }
+  }
   @keyframes bar {
     from {
       transform: scaleY(0);
