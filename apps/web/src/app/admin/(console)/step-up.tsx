@@ -31,7 +31,7 @@ export function StepUp({ onDone }: { onDone?: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-sm space-y-3 rounded-lg border p-4">
+    <form onSubmit={submit} className="max-w-md space-y-4 rounded-2xl border border-border bg-card p-6">
       <p className="text-sm">{t('stepUpPrompt')}</p>
       <label htmlFor={id} className="block text-sm font-medium">
         {t('stepUpCode')}
@@ -45,7 +45,7 @@ export function StepUp({ onDone }: { onDone?: () => void }) {
         required
         value={code}
         onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-        className="w-32 rounded-md border bg-background px-2 py-1 font-mono tracking-widest"
+        className="field h-11 w-40 text-lg tracking-[0.3em]"
         aria-describedby={error ? `${id}-err` : undefined}
       />
       {error && (

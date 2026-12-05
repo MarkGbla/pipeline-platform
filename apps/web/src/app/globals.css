@@ -13,6 +13,12 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-meter: meter 1.2s var(--ease-out-expo) 0.15s both;
   --animate-rise: rise 0.8s var(--ease-out-expo) both;
+  --animate-bar: bar 1s var(--ease-out-expo) both;
+  @keyframes bar {
+    from {
+      transform: scaleY(0);
+    }
+  }
   @keyframes meter {
     from {
       transform: scaleX(0);

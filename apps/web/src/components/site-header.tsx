@@ -38,7 +38,7 @@ export async function SiteHeader() {
       </Link>
       {actor.platformRoles.length > 0 && (
         <Link
-          href="/admin/admissions"
+          href="/admin"
           className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
         >
           {t('admin')}

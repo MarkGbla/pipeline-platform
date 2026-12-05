@@ -56,6 +56,7 @@ export type * from './ports/project-assistant';
 export * from './moderation/moderation.service';
 export * from './activity/activity.service';
 export * from './ops/job-monitor.service';
+export * from './ops/admin-overview.service';
 export * from './orgs/verification.service';
 export * from './shared/money';
 export * from './funding/state';

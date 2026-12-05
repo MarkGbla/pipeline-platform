@@ -24,12 +24,22 @@ describe('admin subdomain routing', () => {
     expect(routeForHost(on, 'pipeline.example', '/administration')).toEqual({ kind: 'next' });
   });
 
-  it('the admin host serves admin pages, the API, sign-in and account only', () => {
+  it('the admin host serves admin pages (with its own sign-in), the API and account only', () => {
     expect(routeForHost(on, 'admin.pipeline.example', '/')).toEqual({
       kind: 'redirect',
-      url: 'https://admin.pipeline.example/admin/admissions',
+      url: 'https://admin.pipeline.example/admin',
     });
-    for (const p of ['/admin/jobs', '/api/v1/admin/audit', '/api/auth/callback/email', '/signin', '/account'])
+    expect(routeForHost(on, 'admin.pipeline.example', '/signin', '?sent=1')).toEqual({
+      kind: 'redirect',
+      url: 'https://admin.pipeline.example/admin/signin?sent=1',
+    });
+    for (const p of [
+      '/admin/jobs',
+      '/admin/signin',
+      '/api/v1/admin/audit',
+      '/api/auth/callback/email',
+      '/account',
+    ])
       expect(routeForHost(on, 'admin.pipeline.example', p), p).toEqual({ kind: 'next' });
     expect(routeForHost(on, 'admin.pipeline.example', '/explore')).toEqual({ kind: 'deny', status: 404 });
   });

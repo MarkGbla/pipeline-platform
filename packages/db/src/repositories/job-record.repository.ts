@@ -18,7 +18,7 @@ const jobSelect = {
 } as const;
 export type JobRecordRow = Prisma.JobRecordGetPayload<{ select: typeof jobSelect }>;
 
-const DEAD_LETTER = 'dead-letter';
+export const DEAD_LETTER = 'dead-letter';
 const OPEN: JobStatus[] = ['QUEUED', 'RUNNING', 'WAITING_FOR_INPUT'];
 
 export function createJobRecordRepository(db: DbClient) {

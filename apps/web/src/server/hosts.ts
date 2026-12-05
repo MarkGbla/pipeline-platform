@@ -27,7 +27,7 @@ export function hostsFromEnv(env: Record<string, string | undefined> = process.e
 export const allowedHosts = (h: Hosts) =>
   h.app && !h.authUrl ? [h.app.host, ...(h.admin ? [h.admin] : []), ...h.extra] : null;
 
-const ADMIN_HOST_PATHS = ['/admin', '/api/', '/signin', '/account'];
+const ADMIN_HOST_PATHS = ['/admin', '/api/', '/account'];
 
 export type Route = { kind: 'next' } | { kind: 'redirect'; url: string } | { kind: 'deny'; status: number };
 
@@ -38,7 +38,9 @@ export function routeForHost(h: Hosts, host: string | null, path: string, search
   if (!h.admin || !h.app) return { kind: 'next' };
   const adminOrigin = `${h.app.protocol}//${h.admin}`;
   if (here === h.admin) {
-    if (path === '/') return { kind: 'redirect', url: `${adminOrigin}/admin/admissions` };
+    if (path === '/') return { kind: 'redirect', url: `${adminOrigin}/admin` };
+    // Auth.js sends sign-in, "check your email" and errors to /signin: here that is the admin console's own page.
+    if (path === '/signin') return { kind: 'redirect', url: `${adminOrigin}/admin/signin${search}` };
     if (ADMIN_HOST_PATHS.some((p) => path === p || path.startsWith(p.endsWith('/') ? p : `${p}/`)))
       return { kind: 'next' };
     // Not a redirect to the main site: Next.js makes same-origin-looking redirects relative, which can loop locally.
