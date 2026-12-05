@@ -56,6 +56,7 @@ export function createGitHubAppClient(cfg: {
           accountLogin: account?.login ?? account?.slug ?? 'unknown',
           accountType: account?.type ?? 'Organization',
           suspended: !!data.suspended_at,
+          permissions: (data.permissions ?? {}) as Record<string, string>,
         };
       } catch (e) {
         if (notFound(e)) return null;
@@ -128,6 +129,26 @@ export function createGitHubAppClient(cfg: {
         if (body.repositories.length < 100) break;
       }
       return ids; // the user token goes out of scope here and is never stored
+    },
+    async findIssueByMarker(installationId, fullName, marker) {
+      const octokit = await app.getInstallationOctokit(installationId);
+      const [owner, repo] = fullName.split('/') as [string, string];
+      // shortcut: scans the 100 newest issues; a marker on an older issue is missed (fine for retries, which are minutes apart).
+      const { data } = await octokit.rest.issues.listForRepo({
+        owner,
+        repo,
+        state: 'all',
+        sort: 'created',
+        direction: 'desc',
+        per_page: 100,
+      });
+      return data.find((i) => !i.pull_request && i.body?.includes(marker))?.number ?? null;
+    },
+    async createIssue(installationId, fullName, issue) {
+      const octokit = await app.getInstallationOctokit(installationId);
+      const [owner, repo] = fullName.split('/') as [string, string];
+      const { data } = await octokit.rest.issues.create({ owner, repo, ...issue });
+      return { number: data.number };
     },
     async getFileContent({ installationId, owner, repo, path, ref }) {
       const octokit = await app.getInstallationOctokit(installationId);
