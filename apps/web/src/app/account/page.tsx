@@ -1,0 +1,90 @@
+import { redirect } from 'next/navigation';
+import { getFormatter, getTranslations } from 'next-intl/server';
+import { Button } from '@/components/ui/button';
+import { currentActor } from '@/server/actor';
+import { signOut } from '@/server/auth';
+import { getContainer } from '@/server/container';
+import { DeletionRequest, ProfileForm, SessionList, TotpSetup } from './forms';
+
+export const dynamic = 'force-dynamic';
+
+export default async function Account() {
+  const actor = await currentActor();
+  if (actor.kind !== 'user') redirect('/signin?callbackUrl=/account');
+  const t = await getTranslations('Account');
+  const format = await getFormatter();
+  const s = getContainer().services.identity;
+  const [me, sessions] = await Promise.all([s.getMe(actor), s.listSessions(actor)]);
+  return (
+    <main className="mx-auto max-w-2xl space-y-10 px-6 py-8">
+      <header className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <form
+          action={async () => {
+            'use server';
+            await signOut({ redirectTo: '/' });
+          }}
+        >
+          <Button type="submit" variant="outline">
+            {t('signOut')}
+          </Button>
+        </form>
+      </header>
+
+      <section aria-labelledby="profile-h" className="space-y-3">
+        <h2 id="profile-h" className="text-lg font-semibold">
+          {t('profile')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{me.email}</p>
+        <ProfileForm profile={me.profile} fallbackName={me.name} />
+      </section>
+
+      <section aria-labelledby="accounts-h" className="space-y-2">
+        <h2 id="accounts-h" className="text-lg font-semibold">
+          {t('linked')}
+        </h2>
+        <ul className="text-sm">
+          {me.accounts.map((a) => (
+            <li key={a.id}>
+              {({ github: 'GitHub', google: 'Google', email: 'Email' } as Record<string, string>)[
+                a.provider
+              ] ?? a.provider}
+            </li>
+          ))}
+          {me.accounts.length === 0 && <li className="text-muted-foreground">{t('emailOnly')}</li>}
+        </ul>
+        <p className="text-xs text-muted-foreground">{t('linkedHelp')}</p>
+      </section>
+
+      <section aria-labelledby="sessions-h" className="space-y-3">
+        <h2 id="sessions-h" className="text-lg font-semibold">
+          {t('sessions')}
+        </h2>
+        <SessionList
+          sessions={sessions.map((x) => ({
+            id: x.id,
+            current: x.current,
+            userAgent: x.userAgent ?? null,
+            expires: format.dateTime(x.expires, { dateStyle: 'medium' }),
+          }))}
+        />
+      </section>
+
+      {me.platformRoles.length > 0 && (
+        <section aria-labelledby="totp-h" className="space-y-3">
+          <h2 id="totp-h" className="text-lg font-semibold">
+            {t('totp')}
+          </h2>
+          {me.totpEnrolled ? <p className="text-sm">{t('totpOn')}</p> : <TotpSetup />}
+        </section>
+      )}
+
+      <section aria-labelledby="delete-h" className="space-y-3">
+        <h2 id="delete-h" className="text-lg font-semibold">
+          {t('deletion')}
+        </h2>
+        <DeletionRequest pending={me.status === 'PENDING_DELETION'} />
+      </section>
+    </main>
+  );
+}
