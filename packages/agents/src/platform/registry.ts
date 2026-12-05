@@ -19,6 +19,13 @@ export const AGENT_REGISTRY = {
     maxOutputTokens: 8000,
     timeoutMs: 180_000,
   },
+  'application-drafter': {
+    purpose:
+      'Drafts long DPG application answers from verified evidence, citing it (P3.7). The owner reviews and confirms.',
+    tier: 'reasoning',
+    maxOutputTokens: 6000,
+    timeoutMs: 180_000,
+  },
   'funding-milestones': {
     purpose:
       'Drafts milestone plans with budget weights for funding proposals (P3.3). Drafts only; never approves.',
