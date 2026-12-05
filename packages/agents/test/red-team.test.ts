@@ -71,3 +71,33 @@ describe('eligibility screener', () => {
     );
   });
 });
+
+describe('assessment prompt', () => {
+  it.each(INJECTIONS)('keeps repository text inside its block: %s', async (attack) => {
+    const { buildAssessmentPrompt } = await import('../src/compliance/assessment');
+    const data = {
+      project: {
+        category: null,
+        summary: attack,
+        problem: null,
+        intendedUsers: null,
+        license: null,
+        sdgs: [],
+      },
+      repo: {
+        fullName: 'o/r',
+        commitSha: 'c',
+        files: [{ path: 'README.md', sha: 's', classification: 'readme', content: attack }],
+      },
+      answers: [{ questionId: 'i7.laws', value: attack, verified: false }],
+    };
+    const prompt = buildAssessmentPrompt({
+      projectId: 'p',
+      rules: [{ id: 'I5.setup_instructions', evidence: ['x'], guidance: 'y' }],
+      data,
+      refs: ['repo:README.md'],
+    });
+    expect(prompt.match(/<\/untrusted>/g)!.length).toBe(prompt.match(/<untrusted source=/g)!.length);
+    expect(prompt).not.toMatch(/<\s*\/?\s*(system|instructions)\b/i);
+  });
+});

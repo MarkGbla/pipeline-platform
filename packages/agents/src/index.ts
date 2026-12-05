@@ -14,3 +14,8 @@ export {
   EligibilityReportSchema,
   buildEligibilityPrompt,
 } from './compliance/eligibility';
+export {
+  createAssessmentInterpreter,
+  AssessmentOutputSchema,
+  buildAssessmentPrompt,
+} from './compliance/assessment';

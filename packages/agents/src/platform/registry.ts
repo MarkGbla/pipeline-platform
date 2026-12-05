@@ -12,6 +12,13 @@ export const AGENT_REGISTRY = {
     maxOutputTokens: 4000,
     timeoutMs: 120_000,
   },
+  'compliance-assessment': {
+    purpose:
+      'Interprets evidence for ai_interpretation rules of the DPG Standard (P1.9). Must cite evidence refs.',
+    tier: 'reasoning',
+    maxOutputTokens: 8000,
+    timeoutMs: 180_000,
+  },
 } as const satisfies Record<
   string,
   { purpose: string; tier: 'fast' | 'reasoning'; maxOutputTokens: number; timeoutMs: number }
