@@ -1,4 +1,5 @@
 import type { AssessmentService } from '@pipeline/domain';
+import { ChevronRight } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Readiness } from '@/components/readiness';
 import { StatusBadge } from '@/components/status';
@@ -22,11 +23,13 @@ export async function Dashboard({ data, canEdit }: { data: Data; canEdit: boolea
     primary && e.path && e.commitSha
       ? `https://github.com/${primary.fullName}/blob/${e.commitSha}/${e.path}`
       : null;
-  const placeholders = process.env.FEATURE_PLACEHOLDERS !== 'false';
 
   return (
     <div className="space-y-8">
-      <section aria-labelledby="overview-h" className="grid gap-6 rounded-lg border p-5 sm:grid-cols-2">
+      <section
+        aria-labelledby="overview-h"
+        className="grid gap-8 rounded-2xl border border-border bg-card p-6 sm:grid-cols-[1.4fr_1fr]"
+      >
         <h2 id="overview-h" className="sr-only">
           {t('overview')}
         </h2>
@@ -89,10 +92,20 @@ export async function Dashboard({ data, canEdit }: { data: Data; canEdit: boolea
                 (r) => r.indicator === id || (id === '9' && r.indicator.startsWith('9')),
               );
               return (
-                <details key={id} className="rounded-lg border p-3">
-                  <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2">
-                    <span className="font-medium">
-                      {id}. {indicatorName(id)}
+                <details
+                  key={id}
+                  className="faq group rounded-xl border border-border bg-card transition-colors open:border-[#3a3a3a]"
+                >
+                  <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+                    <span className="flex items-center gap-3 font-medium">
+                      <ChevronRight
+                        aria-hidden
+                        className="size-4 text-muted-foreground transition-transform duration-300 group-open:rotate-90"
+                      />
+                      <span className="w-4 text-right text-sm text-muted-foreground" data-num>
+                        {id}
+                      </span>
+                      {indicatorName(id)}
                     </span>
                     <span className="flex items-center gap-3">
                       {before && ind && before !== ind.status && (
@@ -103,13 +116,16 @@ export async function Dashboard({ data, canEdit }: { data: Data; canEdit: boolea
                       <StatusBadge status={ind?.status ?? 'NOT_ASSESSED'} />
                     </span>
                   </summary>
-                  <ul className="mt-3 space-y-3">
+                  <ul className="space-y-3 px-4 pb-4">
                     {rules.map((r) => {
                       const ov = r.overrideId ? overrideById.get(r.overrideId) : undefined;
                       return (
-                        <li key={r.id} className="rounded-md bg-muted/40 p-3 text-sm">
+                        <li
+                          key={r.id}
+                          className="rounded-lg border border-border bg-background/60 p-4 text-sm"
+                        >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-mono text-xs">
+                            <span className="font-mono text-xs text-muted-foreground">
                               {r.ruleId}
                               {r.mandatory ? '' : ` · ${t('optional')}`}
                             </span>
@@ -195,43 +211,33 @@ export async function Dashboard({ data, canEdit }: { data: Data; canEdit: boolea
           <h2 id="runs-h" className="text-lg font-semibold">
             {t('runs')}
           </h2>
-          <table className="mt-2 w-full text-left text-sm">
-            <thead className="text-muted-foreground">
-              <tr>
-                <th className="py-1 font-medium">{t('runDate')}</th>
-                <th className="font-medium">{t('runTrigger')}</th>
-                <th className="font-medium">{t('runStatus')}</th>
-                <th className="font-medium">{t('runReadiness')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.runs.map((r) => (
-                <tr key={r.id} className="border-t">
-                  <td className="py-1">
-                    {format.dateTime(r.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}
-                    {r.isCurrent && ` · ${t('current')}`}
-                  </td>
-                  <td>{r.trigger}</td>
-                  <td>{t(`runStatuses.${r.status}`)}</td>
-                  <td>{r.readiness != null ? `${r.metCount}/9 · ${r.readiness}%` : '—'}</td>
+          <div className="mt-3 overflow-x-auto rounded-xl border border-border">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-card text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5 font-medium">{t('runDate')}</th>
+                  <th className="px-4 font-medium">{t('runTrigger')}</th>
+                  <th className="px-4 font-medium">{t('runStatus')}</th>
+                  <th className="px-4 font-medium">{t('runReadiness')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
-
-      {placeholders && (
-        <section aria-labelledby="soon-h" className="grid gap-3 sm:grid-cols-3">
-          <h2 id="soon-h" className="sr-only">
-            {t('comingSoon')}
-          </h2>
-          {(['contributors', 'funding', 'application'] as const).map((k) => (
-            <div key={k} className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">{t(`soon.${k}`)}</p>
-              <p className="text-xs">{t('comingSoon')}</p>
-            </div>
-          ))}
+              </thead>
+              <tbody>
+                {data.runs.map((r) => (
+                  <tr key={r.id} className="border-t border-border">
+                    <td className="px-4 py-2.5">
+                      {format.dateTime(r.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}
+                      {r.isCurrent && ` · ${t('current')}`}
+                    </td>
+                    <td className="px-4">{r.trigger}</td>
+                    <td className="px-4">{t(`runStatuses.${r.status}`)}</td>
+                    <td className="px-4">
+                      {r.readiness != null ? `${r.metCount}/9 · ${r.readiness}%` : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
     </div>

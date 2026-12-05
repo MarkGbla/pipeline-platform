@@ -29,12 +29,15 @@ export function Answers({
   answers: { questionId: string; value: unknown; verified: boolean }[];
   canEdit: boolean;
 }) {
+  const t = useTranslations('Dashboard');
   const groups = [...new Set(questions.map((q) => q.indicator ?? ''))];
   return (
     <div className="space-y-4">
       {groups.map((g) => (
-        <fieldset key={g} className="space-y-3 rounded-lg border p-3">
-          <legend className="px-1 text-sm font-medium">{g}</legend>
+        <fieldset key={g} className="space-y-5 rounded-2xl border border-border bg-card p-5">
+          <legend className="rounded-full border border-primary/30 bg-background px-2.5 py-0.5 text-xs font-medium text-primary">
+            {g ? t('indicatorN', { n: g }) : t('general')}
+          </legend>
           {questions
             .filter((q) => (q.indicator ?? '') === g)
             .map((q) => (
@@ -74,7 +77,7 @@ function Answer({
           : ''),
   );
   const id = `q-${q.id}`;
-  const field = 'w-full rounded-md border bg-background px-2 py-1 text-sm';
+  const field = 'field w-full [&:is(textarea)]:h-auto [&:is(textarea)]:py-2';
   const control = (() => {
     switch (q.answerType) {
       case 'long_text':

@@ -1,5 +1,5 @@
 import { ANONYMOUS, DomainError } from '@pipeline/domain';
-import Link from 'next/link';
+import { Download } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
@@ -10,6 +10,7 @@ import { Repositories } from './repositories';
 import { Wizard } from './wizard';
 import { ActivityFeed } from '@/components/activity-feed';
 import { FundingList } from '@/components/funding-list';
+import { NavLinks } from '@/components/nav-links';
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -37,41 +38,49 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const editable = project.state === 'DRAFT' || project.state === 'CHANGES_REQUESTED';
   const canEdit = me === 'OWNER' || me === 'MAINTAINER';
   const lastReview = history.reviews.at(-1);
+  const live = project.state === 'APPROVED' || project.state === 'SUSPENDED';
 
   return (
     <main className="space-y-10">
-      <header>
-        <p className="text-sm text-muted-foreground">{ts(project.state)}</p>
-        <h1 className="text-2xl font-semibold">{project.name}</h1>
-        {(project.state === 'APPROVED' || project.state === 'SUSPENDED') && (
-          <Link href={`/workspace/projects/${id}/roadmap`} className="text-sm font-medium underline">
-            {t('roadmap')}
-          </Link>
-        )}
-        {(project.state === 'APPROVED' || project.state === 'SUSPENDED') && (
-          <Link href={`/workspace/projects/${id}/assistant`} className="ml-4 text-sm font-medium underline">
-            {t('assistant')}
-          </Link>
-        )}
-        {project.state === 'APPROVED' && (
-          <Link href={`/workspace/projects/${id}/rewards`} className="ml-4 text-sm font-medium underline">
-            {t('rewards')}
-          </Link>
-        )}
-        {project.state === 'APPROVED' && (
-          <Link href={`/workspace/projects/${id}/application`} className="ml-4 text-sm font-medium underline">
-            {t('application')}
-          </Link>
+      <header className="animate-rise space-y-5">
+        <div>
+          <span className="rounded-full border border-[#3a3a3a] px-2.5 py-0.5 text-xs text-muted-foreground">
+            {ts(project.state)}
+          </span>
+          <h1 className="mt-3 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{project.name}</h1>
+        </div>
+        {live && (
+          <nav aria-label={t('sections')} className="border-b border-border">
+            <NavLinks
+              offset={-1}
+              items={[
+                { href: `/workspace/projects/${id}`, label: t('overview'), exact: true },
+                { href: `/workspace/projects/${id}/roadmap`, label: t('roadmap') },
+                { href: `/workspace/projects/${id}/assistant`, label: t('assistant') },
+                ...(project.state === 'APPROVED'
+                  ? [
+                      { href: `/workspace/projects/${id}/rewards`, label: t('rewards') },
+                      { href: `/workspace/projects/${id}/application`, label: t('application') },
+                    ]
+                  : []),
+              ]}
+            />
+          </nav>
         )}
         {me === 'OWNER' && (
-          <a href={`/api/v1/projects/${id}/export`} download className="ml-4 text-sm font-medium underline">
+          <a
+            href={`/api/v1/projects/${id}/export`}
+            download
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <Download aria-hidden className="size-4" />
             {t('exportProject')}
           </a>
         )}
       </header>
 
       {project.state === 'CHANGES_REQUESTED' && lastReview?.rationale && (
-        <section role="status" className="rounded-lg border border-amber-500 p-4">
+        <section role="status" className="rounded-2xl border border-amber-300/30 bg-amber-300/[0.06] p-5">
           <h2 className="font-semibold">{t('changesRequested')}</h2>
           <p className="mt-1 text-sm whitespace-pre-wrap">{lastReview.rationale}</p>
         </section>
@@ -105,12 +114,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           }
         />
       ) : ['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state) ? (
-        <section className="rounded-lg border p-4">
+        <section className="rounded-2xl border border-violet/30 bg-violet/[0.06] p-5">
           <h2 className="font-semibold">{t('inReview')}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t('inReviewHelp')}</p>
         </section>
       ) : project.state === 'REJECTED' ? (
-        <section className="rounded-lg border p-4">
+        <section className="rounded-2xl border border-border bg-card p-5">
           <h2 className="font-semibold">{t('rejected')}</h2>
           {lastReview?.rationale && (
             <p className="mt-1 text-sm whitespace-pre-wrap">{lastReview.rationale}</p>
@@ -138,7 +147,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </h2>
           <ol className="mt-2 space-y-2 text-sm">
             {history.reviews.map((r, i) => (
-              <li key={i} className="rounded-md border p-2">
+              <li key={i} className="rounded-xl border border-border bg-card p-4">
                 <span className="font-medium">{t(`decision.${r.decision}`)}</span> ·{' '}
                 {format.dateTime(r.createdAt, { dateStyle: 'medium' })}
                 {r.rationale && <p className="mt-1 whitespace-pre-wrap">{r.rationale}</p>}

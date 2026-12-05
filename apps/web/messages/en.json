@@ -552,10 +552,10 @@
   "Workspace": {
     "projects": "Your projects",
     "newProject": "Register a project",
-    "noProjects": "You have no projects yet.",
+    "noProjects": "No projects yet. Register one to get it reviewed and assessed.",
     "orgs": "Organizations",
     "newOrg": "New organization",
-    "noOrgs": "You are not in any organization.",
+    "noOrgs": "You're not in an organization. Funders and project owners can create one.",
     "roles": {
       "OWNER": "Owner",
       "MAINTAINER": "Maintainer",
@@ -572,7 +572,11 @@
     "owner": "Owner",
     "ownerMe": "Me",
     "createDraft": "Create draft",
-    "profile": "Contributor profile"
+    "profile": "Contributor profile",
+    "nav": "Workspace",
+    "overview": "Overview",
+    "title": "Your workspace",
+    "lede": "Your projects and organizations in one place."
   },
   "Project": {
     "changesRequested": "A reviewer asked for changes",
@@ -612,7 +616,9 @@
     "assistant": "Ask the assistant",
     "rewards": "Rewards",
     "application": "DPG application",
-    "exportProject": "Download project data"
+    "exportProject": "Download project data",
+    "sections": "Project sections",
+    "overview": "Overview"
   },
   "Wizard": {
     "title": "Project details",
@@ -727,7 +733,9 @@
       "contributors": "Contributors",
       "funding": "Funding",
       "application": "DPG application"
-    }
+    },
+    "indicatorN": "Indicator {n}",
+    "general": "General"
   },
   "GitHubSetup": {
     "title": "Connect GitHub",

@@ -120,6 +120,17 @@
     scrollbar-color: #3a3a3a transparent;
     caret-color: var(--lime);
   }
+  /* Older forms set their own spacing; give every control the brand border and dark surface. */
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    border-color: #333;
+    background-color: var(--card);
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--lime);
+  }
   ::selection {
     background: var(--lime);
     color: #0a0a0a;
