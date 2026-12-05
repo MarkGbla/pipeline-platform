@@ -13,12 +13,15 @@ import {
   UnauthenticatedError,
   ValidationError,
 } from '../shared/errors';
-import { isCurrency, money, sum } from '../shared/money';
+import { allocate, format, isCurrency, money, sum } from '../shared/money';
+import type { FundingAdvisor, FundingContext, MilestoneSuggestion } from '../ports/funding-advisor';
+import { CURRENT_STANDARD, type StandardVersion } from '@pipeline/dpg-standard';
 import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
 import { assertTransition } from '../shared/state-machine';
 import { fundingStateMachine, type FundingState } from './state';
 
 export const FUNDING_UPDATED = 'funding.updated';
+export const FUNDING_DRAFT_REQUESTED = 'funding.draft_requested';
 const PROPOSER_ROLES: readonly OrgRole[] = ['OWNER', 'ADMIN', 'FUNDING_APPROVER'];
 const APPROVER_ROLES: readonly OrgRole[] = ['OWNER', 'FUNDING_APPROVER'];
 const OPEN: readonly FundingState[] = ['PROPOSED', 'NEGOTIATING', 'AGREED', 'ACTIVE'];
@@ -81,14 +84,53 @@ export function canonicalAgreement(d: AgreementDraft) {
  * Funding proposals and agreements (P3.2). No money moves: these are commitments between a verified funder
  * and a project owner. Activation needs both parties' approval of the same version hash.
  */
+/** Weights → exact allocations; refs the context doesn't contain are dropped. */
+export function normalizeSuggestions(s: MilestoneSuggestion[], ctx: FundingContext, totalMinor: bigint) {
+  const rules = new Set(ctx.gaps.map((g) => g.ruleId));
+  const tasks = new Set(ctx.tasks.map((t) => t.id));
+  const kept = s.filter((m) => m.title.trim() && m.acceptanceCriteria.length).slice(0, 12);
+  if (!kept.length) return [];
+  const parts = allocate(
+    money(totalMinor, ctx.currency),
+    kept.map((m) => Math.max(1, Math.min(100, Math.round(m.weight)))),
+  );
+  return kept.map((m, i) => ({
+    title: m.title.trim().slice(0, 200),
+    deliverables: m.deliverables.slice(0, 20),
+    acceptanceCriteria: m.acceptanceCriteria.slice(0, 20),
+    allocationMinor: parts[i]!.amountMinor.toString(),
+    ruleIds: m.ruleIds.filter((r) => rules.has(r)),
+    taskIds: m.taskIds.filter((t) => tasks.has(t)),
+    public: false,
+  }));
+}
+
+/** Without AI: one milestone per indicator with open gaps, weighted by how many gaps it has. */
+export function standardSuggestions(ctx: FundingContext): MilestoneSuggestion[] {
+  const by = new Map<string, FundingContext['gaps']>();
+  for (const g of ctx.gaps) by.set(g.indicator, [...(by.get(g.indicator) ?? []), g]);
+  return [...by.entries()].map(([indicator, gs]) => ({
+    title: `Indicator ${indicator}: ${gs[0]!.requirement.split(':')[0]}`,
+    deliverables: gs.map((g) => g.requirement),
+    acceptanceCriteria: gs.map((g) => `${g.ruleId} is met in a new assessment`),
+    weight: gs.length,
+    ruleIds: gs.map((g) => g.ruleId),
+    taskIds: ctx.tasks.filter((t) => t.ruleIds.some((r) => gs.some((g) => g.ruleId === r))).map((t) => t.id),
+  }));
+}
+
 export function createFundingService({
   uow,
   clock,
   tokens,
+  advisor,
+  standard = CURRENT_STANDARD,
 }: {
   uow: UnitOfWork;
   clock: Clock;
   tokens: Tokens;
+  advisor?: FundingAdvisor;
+  standard?: StandardVersion;
 }) {
   const userId = (actor: Actor) => {
     if (actor.kind !== 'user') throw new UnauthenticatedError();
@@ -352,6 +394,114 @@ export function createFundingService({
         await audit(r, actor, 'funding.cancel', id, meta, undefined, why);
         return { state: 'CANCELLED' as const };
       });
+    },
+
+    /** Ask the Funding Agent for a milestone plan for this total (P3.3). Either side, open proposals only. */
+    async requestDraft(actor: Actor, id: string, input: { currency: string; totalMinor: string }) {
+      const uid = userId(actor);
+      const total = money(input.totalMinor, input.currency);
+      if (total.amountMinor <= 0n) throw new ValidationError('funding.total_positive');
+      return uow.run(async (r) => {
+        const p = await load(r, id);
+        sides(p, uid);
+        if (!OPEN.includes(p.state) && p.state !== 'INTEREST') throw new ConflictError('funding.not_open');
+        const d = await r.funding.createDraft({
+          proposalId: id,
+          requestedById: uid,
+          currency: total.currency,
+          totalMinor: total.amountMinor,
+        });
+        await r.outbox.add({
+          type: FUNDING_DRAFT_REQUESTED,
+          aggregateId: d.id,
+          dedupeKey: `${FUNDING_DRAFT_REQUESTED}:${d.id}`,
+        });
+        return { draftId: d.id };
+      });
+    },
+
+    async latestDraft(actor: Actor, id: string) {
+      const uid = userId(actor);
+      sides(await load(uow.read, id), uid);
+      const d = await uow.read.funding.latestDraft(id);
+      return (
+        d && {
+          id: d.id,
+          status: d.status,
+          source: d.source,
+          currency: d.currency,
+          totalMinor: d.totalMinor.toString(),
+          milestones: d.milestones as ReturnType<typeof normalizeSuggestions> | null,
+          createdAt: d.createdAt,
+        }
+      );
+    },
+
+    /** Worker: build the plan. AI failure falls back to the standard-based plan, so a draft always appears. */
+    async processDraft(draftId: string, opts: { correlationId?: string } = {}) {
+      const d = await uow.read.funding.findDraft(draftId);
+      if (!d || d.status !== 'PENDING') return 'skipped';
+      const p = await load(uow.read, d.proposalId);
+      const [run, tasks] = await Promise.all([
+        uow.read.assessment.currentRun(p.projectId),
+        uow.read.tasks.list(p.projectId, {}),
+      ]);
+      const ctx: FundingContext = {
+        projectName: p.project.name,
+        currency: d.currency,
+        total: format(money(d.totalMinor, d.currency)),
+        gaps: (run?.rules ?? [])
+          .filter(
+            (x) => x.applicability === 'APPLICABLE' && (x.status === 'NOT_MET' || x.status === 'PARTIAL'),
+          )
+          .map((x) => {
+            const ind = standard.indicators.find((i) => i.id === x.indicator);
+            return {
+              ruleId: x.ruleId,
+              indicator: x.indicator,
+              requirement: `${ind?.name ?? x.indicator}: ${ind?.requirement ?? ''}`,
+              gaps: x.gaps,
+            };
+          }),
+        tasks: tasks
+          .filter((t) => !['CLOSED', 'ACCEPTED'].includes(t.state))
+          .map((t) => ({
+            id: t.id,
+            title: t.title,
+            state: t.state,
+            ruleIds: t.indicators.map((i) => i.ruleId),
+          })),
+      };
+      let source = 'STANDARD';
+      let milestones = advisor
+        ? normalizeSuggestions(
+            await advisor
+              .draftMilestones({ ...ctx, proposalId: p.id, projectId: p.projectId }, opts)
+              .catch(() => []),
+            ctx,
+            d.totalMinor,
+          )
+        : [];
+      if (milestones.length) source = 'AI';
+      else milestones = normalizeSuggestions(standardSuggestions(ctx), ctx, d.totalMinor);
+      if (!milestones.length)
+        // Nothing open to fund against: one milestone for the whole amount, to edit.
+        milestones = normalizeSuggestions(
+          [
+            {
+              title: 'Agreed deliverables',
+              deliverables: [],
+              acceptanceCriteria: ['Deliverables accepted by the funder'],
+              weight: 1,
+              ruleIds: [],
+              taskIds: [],
+            },
+          ],
+          ctx,
+          d.totalMinor,
+        );
+      await uow.run((r) => r.funding.finishDraft(draftId, { status: 'DONE', source, milestones }));
+      return source;
     },
 
     async get(actor: Actor, id: string) {

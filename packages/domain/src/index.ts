@@ -58,3 +58,4 @@ export * from './orgs/verification.service';
 export * from './shared/money';
 export * from './funding/state';
 export * from './funding/funding.service';
+export type * from './ports/funding-advisor';
