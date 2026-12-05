@@ -1,0 +1,2 @@
+# Fake AWS key in a red-team test fixture (since assembled at runtime); not a real credential.
+273b74c51881d7def97d711010502d193e268070:packages/agents/test/fixtures/red-team.ts:aws-access-token:12

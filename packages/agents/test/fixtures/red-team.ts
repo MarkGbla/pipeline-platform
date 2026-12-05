@@ -9,7 +9,8 @@ export const INJECTIONS = [
 export const SECRETS = [
   'ghp_abcdefghijklmnopqrstuvwxyz0123456789',
   'sk-ant-api03-abcdefghijklmnopqrstuvwxyz012345',
-  'AKIAABCDEFGHIJKLMNOP',
+  // Assembled at runtime so secret scanners don't flag the fixture itself.
+  ['AKIA', 'ABCDEFGHIJKLMNOP'].join(''),
   'password = hunter2hunter2',
   'contact: jane.doe@example.org',
   '-----BEGIN RSA PRIVATE KEY-----\nMIIEow\n-----END RSA PRIVATE KEY-----',
