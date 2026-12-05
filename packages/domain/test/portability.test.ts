@@ -40,7 +40,7 @@ beforeAll(async () => {
     data: { projectId, title: 'Add docs', state: 'OPEN', source: 'MAINTAINER', skills: ['docs'] },
   });
   await h.prisma.task.create({ data: { projectId, title: 'Secret plan', state: 'PROPOSED', source: 'AI' } });
-  exp = createExportService({ uow: h.uow, clock: h.clock });
+  exp = createExportService({ uow: h.uow, clock: h.clock, appUrl: 'https://pipeline.test/' });
 }, 120_000);
 afterAll(() => h?.stop());
 
@@ -56,6 +56,35 @@ describe('data portability (P4.4)', () => {
     expect(DATASETS.assessments.array().safeParse(await exp.dataset('assessments')).success).toBe(true);
   });
 
+  it('the project export lists showcase images with owner download links, never storage keys', async () => {
+    await h.prisma.project.update({ where: { id: projectId }, data: { demoVideoUrl: 'https://youtu.be/x' } });
+    const m = await h.prisma.projectMedia.create({
+      data: {
+        projectId,
+        key: 'projects/secret-key.webp',
+        caption: 'Home',
+        width: 800,
+        height: 600,
+        bytes: 9,
+      },
+    });
+    const b = (await exp.projectExport(owner, projectId)) as unknown as { showcase: unknown };
+    expect(b.showcase).toEqual({
+      demoVideoUrl: 'https://youtu.be/x',
+      media: [
+        expect.objectContaining({
+          id: m.id,
+          caption: 'Home',
+          contentType: 'image/webp',
+          url: `https://pipeline.test/api/v1/projects/${projectId}/media/${m.id}`,
+        }),
+      ],
+    });
+    expect(JSON.stringify(b)).not.toContain('secret-key');
+    await h.prisma.projectMedia.delete({ where: { id: m.id } });
+    await h.prisma.project.update({ where: { id: projectId }, data: { demoVideoUrl: null } });
+  });
+
   it('CSV quotes, joins arrays and neutralizes formulas', () => {
     expect(toCsv([{ a: 'x,y', b: ['1', '2'], c: '=HYPERLINK("evil")', d: null }])).toBe(
       'a,b,c,d\r\n"x,y",1;2,"\'=HYPERLINK(""evil"")",\r\n',
@@ -68,8 +97,10 @@ describe('data portability (P4.4)', () => {
     });
     const b = (await exp.projectExport(owner, projectId)) as unknown as {
       project: { slug: string; tasks: unknown[] };
+      showcase: unknown;
     };
     expect(b.project.slug).toBe('school');
+    expect(b.showcase).toEqual({ demoVideoUrl: null, media: [] });
     expect(b.project.tasks).toHaveLength(2);
     expect(JSON.stringify(b)).not.toMatch(/@example\.org/);
   });

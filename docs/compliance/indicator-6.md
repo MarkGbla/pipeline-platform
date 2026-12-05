@@ -17,6 +17,7 @@
 | Open tasks | anyone | `GET /api/v1/public/datasets/tasks` | JSON, CSV | `…/schemas/tasks` |
 | SDG list | anyone | `GET /api/v1/sdgs` | JSON | `packages/contracts` |
 | A whole project, private data included | the project owner | `GET /api/v1/projects/:id/export` (also "Download project data" on the project page) | JSON | `pipeline-project/1` (Prisma models in `packages/db/prisma/schema.prisma`) |
+| A project's showcase images | the project team | listed in the project export (`showcase.media[].url`), each served by `GET /api/v1/projects/:id/media/:mediaId` | WebP | `showcase` block of `pipeline-project/1` |
 | A person's own data | that person | `GET /api/v1/me/export` (Account → Your data) | JSON | `pipeline-personal-data/1` |
 | A whole instance | the operator | `pg_dump` (see `docs/operations/runbooks.md` → Backups and migration) | PostgreSQL dump | the migrations |
 
