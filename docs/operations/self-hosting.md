@@ -27,8 +27,8 @@ docker compose --profile app up -d --build
 open http://localhost:3000          # sign in with the email link: read it at http://localhost:8025
 ```
 
-Make yourself an admin: `docker compose exec web sh -c 'cd /app && pnpm db:seed:admin you@example.org'` (or
-`pnpm db:seed:admin you@example.org` from a checkout pointed at the database), then enrol TOTP on **Account** (admin
+Make yourself an admin: `docker compose --profile app run --rm migrate pnpm db:seed:admin you@example.org` (the
+`migrate` service has pnpm and the migrator credentials; the web image doesn't), then enrol TOTP on **Account** (admin
 actions need step-up).
 
 ## Production checklist
