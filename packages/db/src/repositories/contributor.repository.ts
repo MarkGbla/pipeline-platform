@@ -1,0 +1,238 @@
+import type { DbClient } from '../client';
+import type { ContributionType, ExperienceLevel, Prisma } from '../generated/prisma/client';
+
+export type ProfileInput = {
+  handle: string;
+  headline?: string | null;
+  skills?: string[];
+  interests?: string[];
+  sdgInterests?: number[];
+  experience?: ExperienceLevel | null;
+  availabilityHours?: number | null;
+  portfolioLinks?: { label: string; url: string }[];
+  publicFields?: string[];
+  publicAttribution?: boolean;
+};
+export type OpenTaskFilter = { skill?: string; sdg?: number; indicator?: string; projectSlug?: string };
+
+const PUBLIC_PROJECT = { state: 'APPROVED', visibility: 'PUBLIC' } satisfies Prisma.ProjectWhereInput;
+
+export function createContributorRepository(db: DbClient) {
+  return {
+    // ── profiles and skills
+    findProfile: (userId: string) => db.contributorProfile.findUnique({ where: { userId } }),
+    findProfileByHandle: (handle: string) =>
+      db.contributorProfile.findUnique({
+        where: { handle },
+        include: { user: { select: { status: true, profile: { select: { displayName: true } } } } },
+      }),
+    handleTaken: async (handle: string, exceptUserId: string) =>
+      !!(await db.contributorProfile.findFirst({
+        where: { handle, userId: { not: exceptUserId } },
+        select: { userId: true },
+      })),
+    upsertProfile: (userId: string, { portfolioLinks, ...p }: ProfileInput) =>
+      db.contributorProfile.upsert({
+        where: { userId },
+        create: { userId, ...p, portfolioLinks: portfolioLinks ?? [] },
+        update: { ...p, ...(portfolioLinks ? { portfolioLinks } : {}) },
+      }),
+    /** Public handles (and display names) for showing who asked; never emails. */
+    handles: async (userIds: string[]) =>
+      new Map(
+        (
+          await db.user.findMany({
+            where: { id: { in: userIds } },
+            select: {
+              id: true,
+              contributorProfile: { select: { handle: true } },
+              profile: { select: { displayName: true } },
+            },
+          })
+        ).map((u) => [
+          u.id,
+          { handle: u.contributorProfile?.handle ?? null, name: u.profile?.displayName ?? null },
+        ]),
+      ),
+    listSkills: () => db.skill.findMany({ orderBy: [{ category: 'asc' }, { name: 'asc' }] }),
+    existingSkills: async (slugs: string[]) =>
+      new Set(
+        (await db.skill.findMany({ where: { slug: { in: slugs } }, select: { slug: true } })).map(
+          (s) => s.slug,
+        ),
+      ),
+    addSkill: (s: { slug: string; name: string; category?: string }) =>
+      db.skill.upsert({ where: { slug: s.slug }, create: s, update: {} }),
+    /** The GitHub numeric user id from a linked OAuth account (Auth.js stores it as providerAccountId). */
+    githubUserId: async (userId: string) => {
+      const a = await db.account.findFirst({
+        where: { userId, provider: 'github' },
+        select: { providerAccountId: true },
+      });
+      return a ? BigInt(a.providerAccountId) : null;
+    },
+    userByGitHubId: async (githubUserId: bigint) =>
+      (
+        await db.account.findFirst({
+          where: { provider: 'github', providerAccountId: githubUserId.toString() },
+          select: { userId: true },
+        })
+      )?.userId ?? null,
+
+    // ── assignments
+    createAssignment: (a: { taskId: string; userId: string; message?: string }) =>
+      db.taskAssignment.create({ data: a, select: { id: true } }),
+    findAssignment: (id: string) => db.taskAssignment.findUnique({ where: { id } }),
+    activeAssignment: (taskId: string, userId: string) =>
+      db.taskAssignment.findFirst({ where: { taskId, userId, status: { in: ['REQUESTED', 'APPROVED'] } } }),
+    approvedAssignment: (taskId: string) =>
+      db.taskAssignment.findFirst({ where: { taskId, status: 'APPROVED' } }),
+    listAssignments: (taskIds: string[]) =>
+      db.taskAssignment.findMany({
+        where: { taskId: { in: taskIds }, status: { in: ['REQUESTED', 'APPROVED'] } },
+        orderBy: { createdAt: 'asc' },
+      }),
+    myAssignments: (userId: string) =>
+      db.taskAssignment.findMany({
+        where: { userId, status: { in: ['REQUESTED', 'APPROVED'] } },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      }),
+    setAssignmentStatus: (
+      id: string,
+      from: string[],
+      status: 'APPROVED' | 'DECLINED' | 'WITHDRAWN',
+      by?: string,
+      at?: Date,
+    ) =>
+      db.taskAssignment.updateMany({
+        where: { id, status: { in: from as never } },
+        data: { status, decidedById: by, decidedAt: at },
+      }),
+    declineOthers: (taskId: string, keepId: string, by: string, at: Date) =>
+      db.taskAssignment.updateMany({
+        where: { taskId, id: { not: keepId }, status: 'REQUESTED' },
+        data: { status: 'DECLINED', decidedById: by, decidedAt: at },
+      }),
+    submit: (id: string, s: { submissionUrl?: string; submissionNote?: string; submittedAt: Date }) =>
+      db.taskAssignment.update({ where: { id }, data: s }),
+
+    // ── contributions
+    /** Insert unless a unique (project+PR, task+person) already holds it. Returns null for a duplicate. */
+    async createContribution(c: {
+      projectId: string;
+      taskId?: string;
+      contributorUserId?: string | null;
+      githubUserId?: bigint;
+      githubLogin?: string;
+      githubPrId?: bigint;
+      type: ContributionType;
+      title: string;
+      evidence: Prisma.InputJsonValue;
+      status: 'VERIFIED' | 'UNCLAIMED';
+      verifiedById?: string;
+      verifiedAt: Date;
+    }) {
+      const rows = await db.contribution.createManyAndReturn({
+        data: [c],
+        skipDuplicates: true,
+        select: { id: true },
+      });
+      return rows[0] ?? null;
+    },
+    findContribution: (id: string) => db.contribution.findUnique({ where: { id } }),
+    myContributions: (userId: string) =>
+      db.contribution.findMany({
+        where: { contributorUserId: userId },
+        include: {
+          project: { select: { name: true, slug: true } },
+          corrections: { orderBy: { createdAt: 'desc' } },
+        },
+        orderBy: { verifiedAt: 'desc' },
+        take: 200,
+      }),
+    publicContributions: (userId: string) =>
+      db.contribution.findMany({
+        where: {
+          contributorUserId: userId,
+          status: 'VERIFIED',
+          publicAttribution: true,
+          project: PUBLIC_PROJECT,
+        },
+        select: {
+          id: true,
+          type: true,
+          title: true,
+          verifiedAt: true,
+          project: { select: { name: true, slug: true } },
+        },
+        orderBy: { verifiedAt: 'desc' },
+        take: 200,
+      }),
+    claim: (githubUserId: bigint, userId: string) =>
+      db.contribution.updateMany({
+        where: { githubUserId, status: 'UNCLAIMED', contributorUserId: null },
+        data: { contributorUserId: userId, status: 'VERIFIED' },
+      }),
+    countClaimable: (githubUserId: bigint) =>
+      db.contribution.count({ where: { githubUserId, status: 'UNCLAIMED', contributorUserId: null } }),
+    updateContribution: (
+      id: string,
+      data: { status?: 'VERIFIED' | 'REVOKED'; type?: ContributionType; publicAttribution?: boolean },
+    ) => db.contribution.update({ where: { id }, data }),
+
+    // ── corrections
+    createCorrection: (c: {
+      contributionId: string;
+      requestedById: string;
+      kind: string;
+      reason: string;
+      proposal: Prisma.InputJsonValue;
+    }) => db.contributionCorrection.create({ data: c, select: { id: true } }),
+    findCorrection: (id: string) =>
+      db.contributionCorrection.findUnique({ where: { id }, include: { contribution: true } }),
+    openCorrection: (contributionId: string) =>
+      db.contributionCorrection.findFirst({ where: { contributionId, status: 'OPEN' } }),
+    projectCorrections: (projectId: string) =>
+      db.contributionCorrection.findMany({
+        where: { status: 'OPEN', contribution: { projectId } },
+        include: { contribution: true },
+        orderBy: { createdAt: 'asc' },
+      }),
+    decideCorrection: (id: string, status: 'APPROVED' | 'REJECTED', by: string, at: Date, note?: string) =>
+      db.contributionCorrection.updateMany({
+        where: { id, status: 'OPEN' },
+        data: { status, decidedById: by, decidedAt: at, decisionNote: note },
+      }),
+
+    // ── public task discovery (P2.6)
+    openTasks: (f: OpenTaskFilter = {}) =>
+      db.task.findMany({
+        where: {
+          state: 'OPEN',
+          duplicateOfId: null,
+          skills: f.skill ? { has: f.skill } : undefined,
+          indicators: f.indicator ? { some: { indicator: f.indicator } } : undefined,
+          project: {
+            ...PUBLIC_PROJECT,
+            ...(f.projectSlug ? { slug: f.projectSlug } : {}),
+            ...(f.sdg ? { sdgs: { some: { sdgId: f.sdg } } } : {}),
+          },
+        },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          priority: true,
+          skills: true,
+          complexity: true,
+          labels: true,
+          createdAt: true,
+          indicators: { select: { ruleId: true, indicator: true } },
+          project: { select: { id: true, name: true, slug: true, sdgs: { select: { sdgId: true } } } },
+        },
+        orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
+        take: 300,
+      }),
+  };
+}

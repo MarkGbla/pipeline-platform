@@ -44,6 +44,17 @@ export function createTaskRepository(db: DbClient) {
       });
     },
     find: (id: string) => db.task.findUnique({ where: { id }, include: detail }),
+    byIds: (ids: string[]) =>
+      db.task.findMany({
+        where: { id: { in: ids } },
+        select: {
+          id: true,
+          title: true,
+          state: true,
+          githubPrNumbers: true,
+          project: { select: { name: true, slug: true } },
+        },
+      }),
     list: (projectId: string, f: TaskFilter = {}) =>
       db.task.findMany({
         where: {

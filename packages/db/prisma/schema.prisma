@@ -40,6 +40,7 @@ model User {
   totp               TotpCredential?
   memberships        Membership[]
   projectMemberships ProjectMembership[]
+  contributorProfile ContributorProfile?
 }
 
 model Account {
@@ -310,6 +311,7 @@ model Project {
   searchVector       Unsupported("tsvector")?
   tasks              Task[]
   setting            ProjectSetting?
+  contributions      Contribution[]
 
   @@index([state, visibility])
   @@index([searchVector], map: "Project_searchVector_idx", type: Gin)
@@ -852,4 +854,147 @@ model ProjectSetting {
   issuePublishingAuthorizedById String?   @db.Uuid
   updatedAt                     DateTime  @updatedAt
   project                       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+// ── Phase 2: contributors (P2.4, P2.5) ──────────────────────────────────────
+
+/// Skill taxonomy (seeded; admins can add). Profiles and tasks reference skills by slug.
+model Skill {
+  slug      String   @id
+  name      String
+  category  String?
+  createdAt DateTime @default(now())
+}
+
+enum ExperienceLevel {
+  NEW
+  SOME
+  EXPERIENCED
+}
+
+/// A contributor's public-facing profile. Only fields listed in `publicFields` are ever shown publicly; email never is.
+model ContributorProfile {
+  userId            String           @id @db.Uuid
+  handle            String           @unique
+  headline          String?
+  skills            String[]         @default([])
+  interests         String[]         @default([])
+  sdgInterests      Int[]            @default([])
+  experience        ExperienceLevel?
+  availabilityHours Int?
+  portfolioLinks    Json             @default("[]")
+  /// Subset of: name, headline, skills, interests, sdgInterests, portfolioLinks.
+  publicFields      String[]         @default([])
+  /// Opt-in: show verified contributions on the public portfolio.
+  publicAttribution Boolean          @default(false)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  user              User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([skills], type: Gin)
+}
+
+enum AssignmentStatus {
+  REQUESTED
+  APPROVED
+  DECLINED
+  WITHDRAWN
+}
+
+model TaskAssignment {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  taskId         String           @db.Uuid
+  userId         String           @db.Uuid
+  status         AssignmentStatus @default(REQUESTED)
+  message        String?
+  decidedById    String?          @db.Uuid
+  decidedAt      DateTime?
+  /// Non-code work: a link to the deliverable (code work links merged PRs to the task instead).
+  submissionUrl  String?
+  submissionNote String?
+  submittedAt    DateTime?
+  createdAt      DateTime         @default(now())
+
+  @@index([taskId, status])
+  @@index([userId, createdAt])
+}
+
+enum ContributionType {
+  CODE
+  DOCS
+  DESIGN
+  TRANSLATION
+  RESEARCH
+  COMMUNITY
+  OTHER
+}
+
+enum ContributionStatus {
+  VERIFIED
+  UNCLAIMED
+  REVOKED
+}
+
+/// A verified piece of work. Uniques stop inflation: one per merged PR per project, one per accepted task per person.
+model Contribution {
+  id                String                   @id @default(uuid(7)) @db.Uuid
+  projectId         String                   @db.Uuid
+  taskId            String?                  @db.Uuid
+  contributorUserId String?                  @db.Uuid
+  githubUserId      BigInt?
+  githubLogin       String?
+  githubPrId        BigInt?
+  type              ContributionType
+  title             String
+  /// [{ kind: 'pr' | 'url' | 'issue', ref: string }]
+  evidence          Json                     @default("[]")
+  status            ContributionStatus
+  verifiedById      String?                  @db.Uuid
+  verifiedAt        DateTime
+  publicAttribution Boolean                  @default(true)
+  createdAt         DateTime                 @default(now())
+  project           Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  corrections       ContributionCorrection[]
+
+  @@unique([projectId, githubPrId])
+  @@unique([taskId, contributorUserId])
+  @@index([contributorUserId, status])
+  @@index([githubUserId, status])
+  @@index([projectId, verifiedAt])
+}
+
+enum CorrectionStatus {
+  OPEN
+  APPROVED
+  REJECTED
+}
+
+model ContributionCorrection {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  contributionId String           @db.Uuid
+  requestedById  String           @db.Uuid
+  /// CORRECTION (owner or contributor) or APPEAL (contributor, against a revocation).
+  kind           String
+  reason         String
+  /// Requested outcome: { action: 'revoke' | 'restore' | 'change_type' | 'hide' | 'show', type? }
+  proposal       Json
+  status         CorrectionStatus @default(OPEN)
+  decidedById    String?          @db.Uuid
+  decidedAt      DateTime?
+  decisionNote   String?
+  createdAt      DateTime         @default(now())
+  contribution   Contribution     @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+
+  @@index([contributionId])
+  @@index([status, createdAt])
+}
+
+/// Fixed-window counters for anti-abuse limits (sign-in emails, reports, assignment requests, assistant).
+model RateLimitBucket {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
 }
