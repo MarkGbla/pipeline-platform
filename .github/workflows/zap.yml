@@ -25,7 +25,7 @@ jobs:
           # -I: report warnings without failing; read the report and record decisions for anything high.
           docker run --rm -v "$PWD/zap:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py -t "$TARGET" -r report.html -J report.json -I
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: zap-report
