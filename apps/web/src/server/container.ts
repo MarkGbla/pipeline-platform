@@ -141,6 +141,13 @@ function build() {
 }
 export type Container = ReturnType<typeof build>;
 
-// One instance per server process (survives dev hot reloads).
-const g = globalThis as { __pipelineContainer?: Container };
-export const getContainer = (): Container => (g.__pipelineContainer ??= build());
+// One instance per server process. In dev it survives hot reloads (one Prisma pool), but is rebuilt when this module
+// itself is reloaded, so newly added services appear without restarting `pnpm dev`.
+const g = globalThis as { __pipelineContainer?: { build: typeof build; container: Container } };
+export const getContainer = (): Container => {
+  if (g.__pipelineContainer?.build !== build) {
+    void g.__pipelineContainer?.container?.prisma.$disconnect().catch(() => undefined);
+    g.__pipelineContainer = { build, container: build() };
+  }
+  return g.__pipelineContainer.container;
+};
