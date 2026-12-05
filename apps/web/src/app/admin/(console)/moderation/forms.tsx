@@ -6,6 +6,7 @@ import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
+import { area, label } from '../classes';
 
 function Decide({ url, field, yes, no }: { url: string; field: 'act' | 'reverse'; yes: string; no: string }) {
   const t = useTranslations('Moderation');
@@ -16,33 +17,23 @@ function Decide({ url, field, yes, no }: { url: string; field: 'act' | 'reverse'
       api(url, { method: 'POST', body: { [field]: v, [field === 'act' ? 'reason' : 'note']: text } }),
     );
   return (
-    <div className="space-y-1">
-      <label className="block">
+    <div className="space-y-3">
+      <label className={label}>
         {t('why')}
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          rows={2}
+          rows={3}
           maxLength={2000}
-          className="mt-1 w-full rounded-md border bg-background p-1"
+          className={`${area} mt-2 font-normal`}
         />
       </label>
       <FormError code={error} />
-      <div className="flex gap-2">
-        <Button
-          size="sm"
-          variant="destructive"
-          disabled={busy || text.trim().length < 10}
-          onClick={() => send(true)}
-        >
+      <div className="flex flex-wrap gap-2">
+        <Button variant="destructive" disabled={busy || text.trim().length < 10} onClick={() => send(true)}>
           {yes}
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={busy || text.trim().length < 10}
-          onClick={() => send(false)}
-        >
+        <Button variant="outline" disabled={busy || text.trim().length < 10} onClick={() => send(false)}>
           {no}
         </Button>
       </div>
