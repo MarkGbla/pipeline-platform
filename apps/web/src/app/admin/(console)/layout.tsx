@@ -8,6 +8,7 @@ import {
   LogOut,
   ScrollText,
   ServerCog,
+  Bot,
   ShieldCheck,
 } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
@@ -60,6 +61,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     {
       title: t('groupOps'),
       items: [
+        { href: '/admin/agents', label: t('agents'), icon: <Bot aria-hidden /> },
         { href: '/admin/jobs', label: t('jobs'), icon: <ServerCog aria-hidden /> },
         { href: '/admin/audit', label: t('audit'), icon: <ScrollText aria-hidden /> },
       ],
