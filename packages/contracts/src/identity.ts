@@ -4,7 +4,7 @@ export const IdParams = z.object({ id: z.uuid() });
 export const ProfilePatchBody = z
   .object({
     displayName: z.string().trim().min(1).max(80).nullable(),
-    avatarUrl: z.url().max(500).nullable(),
+    avatarUrl: z.url({ protocol: /^https$/ }).max(500).nullable(),
     bio: z.string().max(1000).nullable(),
     locale: z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/),
     timezone: z.string().min(1).max(64),
