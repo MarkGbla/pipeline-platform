@@ -17,11 +17,13 @@ function TaskCard({
   task,
   signedIn,
   why,
+  aiWhy,
   t,
 }: {
   task: Card;
   signedIn: boolean;
   why?: string | null;
+  aiWhy?: string | null;
   t: (k: string, v?: Record<string, string | number>) => string;
 }) {
   return (
@@ -41,7 +43,13 @@ function TaskCard({
           </Link>
         )}
       </div>
-      {why && <p className="text-xs">{why}</p>}
+      {aiWhy && (
+        <p className="text-xs">
+          <span className="mr-1 rounded border px-1 text-[10px] font-medium uppercase">{t('aiLabel')}</span>
+          {aiWhy}
+        </p>
+      )}
+      {why && <p className={aiWhy ? 'text-xs text-muted-foreground' : 'text-xs'}>{why}</p>}
       <p className="line-clamp-3 whitespace-pre-wrap text-muted-foreground">{task.description}</p>
       <div className="flex flex-wrap gap-1 text-xs">
         {task.skills.map((s) => (
@@ -77,6 +85,8 @@ export default async function TasksPage({
     s.contributors.listSkills(),
     s.sdgs.list(ANONYMOUS),
     s.discovery.recommended(actor, 5),
+    // Community Agent explanations refresh in the background, at most daily; the plain reasons show meanwhile.
+    s.discovery.requestExplanations(actor),
   ]);
   const signedIn = actor.kind === 'user';
   return (
@@ -93,7 +103,14 @@ export default async function TasksPage({
           </h2>
           <ul className="grid gap-3 md:grid-cols-2">
             {recommended.map((m) => (
-              <TaskCard key={m.task.id} task={m.task} signedIn why={m.explanation} t={t} />
+              <TaskCard
+                key={m.task.id}
+                task={m.task}
+                signedIn
+                why={m.explanation}
+                aiWhy={m.aiExplanation}
+                t={t}
+              />
             ))}
           </ul>
         </section>
