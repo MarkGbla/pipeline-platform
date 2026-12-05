@@ -309,6 +309,7 @@ model Project {
   /// Generated column (see migration 20261205010000): weighted tsvector over name, summary and problem.
   searchVector       Unsupported("tsvector")?
   tasks              Task[]
+  setting            ProjectSetting?
 
   @@index([state, visibility])
   @@index([searchVector], map: "Project_searchVector_idx", type: Gin)
@@ -784,35 +785,38 @@ enum TaskPriority {
 
 /// A unit of work on a project's roadmap. AI tasks start PROPOSED; only a maintainer can open them.
 model Task {
-  id                String          @id @default(uuid(7)) @db.Uuid
-  projectId         String          @db.Uuid
-  title             String
-  description       String          @default("")
+  id                      String          @id @default(uuid(7)) @db.Uuid
+  projectId               String          @db.Uuid
+  title                   String
+  description             String          @default("")
   /// Engineering guidance: why, requirement reference, proposed change, affected files, acceptance criteria, evidence needed.
-  guidance          Json?
-  state             TaskState       @default(PROPOSED)
-  priority          TaskPriority    @default(MEDIUM)
-  labels            String[]        @default([])
-  skills            String[]        @default([])
+  guidance                Json?
+  state                   TaskState       @default(PROPOSED)
+  priority                TaskPriority    @default(MEDIUM)
+  labels                  String[]        @default([])
+  skills                  String[]        @default([])
   /// 1 (small) to 5 (large).
-  complexity        Int?
-  dependsOn         String[]        @default([])
-  source            TaskSource
+  complexity              Int?
+  dependsOn               String[]        @default([])
+  source                  TaskSource
   /// AI tasks: hash of rule id + normalized title, so the same suggestion is never proposed twice.
-  dedupeHash        String?
-  duplicateOfId     String?         @db.Uuid
-  githubIssueNumber Int?
-  githubPrNumbers   Int[]           @default([])
-  revision          Int             @default(0)
-  createdByUserId   String?         @db.Uuid
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
-  project           Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  indicators        TaskIndicator[]
-  events            TaskEvent[]
+  dedupeHash              String?
+  duplicateOfId           String?         @db.Uuid
+  githubIssueNumber       Int?
+  /// The repository the issue was published to (webhooks resolve tasks by repository + issue number).
+  githubIssueRepositoryId String?         @db.Uuid
+  githubPrNumbers         Int[]           @default([])
+  revision                Int             @default(0)
+  createdByUserId         String?         @db.Uuid
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+  project                 Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  indicators              TaskIndicator[]
+  events                  TaskEvent[]
 
   @@unique([projectId, dedupeHash])
   @@index([projectId, state])
+  @@index([githubIssueRepositoryId, githubIssueNumber])
 }
 
 model TaskIndicator {
@@ -838,4 +842,14 @@ model TaskEvent {
   task        Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   @@index([taskId, createdAt])
+}
+
+/// Per-project settings that need an explicit, recorded owner decision.
+model ProjectSetting {
+  projectId                     String    @id @db.Uuid
+  /// Owner opted in to publishing tasks as GitHub issues (needs the app's issues: write permission).
+  issuePublishingAuthorizedAt   DateTime?
+  issuePublishingAuthorizedById String?   @db.Uuid
+  updatedAt                     DateTime  @updatedAt
+  project                       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }

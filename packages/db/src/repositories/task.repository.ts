@@ -83,6 +83,26 @@ export function createTaskRepository(db: DbClient) {
     },
     addRules: (id: string, rules: { ruleId: string; indicator: string }[]) =>
       db.taskIndicator.createMany({ data: rules.map((r) => ({ taskId: id, ...r })), skipDuplicates: true }),
+    findByIssue: (repositoryId: string, issueNumber: number) =>
+      db.task.findFirst({ where: { githubIssueRepositoryId: repositoryId, githubIssueNumber: issueNumber } }),
+    setIssue: (id: string, repositoryId: string, issueNumber: number) =>
+      db.task.updateMany({
+        where: { id, githubIssueNumber: null },
+        data: { githubIssueRepositoryId: repositoryId, githubIssueNumber: issueNumber },
+      }),
+    async addPr(id: string, prNumber: number) {
+      const t = await db.task.findUnique({ where: { id }, select: { githubPrNumbers: true } });
+      if (!t || t.githubPrNumbers.includes(prNumber)) return false;
+      await db.task.update({ where: { id }, data: { githubPrNumbers: { push: prNumber } } });
+      return true;
+    },
+    getSetting: (projectId: string) => db.projectSetting.findUnique({ where: { projectId } }),
+    setIssuePublishing: (projectId: string, by: string | null, at: Date | null) =>
+      db.projectSetting.upsert({
+        where: { projectId },
+        create: { projectId, issuePublishingAuthorizedAt: at, issuePublishingAuthorizedById: by },
+        update: { issuePublishingAuthorizedAt: at, issuePublishingAuthorizedById: by },
+      }),
     addEvent: (e: {
       taskId: string;
       actorUserId?: string;
