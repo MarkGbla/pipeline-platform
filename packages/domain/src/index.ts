@@ -63,3 +63,5 @@ export * from './funding/milestone-state';
 export * from './funding/milestone.service';
 export * from './funding/reward.service';
 export * from './application/application.service';
+export * from './application/population.service';
+export type * from './ports/application-drafter';
