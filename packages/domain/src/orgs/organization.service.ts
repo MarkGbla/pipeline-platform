@@ -122,7 +122,7 @@ export function createOrganizationService({ uow, clock, tokens, email, appUrl }:
     async invite(actor: Actor, orgId: string, inviteeEmail: string, role: OrgRole, meta?: RequestMeta) {
       const user = requireUser(actor);
       const to = inviteeEmail.trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) throw new ValidationError('invitation.email');
+      if (!/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(to)) throw new ValidationError('invitation.email');
       const token = tokens.random();
       const { org, invitation } = await uow.run(async (r) => {
         const org = await load(r, orgId);

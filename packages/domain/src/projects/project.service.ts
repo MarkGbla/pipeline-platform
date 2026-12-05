@@ -188,7 +188,7 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
     ) {
       const user = requireUser(actor);
       const to = inviteeEmail.trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) throw new ValidationError('invitation.email');
+      if (!/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$/.test(to)) throw new ValidationError('invitation.email');
       const token = tokens.random();
       const { project, invitation } = await uow.run(async (r) => {
         const { project, ctx } = await loadProjectForAuthz(r, actor, projectId, clock.now());

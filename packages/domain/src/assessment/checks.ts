@@ -170,7 +170,8 @@ export const CHECKS: Record<string, Check> = {
         ['No CODE_OF_CONDUCT'],
         ['Adopt a code of conduct (e.g. Contributor Covenant) with a reporting contact.'],
       );
-    const contact = /[\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/\S+/.test(coc.content ?? '');
+    const text = coc.content ?? '';
+    const contact = /@[\w-]+\.\w/.test(text) || /https?:\/\/\S/.test(text);
     return contact
       ? outcome('MET', 'Code of conduct with a reporting contact.', [fileRef(i, coc)])
       : outcome(

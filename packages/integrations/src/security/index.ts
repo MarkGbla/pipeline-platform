@@ -37,9 +37,13 @@ const toBase32 = (buf: Buffer) => {
   for (const b of buf) bits += b.toString(2).padStart(8, '0');
   return (bits.match(/.{1,5}/g) ?? []).map((c) => B32[parseInt(c.padEnd(5, '0'), 2)]).join('');
 };
+const trimPadding = (s: string) => {
+  let end = s.length;
+  while (end > 0 && s[end - 1] === '=') end--;
+  return s.slice(0, end);
+};
 const fromBase32 = (s: string) => {
-  const bits = s
-    .replace(/=+$/, '')
+  const bits = trimPadding(s)
     .toUpperCase()
     .split('')
     .map((c) => {

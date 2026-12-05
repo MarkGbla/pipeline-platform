@@ -5,7 +5,7 @@ export const slugify = (name: string): string =>
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+    .replace(/^-|-$/g, '') // runs were collapsed to one dash above
     .slice(0, 60) || 'item';
 
 /** First free slug: `name`, `name-2`, `name-3`, … */
