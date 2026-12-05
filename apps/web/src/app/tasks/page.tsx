@@ -38,7 +38,11 @@ function TaskCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-medium">{task.title}</h3>
+          <h3 className="font-medium">
+            <Link href={`/tasks/${task.id}`} className="hover:text-primary hover:underline">
+              {task.title}
+            </Link>
+          </h3>
           <Link
             href={`/projects/${task.project.slug}`}
             className="text-sm text-muted-foreground hover:text-foreground"

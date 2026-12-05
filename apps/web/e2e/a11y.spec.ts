@@ -39,6 +39,7 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     '/',
     '/explore',
     '/tasks',
+    '/tasks/00000000-0000-7000-8000-00000000e2e1',
     '/about',
     '/privacy',
     '/digital-public-goods',
