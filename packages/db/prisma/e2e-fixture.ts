@@ -71,7 +71,8 @@ const project = await prisma.project.upsert({
     sdgs: { create: { sdgId: 6, rationale: 'Clean water access' } },
     members: { create: { userId: owner.id, role: 'OWNER' } },
   },
-  update: {},
+  // e2e-cleanup.ts hides it after each run; the tests need it public.
+  update: { visibility: 'PUBLIC' },
 });
 await prisma.task.upsert({
   where: { id: '00000000-0000-7000-8000-00000000e2e1' },

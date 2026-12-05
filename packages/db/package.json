@@ -15,6 +15,7 @@
     "seed": "tsx prisma/seed.ts",
     "seed:admin": "tsx prisma/seed-admin.ts",
     "e2e:fixture": "tsx prisma/e2e-fixture.ts",
+    "e2e:cleanup": "tsx prisma/e2e-cleanup.ts",
     "postinstall": "prisma generate",
     "demo:tour": "tsx prisma/demo-tour.ts"
   },
