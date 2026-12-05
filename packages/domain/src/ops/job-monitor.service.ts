@@ -21,6 +21,21 @@ type FailedInput = {
 export function createJobMonitorService({ uow, clock }: { uow: UnitOfWork; clock: Clock }) {
   const can = (actor: Actor) => authorize(actor, 'admin.jobs.manage', { now: clock.now() });
   return {
+    /**
+     * P4.5 alerting snapshot (no actor: the route checks the ops token). `aiBudgetTokens24h` comes from the deployment;
+     * thresholds live in docs/operations/observability.md.
+     */
+    async metrics(aiBudgetTokens24h?: number) {
+      const m = await uow.read.jobs.opsSnapshot(clock.now());
+      return {
+        ...m,
+        aiBudgetTokens24h: aiBudgetTokens24h ?? null,
+        aiBudgetUsed: aiBudgetTokens24h ? m.aiTokens24h / aiBudgetTokens24h : null,
+        dbConnectionSaturation: m.dbConnectionsMax ? m.dbConnectionsUsed / m.dbConnectionsMax : null,
+        webhookRejectionRate: m.webhooksLastHour ? m.webhooksRejectedLastHour / m.webhooksLastHour : 0,
+      };
+    },
+
     async overview(actor: Actor) {
       can(actor);
       const since = new Date(clock.now().getTime() - 30 * 86400_000);

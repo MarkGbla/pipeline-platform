@@ -100,6 +100,29 @@ acceptance criterion, say whether the submitted evidence shows it is met (yes, n
 approve or request_changes. You can't open links: judge only what is described, and say "unclear" when a link would
 need checking. Your output is a recommendation for the human reviewer, who decides; never claim payment. ${UNTRUSTED_POLICY}`;
 
+/** Every user- or repository-supplied string is inside an untrusted block, criteria included. */
+export function buildEvidencePrompt(input: Parameters<EvidenceReviewer['reviewEvidence']>[0]): string {
+  return [
+    wrapUntrusted(
+      'milestone',
+      `${input.milestone.title}\nDeliverables: ${input.milestone.deliverables.join('; ')}`,
+      4000,
+    ),
+    wrapUntrusted(
+      'acceptance-criteria',
+      input.milestone.acceptanceCriteria.map((c) => `- ${c}`).join('\n'),
+      4000,
+    ),
+    wrapUntrusted('evidence-note', input.evidence.note, 8000),
+    wrapUntrusted('evidence-links', input.evidence.links.join('\n'), 3000),
+    wrapUntrusted(
+      'verified-contributions',
+      input.evidence.contributions.map((c) => `${c.type}: ${c.title}`).join('\n'),
+      4000,
+    ),
+  ].join('\n\n');
+}
+
 /** Funding Agent (P3.4): evidence review recommendation. Advisory only. */
 export function createEvidenceReviewer(deps: Parameters<typeof createFundingAdvisor>[0]): EvidenceReviewer {
   const agent = new Agent({
@@ -113,21 +136,7 @@ export function createEvidenceReviewer(deps: Parameters<typeof createFundingAdvi
       runStructured({
         name: 'funding-evidence-review',
         agent,
-        prompt: [
-          wrapUntrusted(
-            'milestone',
-            `${input.milestone.title}\nDeliverables: ${input.milestone.deliverables.join('; ')}`,
-            4000,
-          ),
-          `Acceptance criteria:\n${input.milestone.acceptanceCriteria.map((c) => `- ${c}`).join('\n')}`,
-          wrapUntrusted('evidence-note', input.evidence.note, 8000),
-          wrapUntrusted('evidence-links', input.evidence.links.join('\n'), 3000),
-          wrapUntrusted(
-            'verified-contributions',
-            input.evidence.contributions.map((c) => `${c.type}: ${c.title}`).join('\n'),
-            4000,
-          ),
-        ].join('\n\n'),
+        prompt: buildEvidencePrompt(input),
         schema: EvidenceReviewSchema,
         aiSwitch: deps.aiSwitch,
         meta: { provider: deps.provider, model: deps.model.modelId },

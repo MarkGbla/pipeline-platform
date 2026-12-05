@@ -83,8 +83,11 @@ export function createIdentityService({ uow, clock, totp, secretBox }: Deps) {
     },
 
     /** Magic-link requests per address (anti-abuse: stops mail bombing someone's inbox). */
-    async allowSignInEmail(email: string) {
-      await uow.run((r) => enforceLimit(r, 'signInEmail', email.trim().toLowerCase(), clock.now()));
+    async allowSignInEmail(email: string, ip?: string) {
+      await uow.run(async (r) => {
+        if (ip) await enforceLimit(r, 'signInIp', ip, clock.now());
+        await enforceLimit(r, 'signInEmail', email.trim().toLowerCase(), clock.now());
+      });
     },
 
     /** Auth.js sign-in event: tell the user (security notice). */
@@ -115,24 +118,6 @@ export function createIdentityService({ uow, clock, totp, secretBox }: Deps) {
           summary: { revoked },
         });
         return { revoked };
-      });
-    },
-
-    /** Creates a DataRequest; the deletion workflow itself is P4.3. */
-    async requestDeletion(actor: Actor, note: string | undefined, meta?: RequestMeta) {
-      const { userId } = requireUser(actor);
-      return uow.run(async (r) => {
-        if (await r.users.findOpenDataRequest(userId, 'DELETION'))
-          throw new ConflictError('data_request.already_open');
-        const req = await r.users.createDataRequest(userId, 'DELETION', note?.slice(0, 2000));
-        await r.audit.record({
-          ...auditActor(actor),
-          ...auditMeta(meta),
-          action: 'user.deletion_requested',
-          targetType: 'user',
-          targetId: userId,
-        });
-        return req;
       });
     },
 

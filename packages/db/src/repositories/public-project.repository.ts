@@ -93,6 +93,14 @@ export function createPublicProjectRepository(db: DbClient) {
         : rows;
       return { total, items: ordered.map(({ id: _id, ...r }) => r) };
     },
+    /** Open-data export (P4.4): every public project, same whitelisted projection as the profile page. */
+    dataset: () =>
+      db.project.findMany({
+        where: PUBLIC_WHERE,
+        select: publicProfile,
+        orderBy: { slug: 'asc' },
+        take: 10_000,
+      }),
     findBySlug: (slug: string) =>
       db.project.findFirst({ where: { ...PUBLIC_WHERE, slug }, select: publicProfile }),
     /** Slugs for sitemaps and cache revalidation. */

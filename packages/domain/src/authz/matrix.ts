@@ -51,4 +51,5 @@ export const PERMISSION_MATRIX: Record<Capability, Record<Persona, Cell>> = {
   'org.verify': /*                   */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
   'project.sponsorship': /*          */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
   'registry.verify': /*              */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
+  'privacy.handle': /*               */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
 };

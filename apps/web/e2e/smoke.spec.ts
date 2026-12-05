@@ -38,3 +38,12 @@ test('the API rejects anonymous job requests with a stable error code', async ({
   expect(await res.json()).toMatchObject({ error: { code: 'auth.required' } });
   expect(res.headers()['x-correlation-id']).toBeTruthy();
 });
+
+test('open data: datasets are public, CSV is served and schemas are published', async ({ request }) => {
+  const csv = await request.get('/api/v1/public/datasets/projects?format=csv');
+  expect(csv.status()).toBe(200);
+  expect(csv.headers()['content-type']).toContain('text/csv');
+  expect((await csv.text()).split('\r\n')[0]).toContain('slug,name');
+  const schema = await request.get('/api/v1/public/datasets/schemas/tasks');
+  expect(await schema.json()).toMatchObject({ $id: 'pipeline:dataset:tasks', type: 'array' });
+});

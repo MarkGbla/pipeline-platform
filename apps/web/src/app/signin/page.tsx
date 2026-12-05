@@ -21,6 +21,10 @@ export default async function SignIn({
   const providers = [
     process.env.AUTH_GITHUB_ID && { id: 'github', label: t('github') },
     process.env.AUTH_GOOGLE_ID && { id: 'google', label: t('google') },
+    process.env.AUTH_OIDC_ISSUER && {
+      id: 'oidc',
+      label: t('oidc', { name: process.env.AUTH_OIDC_NAME ?? 'SSO' }),
+    },
   ].filter(Boolean) as { id: string; label: string }[];
 
   return (

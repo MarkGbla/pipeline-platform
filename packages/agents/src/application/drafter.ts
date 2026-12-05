@@ -22,6 +22,15 @@ for the project owner to review, using only the evidence given. Every answer mus
 skip a question when the evidence doesn't support an answer. Write plainly and factually, in the project's voice; never
 invent adopters, countries, numbers or certifications, and never claim the project is a recognized DPG. ${UNTRUSTED_POLICY}`;
 
+/** Refs are ours (cite keys); labels can be repository paths, so they stay inside the untrusted block. */
+export function buildApplicationPrompt(input: Parameters<ApplicationDrafter['draft']>[0]): string {
+  const safeRef = (r: string) => r.replace(/[^\w:./@-]/g, '_').slice(0, 200);
+  return [
+    `Questions:\n${input.questions.map((q) => `- ${q.id}: ${q.text}${q.help ? ` (${q.help})` : ''}`).join('\n')}`,
+    `Evidence (cite by ref):\n${input.evidence.map((e) => `[${safeRef(e.ref)}]\n${wrapUntrusted('evidence', `${e.label}\n${e.text}`, 2000)}`).join('\n\n')}`,
+  ].join('\n\n');
+}
+
 /** Application Agent (P3.7): drafts long answers from verified evidence. The domain drops any uncited answer. */
 export function createApplicationDrafter(
   deps: Parameters<typeof createFundingAdvisor>[0],
@@ -38,10 +47,7 @@ export function createApplicationDrafter(
         await runStructured({
           name: 'application-drafter',
           agent,
-          prompt: [
-            `Questions:\n${input.questions.map((q) => `- ${q.id}: ${q.text}${q.help ? ` (${q.help})` : ''}`).join('\n')}`,
-            `Evidence (cite by ref):\n${input.evidence.map((e) => `[${e.ref}] ${e.label}\n${wrapUntrusted('evidence', e.text, 2000)}`).join('\n\n')}`,
-          ].join('\n\n'),
+          prompt: buildApplicationPrompt(input),
           schema: ApplicationDraftSchema,
           aiSwitch: deps.aiSwitch,
           meta: { provider: deps.provider, model: deps.model.modelId },

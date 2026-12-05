@@ -18,6 +18,7 @@ import {
   createFundingService,
   createMilestoneService,
   createApplicationService,
+  createRetentionService,
   createApplicationPopulationService,
   createGitHubService,
   createJobService,
@@ -89,6 +90,7 @@ export function createContainer(cfg: WorkerConfig) {
   const application = createApplicationService({ uow, clock: systemClock });
   const services = {
     application,
+    retention: createRetentionService({ uow, clock: systemClock }),
     applicationPopulation: createApplicationPopulationService({
       uow,
       clock: systemClock,

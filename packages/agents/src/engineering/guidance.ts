@@ -37,7 +37,7 @@ export function buildEngineeringPrompt(input: Parameters<EngineeringAdvisor['adv
     'Gaps:',
     ...input.gaps.map(
       (g) =>
-        `- ${g.ruleId}\n  Requirement: ${g.requirement}\n  Guidance: ${g.guidance}\n  Evidence needed: ${g.evidenceNeeded.join('; ')}\n  Gaps found: ${g.gaps.join('; ') || 'none listed'}`,
+        `- ${g.ruleId}\n  Requirement: ${g.requirement}\n  Guidance: ${g.guidance}\n  Evidence needed: ${g.evidenceNeeded.join('; ')}\n  Gaps found:\n${g.gaps.length ? wrapUntrusted(`gaps:${g.ruleId}`, g.gaps.join('; '), 2000) : 'none listed'}`,
     ),
     wrapUntrusted('form:summary', input.summary, 1000),
     wrapUntrusted('repo:file-list', input.files.slice(0, MAX_FILES).join('\n'), 20_000),

@@ -1,0 +1,53 @@
+name: self-host
+# P4.6: the Compose stack boots on a clean runner with no Vercel, AWS, Cloudflare or Anthropic credentials
+# (mock model, Mailpit SMTP, RustFS S3) and the core journeys pass against it.
+on:
+  pull_request:
+    paths: ['docker-compose.yml', 'apps/*/Dockerfile', 'docker/**', '.github/workflows/selfhost.yml']
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Boot the full stack
+        run: docker compose --profile app up -d --build
+      - name: Wait for the web app
+        run: |
+          for i in $(seq 1 90); do
+            curl -fsS http://localhost:3000/api/v1/sdgs >/dev/null && exit 0
+            sleep 5
+          done
+          docker compose --profile app logs --tail 200; exit 1
+      - name: Worker is healthy
+        run: |
+          for i in $(seq 1 30); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' "$(docker compose ps -q worker)")" = healthy ] && exit 0
+            sleep 5
+          done
+          docker compose logs worker --tail 200; exit 1
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Signed-in fixture (sessions written straight to the Compose database)
+        run: pnpm --filter @pipeline/db e2e:fixture "$GITHUB_WORKSPACE/apps/web/e2e/.fixture.json"
+        env:
+          MIGRATE_DATABASE_URL: postgresql://pipeline_migrator:migrator@localhost:5432/pipeline
+      - run: pnpm --filter @pipeline/web exec playwright install --with-deps chromium
+      - name: Core journeys against the Compose deployment
+        run: pnpm --filter @pipeline/web exec playwright test e2e/smoke.spec.ts e2e/a11y.spec.ts
+        env:
+          E2E_BASE_URL: http://localhost:3000
+      - if: failure()
+        run: docker compose --profile app logs --tail 300
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with: { name: selfhost-playwright-report, path: apps/web/playwright-report, retention-days: 7 }

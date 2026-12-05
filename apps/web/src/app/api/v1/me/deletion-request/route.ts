@@ -5,5 +5,5 @@ export const runtime = 'nodejs';
 
 export const POST = apiHandler({ body: DeletionRequestBody }, async ({ actor, body, services, meta }) => ({
   status: 201,
-  body: await services.identity.requestDeletion(actor, body.note, meta),
+  body: await services.privacy.request(actor, 'DELETION', body.note, meta),
 }));

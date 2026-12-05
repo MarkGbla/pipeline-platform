@@ -13,7 +13,8 @@ export const ProjectStateEnum = z.enum([
   'SUSPENDED',
   'ARCHIVED',
 ]);
-const url = z.url().max(500);
+/** http(s) only: a `javascript:` URL must never reach an href. */
+const url = z.url({ protocol: /^https?$/ }).max(500);
 
 export const ProjectCreateBody = z.object({
   name: z.string().trim().min(2).max(120),

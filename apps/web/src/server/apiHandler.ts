@@ -29,18 +29,20 @@ const resolveActor = (req: NextRequest): Promise<Actor> =>
     SESSION_COOKIES.map((n) => req.cookies.get(n)?.value).find(Boolean),
   );
 
-/** Audit metadata. The IP is stored only as a keyed hash. */
+/** IPs are only ever stored as a keyed hash (audit, rate limits). */
+export const hashIp = (ip: string) =>
+  createHash('sha256')
+    .update(`${process.env.AUTH_SECRET ?? ''}:${ip}`)
+    .digest('hex')
+    .slice(0, 32);
+
+/** Audit metadata. */
 function requestMeta(req: NextRequest, correlationId: string): RequestMeta {
   const ip =
     req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? req.headers.get('x-real-ip') ?? undefined;
   return {
     correlationId,
-    ipHash: ip
-      ? createHash('sha256')
-          .update(`${process.env.AUTH_SECRET ?? ''}:${ip}`)
-          .digest('hex')
-          .slice(0, 32)
-      : undefined,
+    ipHash: ip ? hashIp(ip) : undefined,
     userAgent: req.headers.get('user-agent')?.slice(0, 300) ?? undefined,
   };
 }

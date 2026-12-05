@@ -222,3 +222,69 @@ export function DeletionRequest({ pending }: { pending: boolean }) {
     </div>
   );
 }
+
+export function DataRequests({
+  requests,
+}: {
+  requests: {
+    id: string;
+    type: string;
+    status: string;
+    createdAt: string;
+    dueAt: string | null;
+    resolution: string | null;
+  }[];
+}) {
+  const t = useTranslations('Account');
+  const { run, busy, error } = useAction();
+  const [type, setType] = useState<'CORRECTION' | 'OBJECTION'>('CORRECTION');
+  const [note, setNote] = useState('');
+  return (
+    <div className="space-y-3 text-sm">
+      <p>
+        <a href="/api/v1/me/export" download className="font-medium underline">
+          {t('downloadData')}
+        </a>{' '}
+        <span className="text-muted-foreground">{t('downloadHelp')}</span>
+      </p>
+      <fieldset className="space-y-2">
+        <legend className="font-medium">{t('requestTitle')}</legend>
+        <label className="block">
+          {t('requestType')}
+          <select value={type} onChange={(e) => setType(e.target.value as typeof type)} className={input}>
+            <option value="CORRECTION">{t('requestTypes.CORRECTION')}</option>
+            <option value="OBJECTION">{t('requestTypes.OBJECTION')}</option>
+          </select>
+        </label>
+        <label className="block">
+          {t('requestNote')}
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={2000}
+            rows={2}
+            className={input}
+          />
+        </label>
+        <FormError code={error} />
+        <Button
+          size="sm"
+          disabled={busy || !note.trim()}
+          onClick={() => run(() => api('/api/v1/me/data-requests', { method: 'POST', body: { type, note } }))}
+        >
+          {t('requestSend')}
+        </Button>
+      </fieldset>
+      {requests.length > 0 && (
+        <ul className="space-y-1">
+          {requests.map((r) => (
+            <li key={r.id}>
+              {t(`requestTypes.${r.type}`)} · {t(`requestStatus.${r.status}`)} · {r.createdAt.slice(0, 10)}
+              {r.resolution && ` · ${r.resolution}`}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

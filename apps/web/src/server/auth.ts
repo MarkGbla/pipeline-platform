@@ -1,3 +1,4 @@
+import { hashIp } from './apiHandler';
 import 'server-only';
 import type { PlatformRole } from '@pipeline/domain';
 import NextAuth, { type NextAuthConfig } from 'next-auth';
@@ -32,8 +33,9 @@ export function buildAuthConfig(): NextAuthConfig {
       type: 'email',
       name: 'Email',
       maxAge: 15 * 60,
-      async sendVerificationRequest({ identifier, url }) {
-        await c.services.identity.allowSignInEmail(identifier); // throws when rate limited: Auth.js shows its error page
+      async sendVerificationRequest({ identifier, url, request }) {
+        const ip = request?.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+        await c.services.identity.allowSignInEmail(identifier, ip ? hashIp(ip) : undefined); // throws when rate limited: Auth.js shows its error page
         const host = new URL(url).host;
         await c.email.send({
           to: identifier,
@@ -47,6 +49,16 @@ export function buildAuthConfig(): NextAuthConfig {
   if (process.env.AUTH_GITHUB_ID)
     providers.push(GitHub({ authorization: { params: { scope: 'read:user user:email' } } }));
   if (process.env.AUTH_GOOGLE_ID) providers.push(Google);
+  // Any standards OIDC provider (Keycloak, Authentik, Zitadel...) for self-hosters (P4.6).
+  if (process.env.AUTH_OIDC_ISSUER)
+    providers.push({
+      id: 'oidc',
+      name: process.env.AUTH_OIDC_NAME ?? 'SSO',
+      type: 'oidc',
+      issuer: process.env.AUTH_OIDC_ISSUER,
+      clientId: process.env.AUTH_OIDC_ID,
+      clientSecret: process.env.AUTH_OIDC_SECRET,
+    });
 
   return {
     adapter: c.authAdapter,

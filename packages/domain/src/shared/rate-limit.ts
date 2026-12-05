@@ -7,6 +7,10 @@ export const LIMITS = {
   report: { limit: 10, windowMs: 3600_000 },
   assistant: { limit: 20, windowMs: 3600_000 },
   signInEmail: { limit: 5, windowMs: 3600_000 },
+  // Per IP, so rotating addresses doesn't get around the per-address limit.
+  signInIp: { limit: 20, windowMs: 3600_000 },
+  // Uncached public searches per IP (repeats are served by the CDN).
+  publicSearch: { limit: 120, windowMs: 60_000 },
 } as const;
 
 export async function enforceLimit(
@@ -18,4 +22,19 @@ export async function enforceLimit(
   const { limit, windowMs } = LIMITS[kind];
   if ((await r.rateLimits.hit(`${kind}:${subject}`, windowMs, now)) > limit)
     throw new RateLimitedError(`rate_limited.${kind}`);
+}
+
+/** For anonymous endpoints (public search) where no other service call writes. Skips when the IP is unknown. */
+export function createRateLimitService({
+  uow,
+  clock,
+}: {
+  uow: { run: <T>(fn: (r: Pick<Repositories, 'rateLimits'>) => Promise<T>) => Promise<T> };
+  clock: { now(): Date };
+}) {
+  return {
+    check: async (kind: keyof typeof LIMITS, subject: string | undefined) => {
+      if (subject) await uow.run((r) => enforceLimit(r, kind, subject, clock.now()));
+    },
+  };
 }

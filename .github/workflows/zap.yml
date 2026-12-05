@@ -1,0 +1,32 @@
+name: zap
+# P4.1: OWASP ZAP baseline (passive) scan of a deployed environment. Run by hand: Actions → zap → Run workflow.
+# Only scan environments you own (staging); the baseline scan doesn't attack, it spiders and inspects responses.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Base URL to scan, e.g. https://staging.example.org'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: ZAP baseline scan
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          case "$TARGET" in https://*) ;; *) echo "target must be an https URL"; exit 1 ;; esac
+          mkdir -p zap && chmod 777 zap
+          # -I: report warnings without failing; read the report and record decisions for anything high.
+          docker run --rm -v "$PWD/zap:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t "$TARGET" -r report.html -J report.json -I
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: zap-report
+          path: zap/

@@ -134,7 +134,8 @@
     "sponsorshipOff": "Off (default).",
     "enableSponsorship": "Turn on",
     "disableSponsorship": "Turn off",
-    "recognition": "Recognition"
+    "recognition": "Recognition",
+    "privacy": "Privacy"
   },
   "Nav": {
     "main": "Main",
@@ -238,7 +239,8 @@
     "sendLink": "Email me a sign-in link",
     "sent": "Check your email for a sign-in link. It expires in 15 minutes.",
     "error": "Sign-in failed. Try again or use another method.",
-    "terms": "By signing in you agree to the terms of use and community guidelines."
+    "terms": "By signing in you agree to the terms of use and community guidelines.",
+    "oidc": "Continue with {name}"
   },
   "Errors": {
     "generic": "Something went wrong ({code}).",
@@ -371,7 +373,14 @@
     "application_registry_url_required": "Give the https link to your entry in the official DPG registry.",
     "application_nothing_to_verify": "This project hasn’t reported recognition.",
     "application_not_verified": "There is no verification to revoke.",
-    "application_reason_required": "Write a reason of at least 10 characters."
+    "application_reason_required": "Write a reason of at least 10 characters.",
+    "data_request_note_required": "Say what should change.",
+    "data_request_already_open": "You already have an open request of this kind.",
+    "data_request_resolution_required": "Write a resolution of at least 10 characters.",
+    "data_request_not_found": "Request not found.",
+    "data_request_sole_owner": "This person is the only owner of a project or organization. Ask them to hand over ownership first.",
+    "data_request_closed": "This request is already closed.",
+    "export_owner_only": "Only the project owner can download the full project data."
   },
   "Account": {
     "title": "Account",
@@ -407,7 +416,26 @@
     "deletionNote": "Anything we should know (optional)",
     "deletionConfirm": "I understand this cannot be undone",
     "deletionSubmit": "Request deletion",
-    "deletionPending": "Your deletion request is being processed."
+    "deletionPending": "Your deletion request is being processed.",
+    "yourData": "Your data",
+    "downloadData": "Download all my data (JSON)",
+    "downloadHelp": "Everything Pipeline holds about you, ready to keep or move elsewhere.",
+    "requestTitle": "Ask us to correct something, or object to how we use your data",
+    "requestType": "Request",
+    "requestNote": "What should change, and why",
+    "requestSend": "Send request",
+    "requestTypes": {
+      "EXPORT": "Data export",
+      "CORRECTION": "Correction",
+      "OBJECTION": "Objection",
+      "DELETION": "Deletion"
+    },
+    "requestStatus": {
+      "OPEN": "Received",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Done",
+      "REJECTED": "Declined"
+    }
   },
   "Workspace": {
     "projects": "Your projects",
@@ -471,7 +499,8 @@
     "roadmap": "Roadmap",
     "assistant": "Ask the assistant",
     "rewards": "Rewards",
-    "application": "DPG application"
+    "application": "DPG application",
+    "exportProject": "Download project data"
   },
   "Wizard": {
     "title": "Project details",
@@ -1266,5 +1295,28 @@
     "queue": "{n, plural, =0 {No recognition claims to check} one {# recognition claim to check} other {# recognition claims to check}}",
     "help": "Open each registry entry yourself. Verify only when it is this project. Pipeline never contacts the DPGA.",
     "verify": "Verify registry entry"
+  },
+  "PrivacyQueue": {
+    "queue": "{n, plural, =0 {No open privacy requests} one {# open privacy request} other {# open privacy requests}}",
+    "help": "Answer within one month. Requests come from the signed-in account itself, which is the identity check.",
+    "type": {
+      "EXPORT": "Export",
+      "CORRECTION": "Correction",
+      "OBJECTION": "Objection",
+      "DELETION": "Deletion"
+    },
+    "status": {
+      "OPEN": "Received",
+      "IN_PROGRESS": "In progress"
+    },
+    "user": "User {id}…",
+    "overdue": "Overdue",
+    "due": "Due {date}",
+    "deletionWarning": "Completing deletes the person’s account data and anonymizes their contributions and decisions. Sole owners must hand over first.",
+    "resolution": "Resolution (sent to the person, at least 10 characters)",
+    "start": "Start",
+    "complete": "Mark done",
+    "completeDeletion": "Delete and anonymize",
+    "reject": "Decline"
   }
 }

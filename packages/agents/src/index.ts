@@ -28,8 +28,13 @@ export { createProjectAssistant, AssistantOutputSchema, buildAssistantPrompt } f
 export {
   createFundingAdvisor,
   createEvidenceReviewer,
+  buildEvidencePrompt,
   EvidenceReviewSchema,
   FundingMilestonesSchema,
   buildFundingPrompt,
 } from './funding/milestones';
-export { createApplicationDrafter, ApplicationDraftSchema } from './application/drafter';
+export {
+  createApplicationDrafter,
+  ApplicationDraftSchema,
+  buildApplicationPrompt,
+} from './application/drafter';

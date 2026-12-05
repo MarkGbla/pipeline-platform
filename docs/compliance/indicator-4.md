@@ -13,10 +13,11 @@
 - Email: SMTP adapter (`packages/integrations/src/email/smtp.ts`)
 - Storage: any S3 API (`storage/s3.ts`)
 - AI: OpenAI-compatible adapter for Ollama/vLLM (`ai/models.ts`)
-- Sign-in: email magic link (`apps/web/src/server/auth.ts`)
+- Sign-in: email magic link and any OIDC provider (`AUTH_OIDC_*`, `apps/web/src/server/auth.ts`)
 - Contract tests: `packages/integrations/test/`
 - ADR 0005 provider adapters
+- Self-hosting guide: `docs/operations/self-hosting.md`
+- CI boots Compose with no cloud credentials and runs the core journeys: `.github/workflows/selfhost.yml`
 
 ## Outstanding risks and gaps
-- Generic OIDC provider (e.g. Keycloak) documented but not yet wired
-- Vercel-specific features avoided; verify a non-Vercel web deploy (Docker image exists)
+- Vercel-specific features avoided; the Compose job runs the web Docker image
