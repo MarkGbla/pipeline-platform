@@ -80,6 +80,47 @@ export function createJobRecordRepository(db: DbClient) {
         },
         update: { status: 'FAILED', error: f.error.slice(0, 2000), attempts: { increment: 1 } },
       }),
+    /** P4.5 alert inputs, all cheap aggregate queries. */
+    async opsSnapshot(now: Date) {
+      const hour = new Date(now.getTime() - 3600_000);
+      const day = new Date(now.getTime() - 86400_000);
+      const [oldest, backlog, failedJobs, webhooks, ai, aiFailed, conns] = await Promise.all([
+        db.outboxEvent.findFirst({
+          where: { publishedAt: null },
+          orderBy: { createdAt: 'asc' },
+          select: { createdAt: true },
+        }),
+        db.outboxEvent.count({ where: { publishedAt: null } }),
+        db.jobRecord.count({ where: { queue: DEAD_LETTER, status: 'FAILED' } }),
+        db.webhookDelivery.groupBy({
+          by: ['status'],
+          where: { receivedAt: { gte: hour } },
+          _count: { _all: true },
+        }),
+        db.agentRun.aggregate({
+          where: { createdAt: { gte: day } },
+          _sum: { inputTokens: true, outputTokens: true },
+          _count: { _all: true },
+        }),
+        db.agentRun.count({ where: { createdAt: { gte: day }, status: 'failed' } }),
+        db.$queryRaw<{ used: bigint; max: number }[]>`
+          SELECT (SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()) AS used,
+                 current_setting('max_connections')::int AS max`,
+      ]);
+      return {
+        outboxOldestAgeSeconds: oldest ? Math.round((now.getTime() - oldest.createdAt.getTime()) / 1000) : 0,
+        outboxBacklog: backlog,
+        failedJobs,
+        webhooksLastHour: webhooks.reduce((a, w) => a + w._count._all, 0),
+        webhooksRejectedLastHour: webhooks.find((w) => w.status === 'REJECTED')?._count._all ?? 0,
+        webhooksFailedLastHour: webhooks.find((w) => w.status === 'FAILED')?._count._all ?? 0,
+        aiRuns24h: ai._count._all,
+        aiFailedRuns24h: aiFailed,
+        aiTokens24h: (ai._sum.inputTokens ?? 0) + (ai._sum.outputTokens ?? 0),
+        dbConnectionsUsed: Number(conns[0]?.used ?? 0),
+        dbConnectionsMax: conns[0]?.max ?? 0,
+      };
+    },
     failedJobs: () =>
       db.jobRecord.findMany({
         where: { queue: DEAD_LETTER, status: 'FAILED' },
