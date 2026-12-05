@@ -39,6 +39,25 @@ export const CHANGE_RUNS_PER_HOUR = 6;
 const RUNNING_RETRY_MS = 60_000;
 const MAX_ANSWER_CHARS = 10_000;
 
+/** Shape check for an answer to a standard question (attestations and application drafts). */
+export function validateAnswerValue(q: StandardVersion['questions'][number], value: unknown) {
+  const ok =
+    (q.answerType === 'boolean' && typeof value === 'boolean') ||
+    ((q.answerType === 'multi_choice' || q.answerType === 'url_list') &&
+      Array.isArray(value) &&
+      value.every((v) => typeof v === 'string')) ||
+    (!['boolean', 'multi_choice', 'url_list'].includes(q.answerType) && typeof value === 'string');
+  if (!ok || JSON.stringify(value).length > MAX_ANSWER_CHARS)
+    throw new ValidationError('assessment.invalid_answer');
+  if (
+    q.options &&
+    (q.answerType === 'single_choice'
+      ? !q.options.includes(value as string)
+      : q.answerType === 'multi_choice' && (value as string[]).some((v) => !q.options!.includes(v)))
+  )
+    throw new ValidationError('assessment.invalid_option');
+}
+
 type Deps = {
   uow: UnitOfWork;
   clock: Clock;
@@ -567,21 +586,7 @@ export function createAssessmentService({
     async answer(actor: Actor, projectId: string, questionId: string, value: unknown, meta?: RequestMeta) {
       const q = standard.questions.find((x) => x.id === questionId);
       if (!q) throw new ValidationError('assessment.unknown_question');
-      const ok =
-        (q.answerType === 'boolean' && typeof value === 'boolean') ||
-        ((q.answerType === 'multi_choice' || q.answerType === 'url_list') &&
-          Array.isArray(value) &&
-          value.every((v) => typeof v === 'string')) ||
-        (!['boolean', 'multi_choice', 'url_list'].includes(q.answerType) && typeof value === 'string');
-      if (!ok || JSON.stringify(value).length > MAX_ANSWER_CHARS)
-        throw new ValidationError('assessment.invalid_answer');
-      if (
-        q.options &&
-        (q.answerType === 'single_choice'
-          ? !q.options.includes(value as string)
-          : q.answerType === 'multi_choice' && (value as string[]).some((v) => !q.options!.includes(v)))
-      )
-        throw new ValidationError('assessment.invalid_option');
+      validateAnswerValue(q, value);
       if (actor.kind !== 'user') throw new ValidationError('assessment.user_required');
       return uow.run(async (r) => {
         const { ctx } = await loadProjectForAuthz(r, actor, projectId, clock.now());
