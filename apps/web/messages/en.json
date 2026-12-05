@@ -127,7 +127,8 @@
     "overrideEvidence": "Evidence supporting the override",
     "noEvidence": "This rule has no evidence to cite yet.",
     "applyOverride": "Apply override",
-    "jobs": "Jobs"
+    "jobs": "Jobs",
+    "verifications": "Verifications"
   },
   "Nav": {
     "main": "Main",
@@ -294,7 +295,14 @@
     "appeal_self_review": "A different moderator must decide this appeal.",
     "appeal_already_decided": "Someone already decided this appeal.",
     "job_not_found": "Job not found.",
-    "job_already_closed": "This job was already retried or discarded."
+    "job_already_closed": "This job was already retried or discarded.",
+    "verification_email_domain": "The official email must be at your website’s domain.",
+    "verification_bad_token": "This link is invalid or expired.",
+    "verification_reason_required": "Write a reason of at least 10 characters.",
+    "verification_not_found": "Verification request not found.",
+    "verification_email_unconfirmed": "The official email isn’t confirmed yet.",
+    "verification_already_decided": "This request was already decided.",
+    "verification_not_verified": "This organization isn’t verified."
   },
   "Account": {
     "title": "Account",
@@ -813,7 +821,8 @@
       "task_review_requested": "Work ready for review",
       "contribution_verified": "My contribution was verified",
       "moderation_action": "Moderation decisions about my content",
-      "security_event": "Sign-ins, signed-out sessions and role changes"
+      "security_event": "Sign-ins, signed-out sessions and role changes",
+      "org_verification": "Organization verification decisions"
     },
     "suppressed": "Emails to your address stopped because of a {reason}. Check the address on your account, then turn email back on.",
     "resume": "Turn email back on"
@@ -930,5 +939,41 @@
     "runs": "Agent runs",
     "tokensIn": "Input tokens",
     "tokensOut": "Output tokens"
+  },
+  "OrgVerification": {
+    "title": "Institution verification",
+    "why": "Verified organizations can propose funding and approve agreements. We check your legal registration and that you control an email address at your organization’s own domain.",
+    "fields": {
+      "legalName": "Legal name",
+      "registrationCountry": "Registration country (2-letter code)",
+      "registrationNumber": "Registration number (optional)",
+      "website": "Website",
+      "officialEmail": "Official email at your website’s domain",
+      "contactName": "Contact person",
+      "documents": "Links to supporting documents (one per line, https)"
+    },
+    "state": {
+      "PENDING": "Verification requested: waiting for review.",
+      "INFO_REQUESTED": "A reviewer asked for more information. Update and resubmit below.",
+      "VERIFIED": "Verified.",
+      "REJECTED": "Verification was not approved.",
+      "REVOKED": "Verification was revoked.",
+      "SUPERSEDED": "Replaced by a newer request."
+    },
+    "checkEmail": "Check the official inbox for a confirmation link: we can’t verify until it’s confirmed.",
+    "sent": "Submitted. We emailed a confirmation link to the official address.",
+    "submit": "Request verification",
+    "resubmit": "Submit updated details",
+    "confirmTitle": "Confirm organization email",
+    "confirm": "Confirm this address",
+    "confirmed": "Thanks: the address is confirmed. A reviewer will check the rest.",
+    "badToken": "This link is invalid or expired.",
+    "queue": "Verification requests ({n})",
+    "emailConfirmed": "confirmed",
+    "emailUnconfirmed": "not confirmed yet",
+    "reason": "Reason (shown to the organization)",
+    "verify": "Verify",
+    "askInfo": "Ask for more information",
+    "reject": "Reject"
   }
 }

@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { OrgManager } from './manager';
+import { Verification } from './verification';
 
 export default async function OrgPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,6 +21,7 @@ export default async function OrgPage({ params }: { params: Promise<{ id: string
   const myRole = members.find((m) => actor.kind === 'user' && m.userId === actor.userId)?.role ?? null;
   const manage = myRole === 'OWNER' || myRole === 'ADMIN';
   const invitations = manage ? await s.listInvitations(actor, id) : [];
+  const verifications = manage ? await getContainer().services.orgVerification.status(actor, id) : [];
   return (
     <main className="space-y-6">
       <header>
@@ -41,6 +43,9 @@ export default async function OrgPage({ params }: { params: Promise<{ id: string
         myRole={myRole}
         myUserId={actor.kind === 'user' ? actor.userId : ''}
       />
+      {manage && (
+        <Verification orgId={id} website={org.website} history={JSON.parse(JSON.stringify(verifications))} />
+      )}
     </main>
   );
 }
