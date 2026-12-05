@@ -1067,3 +1067,33 @@ model EmailSuppression {
   reason    String
   createdAt DateTime @default(now())
 }
+
+// ── Phase 2: project assistant (P2.8) ───────────────────────────────────────
+
+enum AssistantRole {
+  USER
+  ASSISTANT
+}
+
+enum AssistantStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+/// Private, project-scoped assistant thread per user. Deleted after the retention period.
+model AssistantMessage {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  projectId String          @db.Uuid
+  userId    String          @db.Uuid
+  role      AssistantRole
+  /// USER: { text }. ASSISTANT: { facts: [{ text, refs }], recommendations: [], proposedTasks: [] }.
+  content   Json
+  status    AssistantStatus @default(DONE)
+  error     String?
+  createdAt DateTime        @default(now())
+  expiresAt DateTime
+
+  @@index([projectId, userId, createdAt])
+  @@index([expiresAt])
+}
