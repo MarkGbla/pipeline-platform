@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm db:migrate && pnpm db:seed
+      - run: pnpm db:migrate && pnpm db:seed && pnpm --filter @pipeline/db e2e:fixture "$GITHUB_WORKSPACE/apps/web/e2e/.fixture.json"
       - run: pnpm --filter @pipeline/web build
       - run: pnpm --filter @pipeline/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
