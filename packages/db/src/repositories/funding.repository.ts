@@ -74,6 +74,20 @@ export function createFundingRepository(db: DbClient) {
       ).count === 1,
     addAgreement: (a: NewAgreement) =>
       db.fundingAgreement.create({ data: a, select: { id: true, version: true, contentHash: true } }),
+    createDraft: (d: { proposalId: string; requestedById: string; currency: string; totalMinor: bigint }) =>
+      db.fundingDraft.create({ data: d, select: { id: true } }),
+    findDraft: (id: string) => db.fundingDraft.findUnique({ where: { id } }),
+    latestDraft: (proposalId: string) =>
+      db.fundingDraft.findFirst({ where: { proposalId }, orderBy: { createdAt: 'desc' } }),
+    finishDraft: (
+      id: string,
+      data: {
+        status: 'DONE' | 'FAILED';
+        source?: string;
+        milestones?: Prisma.InputJsonValue;
+        error?: string;
+      },
+    ) => db.fundingDraft.updateMany({ where: { id, status: 'PENDING' }, data }),
     approve: (a: {
       agreementId: string;
       party: AgreementParty;

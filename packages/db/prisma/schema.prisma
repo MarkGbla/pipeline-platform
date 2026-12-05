@@ -1283,3 +1283,29 @@ model AgreementApproval {
 
   @@unique([agreementId, party])
 }
+
+// ── Phase 3: Funding Agent milestone drafts (P3.3) ──────────────────────────
+
+enum FundingDraftStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+/// A suggested milestone plan for a proposal. Never an agreement version: a person copies it into the editor.
+model FundingDraft {
+  id            String             @id @default(uuid(7)) @db.Uuid
+  proposalId    String             @db.Uuid
+  requestedById String             @db.Uuid
+  status        FundingDraftStatus @default(PENDING)
+  currency      String
+  totalMinor    BigInt
+  /// AI | STANDARD (no AI: one milestone per indicator with open gaps)
+  source        String?
+  /// Same shape as FundingAgreement.milestones, allocations already summing to totalMinor.
+  milestones    Json?
+  error         String?
+  createdAt     DateTime           @default(now())
+
+  @@index([proposalId, createdAt])
+}
