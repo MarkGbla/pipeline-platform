@@ -24,3 +24,21 @@ export interface FundingAdvisor {
     ctx: { correlationId?: string },
   ): Promise<MilestoneSuggestion[]>;
 }
+
+export type EvidenceReview = {
+  recommendation: 'approve' | 'request_changes';
+  rationale: string;
+  criteria: { criterion: string; met: 'yes' | 'no' | 'unclear'; note: string }[];
+};
+
+/** Implemented by the Funding Agent. A recommendation for the human reviewer; never a decision. */
+export interface EvidenceReviewer {
+  reviewEvidence(
+    input: {
+      projectId: string;
+      milestone: { title: string; deliverables: string[]; acceptanceCriteria: string[] };
+      evidence: { note: string; links: string[]; contributions: { title: string; type: string }[] };
+    },
+    ctx: { correlationId?: string },
+  ): Promise<EvidenceReview>;
+}

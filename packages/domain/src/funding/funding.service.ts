@@ -84,6 +84,23 @@ export function canonicalAgreement(d: AgreementDraft) {
  * Funding proposals and agreements (P3.2). No money moves: these are commitments between a verified funder
  * and a project owner. Activation needs both parties' approval of the same version hash.
  */
+/** Which sides a user can act for on a proposal; neither → it doesn't exist for them (404). */
+export function fundingSides(p: Pick<FundingDetail, 'funderOrg' | 'project'>, uid: string) {
+  const f =
+    p.funderOrg.type === 'FUNDER' && p.funderOrg.verificationStatus === 'VERIFIED'
+      ? (p.funderOrg.memberships.find((m) => m.userId === uid)?.role ?? null)
+      : null;
+  const o = p.project.members.find((m) => m.userId === uid)?.role ?? null;
+  const out = {
+    funder: f && PROPOSER_ROLES.includes(f) ? f : null,
+    funderApprover: !!f && APPROVER_ROLES.includes(f),
+    owner: o === 'OWNER' || o === 'MAINTAINER' ? o : null,
+    ownerApprover: o === 'OWNER',
+  };
+  if (!out.funder && !out.owner) throw new NotFoundError('funding.not_found');
+  return out;
+}
+
 /** Weights → exact allocations; refs the context doesn't contain are dropped. */
 export function normalizeSuggestions(s: MilestoneSuggestion[], ctx: FundingContext, totalMinor: bigint) {
   const rules = new Set(ctx.gaps.map((g) => g.ruleId));
@@ -136,25 +153,7 @@ export function createFundingService({
     if (actor.kind !== 'user') throw new UnauthenticatedError();
     return actor.userId;
   };
-  const funderRole = (p: Pick<FundingDetail, 'funderOrg'>, uid: string) =>
-    p.funderOrg.type === 'FUNDER' && p.funderOrg.verificationStatus === 'VERIFIED'
-      ? (p.funderOrg.memberships.find((m) => m.userId === uid)?.role ?? null)
-      : null;
-  const ownerRole = (p: Pick<FundingDetail, 'project'>, uid: string) =>
-    p.project.members.find((m) => m.userId === uid)?.role ?? null;
-  /** Which sides the user can act for; neither → the proposal doesn't exist for them. */
-  const sides = (p: FundingDetail, uid: string) => {
-    const f = funderRole(p, uid);
-    const o = ownerRole(p, uid);
-    const out = {
-      funder: f && PROPOSER_ROLES.includes(f) ? f : null,
-      funderApprover: !!f && APPROVER_ROLES.includes(f),
-      owner: o === 'OWNER' || o === 'MAINTAINER' ? o : null,
-      ownerApprover: o === 'OWNER',
-    };
-    if (!out.funder && !out.owner) throw new NotFoundError('funding.not_found');
-    return out;
-  };
+  const sides = fundingSides;
   const load = async (r: Pick<Repositories, 'funding'>, id: string) => {
     const p = await r.funding.find(id);
     if (!p) throw new NotFoundError('funding.not_found');
@@ -375,6 +374,22 @@ export function createFundingService({
           throw new PreconditionFailedError('funding.not_agreed');
         if (p.activeAgreementId === a.id) throw new ConflictError('funding.already_active');
         await move(r, p, 'ACTIVE', { activeAgreementId: a.id });
+        await r.milestones.materialize(
+          id,
+          (a.milestones as ReturnType<typeof canonicalAgreement>['milestones']).map((m, position) => ({
+            position,
+            agreementId: a.id,
+            title: m.title,
+            deliverables: m.deliverables,
+            acceptanceCriteria: m.acceptanceCriteria,
+            allocationMinor: BigInt(m.allocationMinor),
+            currency: a.currency,
+            ruleIds: m.ruleIds,
+            taskIds: m.taskIds,
+            public: m.public,
+          })),
+          clock.now(),
+        );
         await event(r, id, 'activated', s.funder ? 'FUNDER' : 'OWNER', p.revision + 1);
         await audit(r, actor, 'funding.activate', id, meta, { version: a.version, hash: a.contentHash });
         return { activeVersion: a.version };
