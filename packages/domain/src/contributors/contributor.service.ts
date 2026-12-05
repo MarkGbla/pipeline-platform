@@ -89,7 +89,7 @@ export function createContributorService({ uow, clock }: { uow: UnitOfWork; cloc
     /** Public portfolio: opted-in fields only, plus verified contributions if the contributor opted in. */
     async publicPortfolio(handle: string) {
       const p = await uow.read.contributors.findProfileByHandle(handle.toLowerCase());
-      if (!p || p.user.status !== 'ACTIVE') throw new NotFoundError('contributor.not_found');
+      if (!p || p.user.status !== 'ACTIVE' || p.hiddenAt) throw new NotFoundError('contributor.not_found');
       const show = new Set(p.publicFields);
       return {
         handle: p.handle,

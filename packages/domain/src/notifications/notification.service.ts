@@ -281,6 +281,15 @@ export function createNotificationService({
             link: `/appeals/${aggregateId}`,
             key: `moderation:${aggregateId}`,
           });
+        case 'moderation.appeal_decided':
+          return notify({
+            type: 'moderation.action',
+            userIds: [p.userId as string],
+            title: p.reversed ? 'Your appeal was accepted' : 'Your appeal was reviewed: the decision stands',
+            body: `Moderator note: ${p.reason ?? ''}`,
+            link: `/appeals/${p.actionId as string}`,
+            key: `appeal:${aggregateId}`,
+          });
         default:
           return { created: 0 };
       }

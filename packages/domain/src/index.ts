@@ -51,3 +51,4 @@ export * from './contributors/matching';
 export * from './contributors/discovery.service';
 export * from './assistant/assistant.service';
 export type * from './ports/project-assistant';
+export * from './moderation/moderation.service';
