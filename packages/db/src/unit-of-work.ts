@@ -18,6 +18,7 @@ import { createNotificationRepository } from './repositories/notification.reposi
 import { createAssistantRepository } from './repositories/assistant.repository';
 import { createModerationRepository } from './repositories/moderation.repository';
 import { createActivityRepository } from './repositories/activity.repository';
+import { createOrgVerificationRepository } from './repositories/org-verification.repository';
 import { createSdgRepository } from './repositories/sdg.repository';
 import { createSessionRepository } from './repositories/session.repository';
 import { createUserRepository } from './repositories/user.repository';
@@ -45,6 +46,7 @@ export const createRepositories = (db: DbClient) => ({
   assistant: createAssistantRepository(db),
   moderation: createModerationRepository(db),
   activity: createActivityRepository(db),
+  orgVerifications: createOrgVerificationRepository(db),
 });
 export type Repositories = ReturnType<typeof createRepositories>;
 

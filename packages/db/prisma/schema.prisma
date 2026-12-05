@@ -192,6 +192,7 @@ model Organization {
   updatedAt          DateTime           @updatedAt
   memberships        Membership[]
   projects           Project[]
+  verifications      OrgVerification[]
 }
 
 model Membership {
@@ -1166,4 +1167,44 @@ model Appeal {
   action      ModerationAction @relation(fields: [actionId], references: [id], onDelete: Cascade)
 
   @@index([status, createdAt])
+}
+
+// ── Phase 3: institution verification (P3.1) ────────────────────────────────
+
+enum OrgVerificationState {
+  PENDING
+  INFO_REQUESTED
+  VERIFIED
+  REJECTED
+  REVOKED
+  SUPERSEDED
+}
+
+/// One verification request. Organization.verificationStatus is the current outcome; these rows are the history.
+model OrgVerification {
+  id                  String               @id @default(uuid(7)) @db.Uuid
+  orgId               String               @db.Uuid
+  state               OrgVerificationState @default(PENDING)
+  legalName           String
+  /// ISO 3166-1 alpha-2.
+  registrationCountry String
+  registrationNumber  String?
+  website             String
+  /// Must be on the website's domain; confirmed by an emailed link.
+  officialEmail       String
+  emailTokenHash      String?              @unique
+  emailTokenExpiresAt DateTime?
+  emailVerifiedAt     DateTime?
+  /// Links to supporting documents (registration certificate, etc.). Private to the org and admins.
+  documents           String[]             @default([])
+  contactName         String
+  requestedById       String               @db.Uuid
+  decidedById         String?              @db.Uuid
+  decisionReason      String?
+  decidedAt           DateTime?
+  createdAt           DateTime             @default(now())
+  org                 Organization         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@index([state, createdAt])
 }
