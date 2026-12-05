@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { api, ApiError } from '@/lib/api';
+import { area } from '../../classes';
 import { StepUp } from '../../step-up';
 
 /** Runs an admin action; if the session needs step-up, asks for the code and retries once. */
@@ -49,8 +50,8 @@ export function DecisionForm({ projectId }: { projectId: string }) {
   const { run, error, busy, stepUp } = useAdminAction();
   const needsWhy = decision !== 'APPROVE';
   return (
-    <section aria-labelledby={`${id}-h`} className="space-y-3 rounded-lg border p-4">
-      <h2 id={`${id}-h`} className="text-lg font-semibold">
+    <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-2xl border border-border bg-card p-6">
+      <h2 id={`${id}-h`} className="font-medium">
         {t('decide')}
       </h2>
       <form
@@ -65,10 +66,13 @@ export function DecisionForm({ projectId }: { projectId: string }) {
           );
         }}
       >
-        <fieldset className="flex flex-wrap gap-4 text-sm">
+        <fieldset className="grid gap-2 sm:grid-cols-2">
           <legend className="sr-only">{t('decide')}</legend>
           {DECISIONS.map((d) => (
-            <label key={d} className="flex items-center gap-1.5">
+            <label
+              key={d}
+              className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3.5 py-2.5 text-sm transition-colors hover:border-[#4a4a4a] has-checked:border-primary/60 has-checked:bg-primary/[0.06]"
+            >
               <input
                 type="radio"
                 name="decision"
@@ -91,9 +95,9 @@ export function DecisionForm({ projectId }: { projectId: string }) {
           minLength={needsWhy ? 10 : undefined}
           maxLength={4000}
           rows={4}
-          className="w-full rounded-md border bg-background p-2 text-sm"
+          className={area}
         />
-        {decision === 'APPROVE' && <p className="text-xs text-muted-foreground">{t('approveNote')}</p>}
+        {decision === 'APPROVE' && <p className="text-sm text-muted-foreground">{t('approveNote')}</p>}
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {t('actionFailed', { code: error })}
@@ -119,8 +123,8 @@ export function ModerationForm({ projectId, state }: { projectId: string; state:
     );
   const ok = reason.trim().length >= 10 && !busy;
   return (
-    <section aria-labelledby={`${id}-h`} className="space-y-3 rounded-lg border p-4">
-      <h2 id={`${id}-h`} className="text-lg font-semibold">
+    <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-2xl border border-border bg-card p-6">
+      <h2 id={`${id}-h`} className="font-medium">
         {t('moderation')}
       </h2>
       <label htmlFor={`${id}-why`} className="block text-sm font-medium">
@@ -132,14 +136,14 @@ export function ModerationForm({ projectId, state }: { projectId: string; state:
         onChange={(e) => setReason(e.target.value)}
         maxLength={2000}
         rows={3}
-        className="w-full rounded-md border bg-background p-2 text-sm"
+        className={area}
       />
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {t('actionFailed', { code: error })}
         </p>
       )}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {state === 'APPROVED' ? (
           <Button variant="destructive" disabled={!ok} onClick={() => void act('SUSPENDED')}>
             {t('suspend')}
@@ -164,8 +168,8 @@ export function SponsorshipForm({ projectId, enabled }: { projectId: string; ena
   const [reason, setReason] = useState('');
   const { run, error, busy, stepUp } = useAdminAction();
   return (
-    <section aria-labelledby={`${id}-h`} className="space-y-3 rounded-lg border p-4">
-      <h2 id={`${id}-h`} className="text-lg font-semibold">
+    <section aria-labelledby={`${id}-h`} className="space-y-4 rounded-2xl border border-border bg-card p-6">
+      <h2 id={`${id}-h`} className="font-medium">
         {t('sponsorship')}
       </h2>
       <p className="text-sm">{t(enabled ? 'sponsorshipOn' : 'sponsorshipOff')}</p>
@@ -178,7 +182,7 @@ export function SponsorshipForm({ projectId, enabled }: { projectId: string; ena
         onChange={(e) => setReason(e.target.value)}
         maxLength={2000}
         rows={2}
-        className="w-full rounded-md border bg-background p-2 text-sm"
+        className={area}
       />
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -210,7 +214,7 @@ export function VerifyAnswer({ projectId, questionId }: { projectId: string; que
   return (
     <span className="inline-flex flex-col gap-1">
       <Button
-        size="xs"
+        size="sm"
         variant="outline"
         disabled={busy}
         onClick={() =>
@@ -249,13 +253,13 @@ export function OverrideRule({
   const { run, error, busy, stepUp } = useAdminAction();
   if (!open)
     return (
-      <Button size="xs" variant="ghost" onClick={() => setOpen(true)}>
+      <Button size="sm" variant="ghost" className="mt-2 -ml-2" onClick={() => setOpen(true)}>
         {t('override')}
       </Button>
     );
   return (
     <form
-      className="mt-2 space-y-2 rounded-md border p-2"
+      className="mt-3 space-y-3 rounded-xl border border-line bg-background/40 p-4"
       onSubmit={(e) => {
         e.preventDefault();
         void run(() =>
@@ -266,12 +270,12 @@ export function OverrideRule({
         );
       }}
     >
-      <label className="block text-xs">
+      <label className="flex flex-wrap items-center gap-2 text-sm">
         {t('overrideStatus')}
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value as typeof status)}
-          className="ml-2 rounded border bg-background px-1"
+          className="field h-9"
         >
           {OVERRIDE_STATUSES.map((s) => (
             <option key={s} value={s}>
@@ -280,11 +284,11 @@ export function OverrideRule({
           ))}
         </select>
       </label>
-      <fieldset className="text-xs">
-        <legend>{t('overrideEvidence')}</legend>
+      <fieldset className="space-y-2 text-sm">
+        <legend className="mb-2">{t('overrideEvidence')}</legend>
         {evidence.length === 0 && <p className="text-muted-foreground">{t('noEvidence')}</p>}
         {evidence.map((ev) => (
-          <label key={ev.id} className="mr-3 inline-flex items-center gap-1">
+          <label key={ev.id} className="mr-4 inline-flex items-center gap-1.5">
             <input
               type="checkbox"
               checked={picked.includes(ev.id)}
@@ -296,7 +300,7 @@ export function OverrideRule({
           </label>
         ))}
       </fieldset>
-      <label htmlFor={`${id}-r`} className="block text-xs">
+      <label htmlFor={`${id}-r`} className="block text-sm font-medium">
         {t('rationaleRequired')}
       </label>
       <textarea
@@ -306,14 +310,14 @@ export function OverrideRule({
         minLength={10}
         required
         rows={2}
-        className="w-full rounded-md border bg-background p-1 text-xs"
+        className={area}
       />
       {error && (
         <p role="alert" className="text-xs text-destructive">
           {t('actionFailed', { code: error })}
         </p>
       )}
-      <Button size="xs" type="submit" disabled={busy || picked.length === 0 || rationale.trim().length < 10}>
+      <Button size="sm" type="submit" disabled={busy || picked.length === 0 || rationale.trim().length < 10}>
         {t('applyOverride')}
       </Button>
       {stepUp}
