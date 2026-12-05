@@ -302,6 +302,10 @@ model Project {
   screeningReports   ScreeningReport[]
   admissionReviews   AdmissionReview[]
   repositories       Repository[]
+  assessmentRuns     AssessmentRun[]
+  evidence           Evidence[]
+  attestationAnswers AttestationAnswer[]
+  overrides          HumanOverride[]
 
   @@index([state, visibility])
   @@index([ownerUserId])
@@ -576,4 +580,168 @@ model Sdg {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
   projects  ProjectSdg[]
+}
+
+// ---------- Assessment (P1.9) ----------
+
+enum AssessmentRunStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum AssessmentStatus {
+  NOT_ASSESSED
+  NOT_MET
+  PARTIAL
+  MET
+  HUMAN_VERIFICATION_REQUIRED
+}
+
+enum Applicability {
+  APPLICABLE
+  NOT_APPLICABLE
+}
+
+enum EvidenceSource {
+  REPO_FILE
+  ATTESTATION
+  MANUAL_UPLOAD
+  URL
+  GITHUB_ACTIVITY
+  PROJECT_PROFILE
+}
+
+enum EvidenceVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum EvidenceValidity {
+  CURRENT
+  STALE
+  SUPERSEDED
+  INVALIDATED
+}
+
+model AssessmentRun {
+  id              String              @id @default(uuid(7)) @db.Uuid
+  projectId       String              @db.Uuid
+  standardVersion String
+  assessorVersion String
+  commitSha       String?
+  trigger         String
+  status          AssessmentRunStatus @default(QUEUED)
+  isCurrent       Boolean             @default(false)
+  metCount        Int?
+  readiness       Int?
+  aiAvailable     Boolean?
+  error           String?
+  createdAt       DateTime            @default(now())
+  startedAt       DateTime?
+  completedAt     DateTime?
+  project         Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  indicators      IndicatorResult[]
+  rules           RuleResult[]
+
+  @@index([projectId, createdAt])
+  @@index([projectId, isCurrent])
+}
+
+model IndicatorResult {
+  id                     String           @id @default(uuid(7)) @db.Uuid
+  runId                  String           @db.Uuid
+  indicator              String
+  status                 AssessmentStatus
+  applicability          Applicability    @default(APPLICABLE)
+  applicabilityRationale String?
+  isMetCounted           Boolean          @default(false)
+  run                    AssessmentRun    @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, indicator])
+}
+
+model RuleResult {
+  id                     String               @id @default(uuid(7)) @db.Uuid
+  runId                  String               @db.Uuid
+  ruleId                 String
+  indicator              String
+  ruleType               String
+  mandatory              Boolean
+  status                 AssessmentStatus
+  applicability          Applicability        @default(APPLICABLE)
+  applicabilityRationale String?
+  confidence             String?
+  findings               String?
+  gaps                   String[]
+  recommendedActions     String[]
+  evidenceFingerprint    String
+  overrideId             String?              @db.Uuid
+  run                    AssessmentRun        @relation(fields: [runId], references: [id], onDelete: Cascade)
+  evidence               RuleResultEvidence[]
+
+  @@unique([runId, ruleId])
+}
+
+model Evidence {
+  id          String               @id @default(uuid(7)) @db.Uuid
+  projectId   String               @db.Uuid
+  sourceType  EvidenceSource
+  ref         String
+  commitSha   String?
+  path        String?
+  lineStart   Int?
+  lineEnd     Int?
+  sha         String?
+  excerpt     String?
+  visibility  EvidenceVisibility   @default(PUBLIC)
+  validity    EvidenceValidity     @default(CURRENT)
+  capturedAt  DateTime             @default(now())
+  project     Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  ruleResults RuleResultEvidence[]
+
+  @@index([projectId, validity])
+  @@index([projectId, ref])
+}
+
+model RuleResultEvidence {
+  ruleResultId String     @db.Uuid
+  evidenceId   String     @db.Uuid
+  ruleResult   RuleResult @relation(fields: [ruleResultId], references: [id], onDelete: Cascade)
+  evidence     Evidence   @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+
+  @@id([ruleResultId, evidenceId])
+}
+
+/// A reviewer's override of one rule. Carried into later runs while the rule's evidence is unchanged; otherwise challenged.
+model HumanOverride {
+  id                  String           @id @default(uuid(7)) @db.Uuid
+  projectId           String           @db.Uuid
+  ruleId              String
+  status              AssessmentStatus
+  rationale           String
+  evidenceIds         String[]
+  evidenceFingerprint String
+  actorUserId         String           @db.Uuid
+  challengedByRunId   String?          @db.Uuid
+  createdAt           DateTime         @default(now())
+  project             Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, ruleId])
+}
+
+/// Owner answers to standard questions (attestations); verified by an admin where the standard needs it.
+model AttestationAnswer {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  projectId    String    @db.Uuid
+  questionId   String
+  value        Json
+  answeredById String    @db.Uuid
+  answeredAt   DateTime  @default(now())
+  verifiedById String?   @db.Uuid
+  verifiedAt   DateTime?
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, questionId])
 }
