@@ -79,7 +79,14 @@ export function loadIntegrationsConfig(env: Record<string, string | undefined>) 
       secretAccessKey: e.S3_SECRET_ACCESS_KEY,
       forcePathStyle: e.S3_FORCE_PATH_STYLE,
       maxUploadBytes: e.UPLOAD_MAX_BYTES,
-      allowedContentTypes: ['application/pdf', 'image/png', 'image/jpeg', 'text/plain', 'text/markdown'],
+      allowedContentTypes: [
+        'application/pdf',
+        'image/png',
+        'image/jpeg',
+        'image/webp',
+        'text/plain',
+        'text/markdown',
+      ],
     },
     github:
       e.GITHUB_APP_ID && e.GITHUB_APP_PRIVATE_KEY
