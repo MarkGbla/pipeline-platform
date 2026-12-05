@@ -9,6 +9,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
 import { Backdrop } from './_landing/backdrop';
 import { HeroAssessment, type HeroRow } from './_landing/hero-assessment';
+import { SmoothScroll } from './_landing/smooth-scroll';
 import { PipelineStages } from './_landing/pipeline-stages';
 
 // Reads the database on every request (CDN caching is on the public API); never prerendered at build time.
@@ -38,6 +39,7 @@ export default async function Home() {
 
   return (
     <main>
+      <SmoothScroll />
       {/* Hero: the offer on the left, the mechanism at work on the right. */}
       <section className="relative overflow-hidden border-b border-border">
         <Backdrop
@@ -92,7 +94,7 @@ export default async function Home() {
       </section>
 
       {/* How it works: five stages joined by a line the reader fills by scrolling. */}
-      <section aria-labelledby="how-h" className={`${shell} py-24 sm:py-32`}>
+      <section data-snap aria-labelledby="how-h" className={`${shell} py-24 sm:py-32`}>
         <div className="max-w-2xl">
           <h2 id="how-h" className="text-3xl font-medium sm:text-5xl">
             {t('howTitle')}
@@ -110,7 +112,11 @@ export default async function Home() {
       </section>
 
       {/* The standard, explained in plain words. */}
-      <section aria-labelledby="std-h" className="relative overflow-hidden border-y border-border bg-surface">
+      <section
+        data-snap
+        aria-labelledby="std-h"
+        className="relative overflow-hidden border-y border-border bg-surface"
+      >
         <Backdrop
           mask="radial-gradient(ellipse 45% 55% at 0% 0%, #000 0%, transparent 100%)"
           pulses={[{ at: 3, dur: 12, delay: 3 }]}
@@ -153,7 +159,7 @@ export default async function Home() {
       </section>
 
       {/* Contributors and funders. */}
-      <section aria-labelledby="roles-h" className={`${shell} py-24 sm:py-32`}>
+      <section data-snap aria-labelledby="roles-h" className={`${shell} py-24 sm:py-32`}>
         <div>
           <h2 id="roles-h" className="max-w-3xl text-3xl font-medium sm:text-5xl">
             {t('rolesTitle')}
@@ -188,7 +194,7 @@ export default async function Home() {
       </section>
 
       {/* Product preview: the real dashboard, leading to the full tour. */}
-      <section aria-labelledby="tour-h" className={`${shell} pb-24 sm:pb-32`}>
+      <section data-snap aria-labelledby="tour-h" className={`${shell} pb-24 sm:pb-32`}>
         <div className="grid items-end gap-6 sm:grid-cols-[1fr_auto]">
           <div>
             <h2 id="tour-h" className="text-3xl font-medium sm:text-4xl">
@@ -222,7 +228,7 @@ export default async function Home() {
       </section>
 
       {latest.items.length > 0 && (
-        <section aria-labelledby="latest-h" className={`${shell} pb-24 sm:pb-32`}>
+        <section data-snap aria-labelledby="latest-h" className={`${shell} pb-24 sm:pb-32`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 id="latest-h" className="text-3xl font-medium sm:text-4xl">
               {t('latest')}
@@ -242,7 +248,7 @@ export default async function Home() {
       )}
 
       {/* What Pipeline won't do: the limits, stated as plainly as the features. */}
-      <section aria-labelledby="limits-h" className="border-y border-border">
+      <section data-snap aria-labelledby="limits-h" className="border-y border-border">
         <div className={`${shell} grid gap-12 py-24 sm:py-32 lg:grid-cols-[1fr_2fr]`}>
           <div>
             <h2 id="limits-h" className="text-3xl font-medium sm:text-5xl">
@@ -295,7 +301,7 @@ export default async function Home() {
       </section>
 
       {/* Close: the one place the page is drenched in the brand colour. */}
-      <section aria-labelledby="close-h" className={shell}>
+      <section data-snap aria-labelledby="close-h" className={shell}>
         <div className="relative overflow-hidden rounded-3xl bg-primary px-8 py-16 text-primary-foreground sm:px-14 sm:py-20">
           <Backdrop
             tone="dark"
