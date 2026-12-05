@@ -27,15 +27,17 @@ docker compose --profile app up -d --build
 open http://localhost:3000          # sign in with the email link: read it at http://localhost:8025
 ```
 
-Make yourself an admin: `docker compose exec postgres psql -U postgres pipeline -c "UPDATE \"User\" SET \"platformRoles\" = '{ADMIN}' WHERE email = 'you@example.org'"`,
-then enrol TOTP on **Account** (admin actions need step-up).
+Make yourself an admin: `docker compose --profile app run --rm migrate pnpm db:seed:admin you@example.org` (the
+`migrate` service has pnpm and the migrator credentials; the web image doesn't), then enrol TOTP on **Account** (admin
+actions need step-up).
 
 ## Production checklist
 
 1. **Secrets:** set `AUTH_SECRET` and `ENCRYPTION_KEY` (`openssl rand -base64 32` each), real database passwords
    (edit `docker/postgres/init.sql` or use a managed Postgres with the two roles from `docs/operations/database.md`).
    Never reuse the Compose defaults.
-2. **HTTPS:** put a reverse proxy (Caddy, Traefik, nginx) in front of `web:3000` and set `AUTH_URL=https://your.host`.
+2. **HTTPS:** put a reverse proxy (Caddy, Traefik, nginx) in front of `web:3000` and set `APP_URL=https://your.host`.
+   Optionally serve admin on its own host: `ADMIN_HOST=admin.your.host` (see `docs/operations/deployment.md`).
    Secure cookies, HSTS and `upgrade-insecure-requests` switch on automatically for https.
 3. **Email:** `SMTP_URL=smtps://user:pass@smtp.your.host:465` and `EMAIL_FROM`.
 4. **Storage:** `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE=true` for

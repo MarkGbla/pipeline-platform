@@ -1,5 +1,6 @@
 import type { DbClient } from '../client';
 import type { Prisma } from '../generated/prisma/client';
+import { rolesOf, staffSelect } from './platform-admin';
 
 export type ProfilePatch = Partial<
   Pick<
@@ -10,10 +11,15 @@ export type ProfilePatch = Partial<
 
 export function createUserRepository(db: DbClient) {
   return {
-    findActorFields: (id: string) =>
-      db.user.findUnique({ where: { id }, select: { id: true, platformRoles: true, status: true } }),
-    findMe: (id: string) =>
-      db.user.findUnique({
+    findActorFields: async (id: string) => {
+      const u = await db.user.findUnique({
+        where: { id },
+        select: { id: true, status: true, ...staffSelect },
+      });
+      return u && { id: u.id, status: u.status, platformRoles: rolesOf(u) };
+    },
+    findMe: async (id: string) => {
+      const u = await db.user.findUnique({
         where: { id },
         select: {
           id: true,
@@ -21,12 +27,16 @@ export function createUserRepository(db: DbClient) {
           name: true,
           image: true,
           status: true,
-          platformRoles: true,
+          ...staffSelect,
           createdAt: true,
           profile: true,
           totp: { select: { confirmedAt: true } },
         },
-      }),
+      });
+      if (!u) return null;
+      const { platformAdmin: _a, ...rest } = u;
+      return { ...rest, platformRoles: rolesOf(u) };
+    },
     findByEmail: (email: string) =>
       db.user.findUnique({ where: { email }, select: { id: true, email: true } }),
     upsertProfile: (userId: string, patch: ProfilePatch) =>

@@ -27,17 +27,20 @@ export async function enforceLimit(
     throw new RateLimitedError(`rate_limited.${kind}`);
 }
 
-/** For anonymous endpoints (public search) where no other service call writes. Skips when the IP is unknown. */
+/**
+ * For anonymous endpoints (public search, webhooks) where no other service call writes. Skips when the IP is unknown.
+ * No transaction: the hit is one atomic upsert, and a burst of webhooks shouldn't hold a pooled connection each.
+ */
 export function createRateLimitService({
   uow,
   clock,
 }: {
-  uow: { run: <T>(fn: (r: Pick<Repositories, 'rateLimits'>) => Promise<T>) => Promise<T> };
+  uow: { read: Pick<Repositories, 'rateLimits'> };
   clock: { now(): Date };
 }) {
   return {
     check: async (kind: keyof typeof LIMITS, subject: string | undefined) => {
-      if (subject) await uow.run((r) => enforceLimit(r, kind, subject, clock.now()));
+      if (subject) await enforceLimit(uow.read, kind, subject, clock.now());
     },
   };
 }

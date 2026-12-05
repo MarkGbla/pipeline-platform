@@ -41,7 +41,19 @@ export async function startHarness() {
     email: string,
     roles: ('ADMIN' | 'MODERATOR')[] = [],
   ): Promise<Actor & { kind: 'user' }> {
-    const u = await prisma.user.create({ data: { email, emailVerified: now, platformRoles: roles } });
+    const u = await prisma.user.create({
+      data: {
+        email,
+        emailVerified: now,
+        ...(roles[0]
+          ? {
+              platformAdmin: {
+                create: { role: roles.includes('ADMIN') ? 'ADMIN' : roles[0], grantReason: 'test' },
+              },
+            }
+          : {}),
+      },
+    });
     const s = await prisma.session.create({
       data: { userId: u.id, sessionToken: `st-${u.id}`, expires: new Date(now.getTime() + 7 * 864e5) },
     });

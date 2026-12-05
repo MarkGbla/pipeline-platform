@@ -13,6 +13,7 @@
     "migrate": "prisma migrate deploy",
     "migrate:dev": "prisma migrate dev",
     "seed": "tsx prisma/seed.ts",
+    "seed:admin": "tsx prisma/seed-admin.ts",
     "e2e:fixture": "tsx prisma/e2e-fixture.ts",
     "postinstall": "prisma generate"
   },

@@ -25,6 +25,7 @@ import {
   createApplicationRepository,
   createExternalApplicationRepository,
 } from './repositories/application.repository';
+import { createPlatformAdminRepository } from './repositories/platform-admin';
 import { createPortabilityRepository } from './repositories/portability.repository';
 import { createPrivacyRepository } from './repositories/privacy.repository';
 import { createRewardRepository } from './repositories/reward.repository';
@@ -61,6 +62,7 @@ export const createRepositories = (db: DbClient) => ({
   rewards: createRewardRepository(db),
   privacy: createPrivacyRepository(db),
   portability: createPortabilityRepository(db),
+  platformAdmins: createPlatformAdminRepository(db),
   application: createApplicationRepository(db),
   externalApplication: createExternalApplicationRepository(db),
 });

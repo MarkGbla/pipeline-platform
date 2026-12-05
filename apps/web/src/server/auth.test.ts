@@ -42,12 +42,12 @@ describe('auth config', () => {
     expect(cfg.session?.strategy).toBe('database');
     const out = await cfg.callbacks!.session!({
       session: { sessionToken: 'secret-token', userId: 'u1', expires: new Date('2026-12-11') },
-      user: { id: 'u1', email: 'a@b.c', name: null, image: null, platformRoles: ['ADMIN'] },
+      user: { id: 'u1', email: 'a@b.c', name: null, image: null },
     } as never);
     expect(JSON.stringify(out)).not.toContain('secret-token');
     expect(out).toEqual({
       expires: new Date('2026-12-11'),
-      user: { id: 'u1', email: 'a@b.c', name: null, image: null, platformRoles: ['ADMIN'] },
+      user: { id: 'u1', email: 'a@b.c', name: null, image: null },
     });
   });
 });

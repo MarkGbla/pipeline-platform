@@ -61,7 +61,7 @@ services:
     environment:
       DATABASE_URL: postgresql://pipeline_app:app@postgres:5432/pipeline
       REDIS_URL: redis://redis:6379
-      AUTH_URL: http://localhost:3000
+      APP_URL: http://localhost:3000
       AUTH_SECRET: ${AUTH_SECRET:-local-compose-secret-change-me}
       SMTP_URL: smtp://mailpit:1025
     depends_on:

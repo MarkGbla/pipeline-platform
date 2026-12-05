@@ -31,7 +31,6 @@ model User {
   email              String?             @unique
   emailVerified      DateTime?
   image              String?
-  platformRoles      PlatformRole[]      @default([])
   status             UserStatus          @default(ACTIVE)
   revision           Int                 @default(0)
   createdAt          DateTime            @default(now())
@@ -44,6 +43,7 @@ model User {
   projectMemberships ProjectMembership[]
   contributorProfile ContributorProfile?
   matchExplanations  MatchExplanation[]
+  platformAdmin      PlatformAdmin?      @relation("AdminUser")
 }
 
 model Account {
@@ -153,6 +153,23 @@ model DataRequest {
 }
 
 /// Time-boxed, reasoned admin access to a private record (P1.2). Creating one is audited.
+/// Platform staff (admins and moderators), kept apart from ordinary users: one row per person, with who granted the
+/// role, when and why. A revoked row stays for the record; re-granting reuses it (the audit log keeps every change).
+/// Grant the first admin with `pnpm db:seed:admin <email>`.
+model PlatformAdmin {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  userId       String       @unique @db.Uuid
+  role         PlatformRole @default(ADMIN)
+  /// Null when granted by the seed command (bootstrap).
+  grantedById  String?      @db.Uuid
+  grantReason  String
+  grantedAt    DateTime     @default(now())
+  revokedAt    DateTime?
+  revokedById  String?      @db.Uuid
+  revokeReason String?
+  user         User         @relation("AdminUser", fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model AdminAccessGrant {
   id          String   @id @default(uuid(7)) @db.Uuid
   adminUserId String   @db.Uuid

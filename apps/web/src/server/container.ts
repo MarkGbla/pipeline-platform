@@ -57,7 +57,7 @@ function build() {
   const uow = createUnitOfWork(prisma);
   const clock = systemClock;
   const email = createEmailProvider(integrations.email);
-  const appUrl = process.env.AUTH_URL ?? 'http://localhost:3000';
+  const appUrl = process.env.APP_URL ?? process.env.AUTH_URL ?? 'http://localhost:3000';
   // Lazy, so a missing ENCRYPTION_KEY only breaks TOTP, not every request.
   let box: SecretBox | undefined;
   const secretBox: SecretBox = {

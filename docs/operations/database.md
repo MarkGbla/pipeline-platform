@@ -24,7 +24,8 @@ same statements once as the `postgres` user (drop `CREATEDB`, use generated pass
 docker compose up -d postgres            # local database
 pnpm db:migrate                          # apply migrations (prisma migrate deploy)
 pnpm --filter @pipeline/db migrate:dev   # create a migration after a schema change
-pnpm db:seed                             # 17 SDGs (+ dev admin when DEV_ADMIN_GITHUB_ID is set)
+pnpm db:seed                             # 17 SDGs (reference data; safe to re-run)
+pnpm db:seed:admin you@example.org       # grant ADMIN (--role MODERATOR, --revoke, --reason "...")
 ```
 
 The Prisma config reads `packages/db/.env`. Copy `.env.example` there and to the repo root.
