@@ -4,6 +4,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { ActivityFeed } from '@/components/activity-feed';
+import { FundingInterest } from '@/components/funding-interest';
+import { currentActor } from '@/server/actor';
 import { Readiness } from '@/components/readiness';
 import { Report } from '@/components/report';
 import { StatusBadge } from '@/components/status';
@@ -33,6 +35,15 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
   const links = Object.entries((p.links ?? {}) as Record<string, string>).filter(([, v]) =>
     /^https?:\/\//.test(v),
   );
+  const actor = await currentActor();
+  const funderOrgs =
+    actor.kind === 'user'
+      ? (await getContainer().services.organizations.listMine(actor))
+          .filter(
+            (m) => m.org.type === 'FUNDER' && m.org.verificationStatus === 'VERIFIED' && m.role !== 'MEMBER',
+          )
+          .map((m) => ({ id: m.org.id, name: m.org.name }))
+      : [];
   const name = (id: string) => CURRENT_STANDARD.indicators.find((i) => i.id === id)?.name ?? id;
   return (
     <main className="mx-auto max-w-4xl space-y-10 px-6 py-8">
@@ -40,6 +51,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
         <p className="text-sm text-muted-foreground">{t('acceptedLabel')}</p>
         <h1 className="mt-1 text-3xl font-semibold">{p.name}</h1>
         <Report targetType="PROJECT" targetId={p.slug} />
+        {funderOrgs.length > 0 && <FundingInterest slug={p.slug} orgs={funderOrgs} />}
         {p.summary && <p className="mt-2 text-lg text-muted-foreground">{p.summary}</p>}
         <p className="mt-2 text-sm">
           {p.ownerOrg && <>{t('by', { org: p.ownerOrg.name })} · </>}
