@@ -30,8 +30,21 @@ when personal data may be involved.
   runaway ones (`pg_cancel_backend`); make sure the web uses the pooled URL (`docs/operations/database.md`); scale the plan.
 - **Outage:** follow Backups and restore below.
 
+## Replay dead-letter jobs
+Admin → Jobs (step-up) lists jobs whose last attempt failed, with the error. Fix the cause first, then **Retry**
+(re-enqueues the same input, audited) or **Discard** with a reason. Events still in the outbox need nothing: the worker
+publishes them when it is back.
+
+## Revoke a compromised GitHub App key
+GitHub → App settings → Private keys: generate a new key, put it in SSM (`GITHUB_APP_PRIVATE_KEY`), redeploy the worker,
+then **delete the compromised key** (this revokes it at once). If the webhook secret may be exposed too, rotate
+`GITHUB_WEBHOOK_SECRET` in the App and SSM together. Check the audit log and the App's advanced delivery log for misuse.
+
 ## Secret leak
 Follow `docs/operations/secrets.md` → "If a secret leaks", then the incident procedure.
+
+## Deploy
+Web: merge to `main` (Vercel). Worker: the `deploy-worker` workflow (`docs/operations/deployment.md`).
 
 ## Bad deploy (web)
 Vercel → Deployments → promote the previous production deployment. Migrations are expand/contract, so the previous web
@@ -40,7 +53,7 @@ build works against the newer schema.
 ## Backups and restore
 - **Backups:** the managed Postgres host's daily backups with point-in-time recovery (Supabase: enable PITR). Object
   storage: bucket versioning on. Redis holds no unique data (the outbox is in Postgres).
-- **Targets (👤 confirm):** RPO ≤ 24 h (≤ 5 min with PITR), RTO ≤ 4 h.
+- **Targets (👤 confirm):** RPO ≤ 24 h (≤ 5 min with PITR), RTO ≤ 8 h.
 - **Restore:** restore into a **new** database, point `DATABASE_URL`/`MIGRATE_DATABASE_URL` at it, run
   `pnpm --filter @pipeline/db exec prisma migrate deploy` (no-op if current), restart worker and web, check the health
   check and a sign-in.

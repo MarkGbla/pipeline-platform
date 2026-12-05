@@ -607,40 +607,40 @@ This closes the indicator-9 gap found in the legacy self-assessment.
 **Goal:** Prove Pipeline is secure, private, accessible, recoverable, portable and itself DPG-aligned. Then pilot and release.
 
 ### P4.1 Security review
-- [ ] Update the threat model against the built system. Run an internal review of every item in PRD §12.2 (cross-tenant access, OAuth takeover, CSRF, XSS, injection, webhook spoofing/replay, privilege escalation, malicious attachments, repository prompt injection, model data leakage, supply chain, funding fraud).
-- [ ] Headers: strict CSP (nonces), HSTS, frame-ancestors none, Referrer-Policy, Permissions-Policy. CSRF protection for state-changing routes (Auth.js plus an Origin check).
+- [x] Update the threat model against the built system. Run an internal review of every item in PRD §12.2 (cross-tenant access, OAuth takeover, CSRF, XSS, injection, webhook spoofing/replay, privilege escalation, malicious attachments, repository prompt injection, model data leakage, supply chain, funding fraud).
+- [x] Headers: strict CSP (nonces), HSTS, frame-ancestors none, Referrer-Policy, Permissions-Policy. CSRF protection for state-changing routes (Auth.js plus an Origin check).
 - [ ] Rate limits on auth, webhooks, assistant, reports and public search (Redis sliding window via a domain `RateLimiter` port).
 - [ ] An external penetration test if budget allows. Otherwise run OWASP ZAP and a structured internal test. Fix all critical and high findings or record formal risk decisions.
-- [ ] Extend the AI red-team suite (injection via issues, PR titles, file names; exfiltration attempts; tool-call escalation). Test the emergency kill switch.
+- [x] Extend the AI red-team suite (injection via issues, PR titles, file names; exfiltration attempts; tool-call escalation). Test the emergency kill switch.
 
 ### P4.2 Accessibility and UX quality
 - [ ] Target WCAG 2.2 AA: axe checks in Playwright on every page, plus manual keyboard and screen-reader passes (VoiceOver, NVDA) on the key journeys.
 - [ ] Low-bandwidth: page weight budgets, no heavy client bundles on public pages, image optimization, progressive loading. Test on throttled 3G.
-- [ ] Check copy for the mandatory labels: AI-generated, internal readiness vs official recognition, commitment vs payment.
+- [x] Check copy for the mandatory labels: AI-generated, internal readiness vs official recognition, commitment vs payment.
 
 ### P4.3 Privacy operations (PRD §12.1)
-- [ ] Data inventory and processing register (`docs/compliance/privacy/`): purposes, lawful bases, recipients (AI provider, Cloudflare, Supabase, Upstash, AWS, Vercel), transfers and safeguards, and **proposed retention periods** for legal review.
-- [ ] DSAR workflows: `DataRequest` (access/export, correction, deletion, objection) with identity verification, an admin handling queue and SLA tracking. A personal-data export as a JSON bundle. Deletion anonymizes the user in audit or contribution records according to policy and documents what is kept and why.
-- [ ] Retention jobs: purge expired sessions, assistant messages past retention, orphaned uploads and old webhook payloads.
-- [ ] DPIA and harm assessment documents. Incident response and breach-notification procedure. Privacy contact.
-- [ ] AI provider settings: zero retention or no-training where available, documented in the AI data policy.
+- [x] Data inventory and processing register (`docs/compliance/privacy/`): purposes, lawful bases, recipients (AI provider, Cloudflare, Supabase, Upstash, AWS, Vercel), transfers and safeguards, and **proposed retention periods** for legal review.
+- [x] DSAR workflows: `DataRequest` (access/export, correction, deletion, objection) with identity verification, an admin handling queue and SLA tracking. A personal-data export as a JSON bundle. Deletion anonymizes the user in audit or contribution records according to policy and documents what is kept and why.
+- [x] Retention jobs: purge expired sessions, assistant messages past retention, orphaned uploads and old webhook payloads.
+- [x] DPIA and harm assessment documents. Incident response and breach-notification procedure. Privacy contact.
+- [x] AI provider settings: zero retention or no-training where available, documented in the AI data policy.
 
 ### P4.4 Data portability (indicator 6)
-- [ ] Documented machine-readable exports of non-personal platform data: public projects, assessments (public portions) and tasks as JSON and CSV, with published schemas (JSON Schema generated from Zod).
-- [ ] Owner export of their full project data (private included). Admin full-instance export for migrating to another deployment.
-- [ ] Export tests plus access-control tests.
+- [x] Documented machine-readable exports of non-personal platform data: public projects, assessments (public portions) and tasks as JSON and CSV, with published schemas (JSON Schema generated from Zod).
+- [x] Owner export of their full project data (private included). Admin full-instance export for migrating to another deployment.
+- [x] Export tests plus access-control tests.
 
 ### P4.5 Reliability, load and recovery
 - [ ] Load tests (k6): public explore p95 < 1s, API p95 < 1s, a burst of 500 webhooks in 1 minute, 20 concurrent assessments. Tune worker concurrency and DB pool sizes.
 - [ ] Backups: Postgres PITR or daily backups. **Restore drill** to a fresh environment, measured against the RPO 24h / RTO 8h proposal. Redis is treated as rebuildable (the outbox replays).
 - [ ] Degradation drills: AI provider down (manual paths and stale labels work), GitHub down (manual evidence entry works), email down (retry and backlog visible).
-- [ ] Observability: dashboards and alerts for queue age, failure rate, webhook rejection rate, AI spend vs budget, error rate and DB connection saturation.
-- [ ] Runbooks in `docs/operations/`: deploy, rollback, rotate secrets, replay dead-letter jobs, revoke a compromised GitHub App key, disable AI, restore a backup.
+- [x] Observability: dashboards and alerts for queue age, failure rate, webhook rejection rate, AI spend vs budget, error rate and DB connection saturation.
+- [x] Runbooks in `docs/operations/`: deploy, rollback, rotate secrets, replay dead-letter jobs, revoke a compromised GitHub App key, disable AI, restore a backup.
 
 ### P4.6 Portability and self-hosting
-- [ ] `docs/operations/self-hosting.md`: Docker Compose with standard Postgres, Redis, MinIO and SMTP, an OpenAI-compatible model endpoint (e.g. Ollama), magic-link or OIDC sign-in, and GitHub App setup for your own org.
-- [ ] A **CI job** that boots Compose on a clean runner with no Vercel, AWS, Cloudflare or Anthropic credentials and runs the core e2e journeys against a mock or local model.
-- [ ] Provider adapter contract tests run in CI for each adapter.
+- [x] `docs/operations/self-hosting.md`: Docker Compose with standard Postgres, Redis, MinIO and SMTP, an OpenAI-compatible model endpoint (e.g. Ollama), magic-link or OIDC sign-in, and GitHub App setup for your own org.
+- [x] A **CI job** that boots Compose on a clean runner with no Vercel, AWS, Cloudflare or Anthropic credentials and runs the core e2e journeys against a mock or local model.
+- [x] Provider adapter contract tests run in CI for each adapter.
 
 ### P4.7 Pipeline dogfooding (PRD §12.3)
 - [ ] Register Pipeline itself in a controlled staging environment using this repository. Run eligibility, baseline assessment, task generation, contributor attribution and application preparation end to end.
