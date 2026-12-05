@@ -86,6 +86,7 @@ describe('public discovery (leak tests)', () => {
       'ownerOrg',
       'problem',
       'sdgs',
+      'showcase',
       'slug',
       'summary',
     ]);
@@ -97,8 +98,34 @@ describe('public discovery (leak tests)', () => {
       'maturity',
       'name',
       'sdgs',
+      'showcase',
       'slug',
       'summary',
     ]);
+  });
+});
+
+describe('showcase on public cards', () => {
+  it('cards carry the image count and a wide cover, never storage keys', async () => {
+    const p = await make('show-water', 'APPROVED');
+    const mk = (kind: 'MOBILE' | 'DESKTOP', position: number) =>
+      h.prisma.projectMedia.create({
+        data: {
+          projectId: p.id,
+          key: `projects/k-${position}.webp`,
+          kind,
+          position,
+          width: 10,
+          height: 10,
+          bytes: 1,
+        },
+      });
+    await mk('MOBILE', 0);
+    const wide = await mk('DESKTOP', 1);
+    const svc = createPublicDiscoveryService(h);
+    const card = (await svc.list({ q: 'water' })).items.find((i) => i.slug === 'show-water')!;
+    expect(card.showcase).toEqual({ count: 2, cover: { id: wide.id, kind: 'DESKTOP' } });
+    expect((await svc.getBySlug('show-water')).showcase.count).toBe(2);
+    expect(JSON.stringify(await svc.list({}))).not.toContain('projects/k-');
   });
 });
