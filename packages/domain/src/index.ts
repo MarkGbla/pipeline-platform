@@ -38,3 +38,4 @@ export * from './assessment/checks';
 export * from './assessment/engine';
 export * from './assessment/assessment.service';
 export type * from './ports/assessment-interpreter';
+export * from './discovery/public-discovery.service';
