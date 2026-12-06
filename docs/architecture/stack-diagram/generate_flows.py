@@ -27,18 +27,18 @@ def page(title,kicker,lede,W,H,groups,edges,nodes,legend,extra=''):
 {''.join(nodes)}</div></div>
 <div class="legend">{legend}</div>
 {extra}
-<div class="foot"><span>Pipeline · from IMPLEMENTATION_PLAN.md</span><span>icons: svgl / devicon / Lucide · made with <a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">stack-diagram</a></span></div>
+<div class="foot"><span>Pipeline · from IMPLEMENTATION_PLAN.md and the agent registry</span><span>icons: svgl / devicon / Lucide · made with <a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">stack-diagram</a></span></div>
 </div>
 '''+TAIL
 
 # ---------- 1. user flow (swimlanes) ----------
 c=lambda i:110+140*(i-1)
 T1,T2,T3,T4=110,330,550,770
-W=1480
-lanes=[group('gb',20,T1-60,1440,210,'person','Contributor'),
-       group('gb',20,T2-60,1440,210,'person','Project owner'),
-       group('ga',20,T3-60,1440,210,'sparkles','Pipeline AI · Mastra agents'),
-       group('gb',20,T4-60,1440,210,'scale','Admins &amp; funders')]
+W=1620
+lanes=[group('gb',20,T1-60,1580,210,'person','Contributor'),
+       group('gb',20,T2-60,1580,210,'person','Project owner'),
+       group('ga',20,T3-60,1580,210,'sparkles','Pipeline AI · Mastra agents'),
+       group('gb',20,T4-60,1580,210,'scale','Admins &amp; funders')]
 N=[node(c(7),T1,'search','Pick a task','community matches'),
    node(c(8),T1,'pr','Ship the work','pr or non-code'),
    node(c(9),T1,'badge','Verified record','public portfolio'),
@@ -49,12 +49,15 @@ N=[node(c(7),T1,'search','Pick a task','community matches'),
    node(c(6),T2,'listchecks','Accept tasks','proposed → open'),
    node(c(8),T2,'checkcheck','Accept work','verify contribution'),
    node(c(10),T2,'download','Confirm &amp; export','manual dpga submit'),
+   node(c(11),T2,'search','Ask the assistant','about this project'),
    node(c(4),T3,'shield','Eligibility screen','compliance agent'),
    node(c(5),T3,'gauge','Assessment','9 dpg indicators'),
    node(c(6),T3,'wrench','Task roadmap','engineering agent'),
    node(c(7),T3,'users','Task matching','community agent'),
    node(c(8),T3,'coins','Milestone drafts','funding agent'),
+   node(c(9),T3,'filecheck','Evidence review','funding agent'),
    node(c(10),T3,'filetext','Application draft','application agent'),
+   node(c(11),T3,'route','Project assistant','assistant agent'),
    node(c(4),T4,'gavel','Admission decision','admin · step-up mfa'),
    node(c(8),T4,'handshake','Propose funding','verified funder'),
    node(c(9),T4,'signature','Approve agreement','funder + owner'),
@@ -73,11 +76,14 @@ E=[edge('e',f'M{c(1)+34} {m(T2)} H{c(2)-34}'),
    edge('n',f'M{c(7)+34} {m(T1)} H{c(8)-34}'),
    edge('n',f'M{c(8)} {T1+106} V{T2-6}','review',c(8)+10,T1+132,'start'),
    edge('n',f'M{c(8)+34} {m(T2)} H{c(9)} V{T1+106}','verified',c(8)+70,m(T2)-8),
-   edge('n',f'M{c(8)} {T4-6} V{T3+106}','proposal',c(8)+10,T3+132,'start'),
-   edge('n dash',f'M{c(8)+34} {m(T3)} H{c(9)} V{T4-6}','draft',c(8)+70,m(T3)-8),
+   edge('n',f'M{c(8)} {T4-6} V{T3+106}','proposal',c(8)-10,T3+132,'end'),
+   edge('n dash',f'M{c(8)+24} {T3+106} V{T4-36} H{c(9)} V{T4-6}','draft',c(8)+34,T4-44,'start'),
+   edge('n dash',f'M{c(9)+20} {T3+106} V{T4-50} H{c(10)-20} V{T4-6}','advice',c(9)+30,T3+132,'start'),
    edge('n',f'M{c(9)+34} {m(T4)} H{c(10)-34}'),
    edge('n',f'M{c(10)} {T4-6} V{T3+106}','evidence',c(10)+10,T3+132,'start'),
-   edge('n dash',f'M{c(10)} {T3-6} V{T2+106}','answers',c(10)+10,T2+132,'start')]
+   edge('n dash',f'M{c(10)} {T3-6} V{T2+106}','answers',c(10)+10,T2+132,'start'),
+   edge('n',f'M{c(11)-15} {T2+106} V{T3-6}','ask',c(11)-25,T2+132,'end'),
+   edge('n dash',f'M{c(11)+15} {T3-6} V{T2+106}','answers',c(11)+25,T2+132,'start')]
 leg='<span><span class="sw"></span>admission path</span><span><span class="sw n"></span>hand-off</span><span><span class="sw n dash"></span>ai proposal · a human confirms</span>'
 open('userflow.draft.html','w').write(page('Pipeline: user flow','pipeline / user flow / 2026-12',
   'One project from sign-in to a DPG application. AI agents only propose; owners, admins and funders make every decision.',
@@ -85,20 +91,21 @@ open('userflow.draft.html','w').write(page('Pipeline: user flow','pipeline / use
 
 # ---------- 2. agent communication ----------
 A,B,C=120,360,600
-W=1430
-ag=[610,750,890,1030,1170]
+W=1570
+ag=[610,750,890,1030,1170,1310]
 G=[group('gb',170,A-60,180,210,'vercel','Vercel'),
-   group('ga',520,A-60,740,C+150-(A-60),'mastra','Node worker · Mastra')]
+   group('ga',520,A-60,880,C+150-(A-60),'mastra','Node worker · Mastra')]
 N=[node(100,A,'person','User','owner or maintainer'),
    node(260,A,'nextjs','Next.js','/assistant route'),
    node(430,A,'redis','Redis','bullmq · pub/sub'),
    node(890,A,'route','Orchestrator','assistant router'),
-   node(1340,A,'claude','Claude','model router'),
+   node(1480,A,'claude','Claude','model router'),
    node(ag[0],B,'shield','Compliance','screen · assess'),
    node(ag[1],B,'wrench','Engineering','gap guidance · tasks'),
    node(ag[2],B,'users','Community','match explanations'),
    node(ag[3],B,'coins','Funding','milestones · reviews'),
    node(ag[4],B,'filetext','Application','dpg form answers'),
+   node(ag[5],B,'search','Assistant','project questions'),
    node(430,C,'postgresql','PostgreSQL','records · outbox'),
    node(610,C,'layers','Domain services','business rules'),
    node(890,C,'plug','Agent tools','allowlisted'),
@@ -106,7 +113,7 @@ N=[node(100,A,'person','User','owner or maintainer'),
 E=[edge('e',f'M134 {A+30} H224','ask',179,A+22),
    edge('e',f'M294 {A+30} H394','job',344,A+22),
    edge('e',f'M466 {A+30} H854','assistant request',660,A+22),
-   edge('e',f'M926 {A+30} H1304','llm calls',1240,A+22)]
+   edge('e',f'M926 {A+30} H1444','llm calls',1300,A+22)]
 for x in ag:
     E.append(edge('n',f'M890 {A+106} V330 H{x} V{B-6}' if x!=890 else f'M890 {A+106} V{B-6}'))
 E.append(f'<text class="el" x="900" y="290">routes</text>\n')
@@ -124,7 +131,8 @@ rows=[('project.submitted','Compliance','eligibility screening report'),
       ('assessment.updated','Engineering · Application','gap tasks (PROPOSED) · answer drafts'),
       ('task opened','Community','match explanations'),
       ('funding.proposed · milestone.evidence_submitted','Funding','milestone drafts · evidence review'),
-      ('task.accepted · milestone approved','Application','progressive answers / suggested updates')]
+      ('task.accepted · milestone approved','Application','progressive answers / suggested updates'),
+      ('maintainer question (/assistant)','Assistant','answers citing the assessment and roadmap')]
 tbl='<table class="map"><tr><th>domain event (outbox → bullmq)</th><th>agent</th><th>output, never a decision</th></tr>'+''.join(f'<tr><td>{a}</td><td>{b}</td><td>{d}</td></tr>' for a,b,d in rows)+'</table>'
 open('agents.draft.html','w').write(page('Pipeline: how the agents communicate','pipeline / agents / 2026-12',
   'Agents never touch the database. They act through allowlisted tools that call domain services as an agent actor, and they can only propose.',
