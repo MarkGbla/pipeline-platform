@@ -130,7 +130,8 @@ export function AssistantDock({ projectId }: { projectId: string }) {
           setUnread(false);
         }}
         aria-expanded={open}
-        aria-label={open ? t('close') : t('open')}
+        // Matches the visible text, so voice control ("click Ask the assistant") finds it.
+        aria-label={open ? t('close') : t('fab')}
         whileTap={reduce ? undefined : { scale: 0.96 }}
         className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 size-14 items-center justify-center rounded-full bg-primary font-medium sm:w-auto sm:justify-start sm:gap-2 sm:pr-5 sm:pl-2 text-primary-foreground shadow-[0_12px_32px_-8px_rgb(189_226_91/0.45)] transition-colors outline-none hover:bg-[#cdeb7a] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-6 sm:bottom-6 ${open ? 'hidden sm:flex' : 'flex'}`}
       >

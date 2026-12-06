@@ -1269,7 +1269,6 @@
     "addTask": "Add to roadmap as proposed",
     "added": "Added: view roadmap",
     "fab": "Ask the assistant",
-    "open": "Open the project assistant",
     "close": "Close",
     "subtitle": "Answers from your assessment and roadmap",
     "conversation": "Conversation with the project assistant",
@@ -1754,7 +1753,9 @@
       "items": {
         "1": {
           "done": "Projects pick their SDGs and explain each choice, and the assessment checks that explanation.",
-          "open": ["Pipeline's own SDG mapping isn't written yet. SDG 9 and SDG 17 are the likely goals."]
+          "open": [
+            "Pipeline's own SDG mapping isn't written yet. SDG 9 and SDG 17 are the likely goals."
+          ]
         },
         "2": {
           "done": "All of the code is public on GitHub.",
@@ -1764,7 +1765,9 @@
         },
         "3": {
           "done": "Christex Foundation runs the project, and GOVERNANCE.md names the maintainers and how decisions are made.",
-          "open": ["The legal owner still has to be confirmed."]
+          "open": [
+            "The legal owner still has to be confirmed."
+          ]
         },
         "4": {
           "done": "Every hosted service has a documented open alternative, and the whole stack runs on Docker Compose.",
@@ -1772,11 +1775,17 @@
         },
         "5": {
           "done": "Setup, architecture and operations guides live in the repository.",
-          "open": ["API reference", "User guide", "An automated clean-install test"]
+          "open": [
+            "API reference",
+            "User guide",
+            "An automated clean-install test"
+          ]
         },
         "6": {
           "done": "Public projects, assessments and tasks download as JSON or CSV with published schemas. Owners can export a whole project, and anyone can export their own data.",
-          "open": ["An open-data license for the datasets (CC BY 4.0 is proposed)"]
+          "open": [
+            "An open-data license for the datasets (CC BY 4.0 is proposed)"
+          ]
         },
         "7": {
           "done": "A data inventory, scheduled retention purges, personal data export and account deletion are built in.",
@@ -1787,7 +1796,9 @@
         },
         "8": {
           "done": "Typed code, automated tests, accessibility checks and security scans run on every change.",
-          "open": ["OpenAPI schemas"]
+          "open": [
+            "OpenAPI schemas"
+          ]
         },
         "9": {
           "done": "Secrets are stripped before anything reaches an AI model, people can report abuse and appeal decisions, and public pages never show email addresses.",
