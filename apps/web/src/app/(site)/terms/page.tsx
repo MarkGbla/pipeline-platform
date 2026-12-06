@@ -1,5 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/page-header';
+import { staticMeta } from '@/lib/seo';
+
+export const generateMetadata = () => staticMeta('terms', '/terms');
 
 export default async function TermsPage() {
   const t = await getTranslations('Static.terms');

@@ -2,6 +2,7 @@ import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
 import { DomainError } from '@pipeline/domain';
 import { ArrowUpRight, ChevronRight, GitPullRequest, Sparkles } from 'lucide-react';
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
@@ -23,11 +24,9 @@ const load = cache(async (id: string) => {
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const task = await load((await params).id);
-  return {
-    title: `${task.title} · ${task.project.name} · Pipeline`,
-    description: task.description.slice(0, 160),
-  };
+  const { id } = await params;
+  const task = await load(id);
+  return pageMeta(`/tasks/${id}`, `${task.title} · ${task.project.name}`, task.description.slice(0, 160));
 }
 
 /** One task in full: why it matters, what to change, how it will be checked, and where it lives on GitHub. */

@@ -10,6 +10,9 @@ import { getContainer } from '@/server/container';
 import { contributorsBySlug } from '@/server/contributors';
 import { PipeMosaic } from '@/components/brand/pipe-mosaic';
 import { EmptyState } from '@/components/empty-state';
+import { staticMeta } from '@/lib/seo';
+
+export const generateMetadata = () => staticMeta('explore', '/explore');
 
 const CATEGORIES = ['OPEN_SOFTWARE', 'OPEN_CONTENT', 'OPEN_DATA', 'OPEN_AI_MODEL'] as const;
 const READINESS = {

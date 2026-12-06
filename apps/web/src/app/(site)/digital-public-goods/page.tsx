@@ -1,13 +1,14 @@
 import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
 import { ArrowRight } from 'lucide-react';
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Reveal } from '@/components/motion';
 import { PageHeader } from '@/components/page-header';
 import { buttonVariants } from '@/components/ui/button';
+import { staticMeta } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'What is a digital public good? · Pipeline' };
+export const generateMetadata = () => staticMeta('dpg', '/digital-public-goods');
+
 const shell = 'mx-auto max-w-7xl px-5 sm:px-8';
 const KINDS = ['software', 'data', 'ai', 'content', 'standards'] as const;
 const WHY = ['build', 'access', 'together', 'trust', 'local', 'interop'] as const;

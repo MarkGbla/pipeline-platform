@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { LegalPage } from '@/components/legal-page';
+import { staticMeta } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Cookie policy · Pipeline' };
+export const generateMetadata = () => staticMeta('cookies', '/cookies');
 
 export default async function CookiesPage() {
   const t = await getTranslations('Pages');

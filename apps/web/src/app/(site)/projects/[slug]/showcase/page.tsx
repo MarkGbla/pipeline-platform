@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { getTranslations as metaT } from 'next-intl/server';
+import { pageMeta } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ProjectShowcase } from '@/components/project-showcase';
@@ -9,7 +11,12 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await loadProject((await params).slug);
-  return { title: `Showcase · ${p.name} · Pipeline`, description: p.summary ?? undefined };
+  const t = await metaT('Meta.project');
+  return pageMeta(
+    `/projects/${p.slug}/showcase`,
+    `${t('showcase')} · ${p.name}`,
+    p.summary || t('fallback', { name: p.name }),
+  );
 }
 
 /** Everything a project shows of itself: screens, phone screens, photos and its demo video. */

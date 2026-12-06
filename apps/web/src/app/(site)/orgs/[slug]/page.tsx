@@ -1,6 +1,8 @@
 import { DomainError } from '@pipeline/domain';
 import { ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
+import { getTranslations as metaT } from 'next-intl/server';
+import { pageMeta } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { getContainer } from '@/server/container';
@@ -24,7 +26,8 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const o = await load((await params).slug);
-  return { title: `${o.name} · Pipeline`, description: o.description ?? undefined };
+  const t = await metaT('Meta.org');
+  return pageMeta(`/orgs/${o.slug}`, o.name, o.description || t('fallback', { name: o.name }));
 }
 
 export default async function OrganizationPage({ params }: { params: Promise<{ slug: string }> }) {

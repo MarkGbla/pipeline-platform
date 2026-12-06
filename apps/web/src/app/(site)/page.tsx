@@ -13,6 +13,14 @@ import { HeroAssessment, type HeroRow } from './_landing/hero-assessment';
 import { SmoothScroll } from './_landing/smooth-scroll';
 import { PipelineStages } from './_landing/pipeline-stages';
 import { PipeMosaic } from '@/components/brand/pipe-mosaic';
+import { JsonLd } from '@/components/json-ld';
+import { siteUrl, staticMeta } from '@/lib/seo';
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const m = await staticMeta('home', '/');
+  return { ...m, title: { absolute: String(m.title) } };
+}
 
 // Reads the database on every request (CDN caching is on the public API); never prerendered at build time.
 export const dynamic = 'force-dynamic';
@@ -40,8 +48,22 @@ export default async function Home() {
   const name = (id: string) => CURRENT_STANDARD.indicators.find((i) => i.id === id)?.name ?? id;
   const rows = TOP.map((id) => ({ id, name: name(id), status: EXAMPLE[id] }));
 
+  const base = siteUrl().origin;
   return (
     <main>
+      <JsonLd
+        data={{
+          '@type': 'WebSite',
+          name: 'Pipeline',
+          url: `${base}/`,
+          publisher: { '@type': 'Organization', name: 'Christex Foundation' },
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: `${base}/explore?q={search_term_string}`,
+            'query-input': 'required name=search_term_string',
+          },
+        }}
+      />
       <SmoothScroll />
       {/* Hero: the offer on the left, the mechanism at work on the right. */}
       <section className="relative overflow-hidden border-b border-border">
@@ -65,7 +87,11 @@ export default async function Home() {
             </h1>
             <p className="mt-6 max-w-[52ch] text-lg text-muted-foreground sm:text-xl">{t('lede')}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/workspace/projects/new" className={buttonVariants({ size: 'xl' })}>
+              <Link
+                href="/workspace/projects/new"
+                prefetch={false}
+                className={buttonVariants({ size: 'xl' })}
+              >
                 {t('register')}
                 <ArrowRight aria-hidden className="transition-transform group-hover/button:translate-x-0.5" />
               </Link>
@@ -332,6 +358,7 @@ export default async function Home() {
           <p className="relative mt-5 max-w-[50ch] text-lg text-black/70">{t('closeBody')}</p>
           <Link
             href="/workspace/projects/new"
+            prefetch={false}
             className="group relative mt-9 inline-flex h-12 items-center gap-2 rounded-xl bg-black px-6 font-medium text-white transition-[background-color,transform] hover:bg-[#1a1a1a] active:scale-[0.98]"
           >
             {t('register')}
