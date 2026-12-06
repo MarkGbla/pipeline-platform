@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { Budget, CommitmentActions, ProposeReward } from './forms';
+import { EmptyState } from '@/components/empty-state';
 
 export default async function RewardsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -76,7 +77,7 @@ export default async function RewardsPage({ params }: { params: Promise<{ id: st
         <h3 id="c-h" className="text-lg font-semibold">
           {t('commitments')}
         </h3>
-        {data.commitments.length === 0 && <p className="text-sm text-muted-foreground">{t('none')}</p>}
+        {data.commitments.length === 0 && <EmptyState size="sm" seed={29} title={t('none')} />}
         <ul className="space-y-2">
           {data.commitments.map((c) => (
             <li key={c.id} className="space-y-1 rounded-md border p-3 text-sm">

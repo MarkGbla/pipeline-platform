@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { MarkAllRead, MarkRead } from './actions';
+import { EmptyState } from '@/components/empty-state';
 
 export default async function InboxPage() {
   const actor = await requireUser('/inbox');
@@ -21,7 +22,7 @@ export default async function InboxPage() {
         </span>
       </header>
       {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('empty')}</p>
+        <EmptyState seed={31} title={t('empty')} body={t('emptyBody')} />
       ) : (
         <ul className="divide-y rounded-md border text-sm">
           {items.map((n) => (
