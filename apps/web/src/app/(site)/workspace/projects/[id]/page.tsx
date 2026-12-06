@@ -9,6 +9,7 @@ import { Repositories } from './repositories';
 import { Wizard } from './wizard';
 import { ActivityFeed } from '@/components/activity-feed';
 import { FundingList } from '@/components/funding-list';
+import { ShareLink } from '@/components/share-link';
 
 export default async function ProjectPage({
   params,
@@ -101,11 +102,32 @@ export default async function ProjectPage({
           )}
         </section>
       ) : project.state === 'APPROVED' || project.state === 'SUSPENDED' ? (
-        <Dashboard
-          data={await s.assessment.dashboard(actor, id)}
-          canEdit={canEdit}
-          openIndicator={indicator}
-        />
+        <>
+          {project.state === 'APPROVED' && project.visibility === 'PUBLIC' && (
+            <section
+              aria-labelledby="public-h"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4"
+            >
+              <div className="min-w-0 space-y-0.5">
+                <h2 id="public-h" className="font-medium">
+                  {t('publicTitle')}
+                </h2>
+                <p className="text-sm text-muted-foreground">{t('publicBody')}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <a href={`/projects/${project.slug}`} className="text-sm underline-offset-4 hover:underline">
+                  {t('publicView')}
+                </a>
+                <ShareLink path={`/projects/${project.slug}`} title={project.name} />
+              </div>
+            </section>
+          )}
+          <Dashboard
+            data={await s.assessment.dashboard(actor, id)}
+            canEdit={canEdit}
+            openIndicator={indicator}
+          />
+        </>
       ) : null}
 
       <FundingList rows={funding} />
