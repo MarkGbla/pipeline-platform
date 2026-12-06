@@ -1,4 +1,4 @@
-import { Menu, X } from 'lucide-react';
+import { Inbox, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
@@ -19,35 +19,34 @@ export async function SiteHeader() {
     { href: '/tour', label: t('tour') },
     { href: '/about', label: t('about') },
   ];
-  const badge = unread > 0 && (
-    <span
-      className="ml-1.5 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground"
-      data-num
-    >
-      {unread > 99 ? '99+' : unread}
-      <span className="sr-only"> {t('unread')}</span>
-    </span>
+  const count = unread > 99 ? '99+' : String(unread);
+  const inboxLabel = unread > 0 ? `${t('inbox')}, ${count} ${t('unread')}` : t('inbox');
+  const workspace = (
+    <Link href="/workspace" className={buttonVariants({ size: 'lg' })}>
+      {t('workspace')}
+    </Link>
   );
+  // Wide screens: the inbox is an icon with its unread count; the menu below keeps the word.
   const account = signedIn ? (
     <>
       <Link
         href="/inbox"
-        className="flex items-center rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
+        aria-label={inboxLabel}
+        title={t('inbox')}
+        className="relative mr-2 flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
       >
-        {t('inbox')}
-        {badge}
+        <Inbox aria-hidden className="size-5" />
+        {unread > 0 && (
+          <span
+            aria-hidden
+            className="absolute -top-0.5 -right-0.5 min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] leading-5 font-semibold text-primary-foreground ring-2 ring-black"
+            data-num
+          >
+            {count}
+          </span>
+        )}
       </Link>
-      {actor.platformRoles.length > 0 && (
-        <Link
-          href="/admin"
-          className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
-        >
-          {t('admin')}
-        </Link>
-      )}
-      <Link href="/workspace" className={buttonVariants({ size: 'lg' })}>
-        {t('workspace')}
-      </Link>
+      {workspace}
     </>
   ) : (
     <>
@@ -96,7 +95,29 @@ export async function SiteHeader() {
               </Link>
             ))}
             <hr className="my-1 border-border" />
-            {account}
+            {signedIn ? (
+              <>
+                <Link
+                  href="/inbox"
+                  aria-label={inboxLabel}
+                  className="flex items-center justify-between rounded-md px-3 py-2 text-sm hover:bg-accent"
+                >
+                  {t('inbox')}
+                  {unread > 0 && (
+                    <span
+                      aria-hidden
+                      className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground"
+                      data-num
+                    >
+                      {count}
+                    </span>
+                  )}
+                </Link>
+                {workspace}
+              </>
+            ) : (
+              account
+            )}
           </div>
         </MenuDisclosure>
       </nav>
