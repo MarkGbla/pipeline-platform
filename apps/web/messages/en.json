@@ -351,7 +351,8 @@
     "contributorOpenGithub": "Open GitHub profile",
     "contributorOpenPortfolio": "View portfolio",
     "share": "Share",
-    "shareCopied": "Link copied"
+    "shareCopied": "Link copied",
+    "commentsCount": "{count, plural, one {# comment} other {# comments}}"
   },
   "Static": {
     "privacy": {
@@ -548,7 +549,13 @@
     "repository_locked_in_review": "This repository stays connected while the project is in review. You can disconnect it after the decision.",
     "avatar_size": "That image is too large. The limit is 4 MB.",
     "avatar_not_an_image": "That file is not a PNG, JPEG or WebP image.",
-    "avatar_file_required": "Choose an image to upload."
+    "avatar_file_required": "Choose an image to upload.",
+    "rate_limited_comment": "You’ve posted a lot of comments this hour. Try again later.",
+    "comment_length": "Write between 2 and 2,000 characters.",
+    "comment_looks_like_spam": "This looks like spam (lots of links, capitals or repeated letters). Please rephrase it.",
+    "comment_needs_profile": "Set up your public profile first, so people know who’s talking.",
+    "comment_not_found": "That comment is gone.",
+    "comment_not_yours": "Only the author or the project’s team can remove this comment."
   },
   "Account": {
     "title": "Settings",
@@ -1344,7 +1351,8 @@
     "why": "Reason (shown to the affected person)",
     "target": {
       "PROJECT": "project",
-      "CONTRIBUTOR": "contributor"
+      "CONTRIBUTOR": "contributor",
+      "COMMENT": "comment"
     },
     "reasons": {
       "spam": "Spam",
@@ -1356,21 +1364,24 @@
     },
     "act": {
       "PROJECT": "Suspend project",
-      "CONTRIBUTOR": "Hide profile"
+      "CONTRIBUTOR": "Hide profile",
+      "COMMENT": "Hide comment"
     },
     "dismiss": "Dismiss",
     "reverse": "Reverse",
     "uphold": "Uphold",
     "action": {
       "suspend_project": "Project suspended",
-      "hide_profile": "Profile hidden"
+      "hide_profile": "Profile hidden",
+      "hide_comment": "Comment hidden"
     }
   },
   "Appeal": {
     "title": "Moderation decision",
     "action": {
       "suspend_project": "A moderator suspended your project.",
-      "hide_profile": "A moderator hid your public contributor profile."
+      "hide_profile": "A moderator hid your public contributor profile.",
+      "hide_comment": "A moderator hid a comment you wrote on a project page."
     },
     "reason": "Reason",
     "reversed": "This decision was reversed.",
@@ -2334,5 +2345,32 @@
       "FUNDER": "Funder",
       "OTHER": "Other"
     }
+  },
+  "Discussion": {
+    "title": "Discussion",
+    "count": "{count, plural, one {# comment} other {# comments}}",
+    "intro": "Feedback for the team: what works, what’s missing, or how you’d help. Questions about tasks are welcome too.",
+    "label": "Your comment",
+    "placeholder": "What works well? What’s missing? How would you help?",
+    "hint": "Shown with your public profile name. Be kind and specific.",
+    "left": "# characters left",
+    "post": "Post comment",
+    "posting": "Posting…",
+    "signInText": "Sign in to share feedback with the team.",
+    "signIn": "Sign in to comment",
+    "needsProfile": "Comments show your public profile name, so set up your profile to join in.",
+    "setUpProfile": "Set up profile",
+    "emptyTitle": "No comments yet",
+    "emptyBody": "Be the first to tell the team what you think.",
+    "by": "Comment by {name}",
+    "team": "Project team",
+    "you": "You",
+    "delete": "Delete",
+    "remove": "Remove",
+    "confirmDelete": "Delete your comment?",
+    "confirmRemove": "Remove this comment from the page?",
+    "yesDelete": "Delete",
+    "yesRemove": "Remove",
+    "cancel": "Cancel"
   }
 }
