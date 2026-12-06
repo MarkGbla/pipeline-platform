@@ -51,13 +51,15 @@ export async function SiteHeader() {
     </>
   ) : (
     <>
+      {/* No prefetch for signed-out visitors' sign-in links: they'd load two pages of payload on every visit. */}
       <Link
         href="/signin"
+        prefetch={false}
         className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
       >
         {t('signIn')}
       </Link>
-      <Link href="/workspace/projects/new" className={buttonVariants({ size: 'lg' })}>
+      <Link href="/workspace/projects/new" prefetch={false} className={buttonVariants({ size: 'lg' })}>
         {t('register')}
       </Link>
     </>
