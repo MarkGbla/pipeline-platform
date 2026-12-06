@@ -42,6 +42,7 @@ model User {
   memberships        Membership[]
   projectMemberships ProjectMembership[]
   comments           ProjectComment[]
+  projectUpdates     ProjectUpdate[]
   contributorProfile ContributorProfile?
   matchExplanations  MatchExplanation[]
   platformAdmin      PlatformAdmin?      @relation("AdminUser")
@@ -349,6 +350,7 @@ model Project {
   contributions          Contribution[]
   fundingProposals       FundingProposal[]
   comments               ProjectComment[]
+  updates                ProjectUpdate[]
   rewardCommitments      RewardCommitment[]
   applicationDraft       ApplicationDraft?
   externalApplication    ExternalApplicationStatus?
@@ -1651,6 +1653,23 @@ model ProjectComment {
   removedBy    String?
   project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   author       User      @relation(fields: [authorUserId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+  @@index([authorUserId])
+}
+
+/// A short "what's new" post written by a project's team, shown on its public page below GitHub activity.
+/// The update belongs to the project: if its author's account is deleted, it stays, without an author.
+model ProjectUpdate {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  projectId    String    @db.Uuid
+  authorUserId String?   @db.Uuid
+  title        String
+  body         String
+  createdAt    DateTime  @default(now())
+  removedAt    DateTime?
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author       User?     @relation(fields: [authorUserId], references: [id], onDelete: SetNull)
 
   @@index([projectId, createdAt])
   @@index([authorUserId])

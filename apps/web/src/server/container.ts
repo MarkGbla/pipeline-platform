@@ -27,6 +27,7 @@ import {
   createPublicDiscoveryService,
   createOwnerService,
   createCommentService,
+  createProjectUpdateService,
   createAvatarService,
   createInvitationService,
   createProjectService,
@@ -147,6 +148,7 @@ function build() {
       }),
       publicDiscovery: createPublicDiscoveryService({ uow, clock }),
       comments: createCommentService({ uow, clock }),
+      projectUpdates: createProjectUpdateService({ uow, clock }),
       owners: createOwnerService({ uow, clock, discovery: createPublicDiscoveryService({ uow, clock }) }),
     },
   };

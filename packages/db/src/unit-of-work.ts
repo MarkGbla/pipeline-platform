@@ -21,6 +21,7 @@ import { createNotificationRepository } from './repositories/notification.reposi
 import { createAssistantRepository } from './repositories/assistant.repository';
 import { createModerationRepository } from './repositories/moderation.repository';
 import { createCommentRepository } from './repositories/comment.repository';
+import { createProjectUpdateRepository } from './repositories/project-update.repository';
 import { createActivityRepository } from './repositories/activity.repository';
 import { createOrgVerificationRepository } from './repositories/org-verification.repository';
 import { createFundingRepository } from './repositories/funding.repository';
@@ -62,6 +63,7 @@ export const createRepositories = (db: DbClient) => ({
   assistant: createAssistantRepository(db),
   moderation: createModerationRepository(db),
   comments: createCommentRepository(db),
+  projectUpdates: createProjectUpdateRepository(db),
   activity: createActivityRepository(db),
   orgVerifications: createOrgVerificationRepository(db),
   funding: createFundingRepository(db),
