@@ -9,9 +9,12 @@ import { useAction } from '@/lib/use-action';
 export function RemoveComment({
   id,
   labels,
+  endpoint = '/api/v1/comments',
 }: {
   id: string;
   labels: { remove: string; confirm: string; yes: string; cancel: string };
+  /** Collection the item is deleted from; project updates reuse this control. */
+  endpoint?: string;
 }) {
   const { run, busy, error } = useAction();
   const [asking, setAsking] = useState(false);
@@ -30,7 +33,7 @@ export function RemoveComment({
         type="button"
         disabled={busy}
         className="cursor-pointer font-medium text-destructive hover:underline disabled:opacity-50"
-        onClick={() => run(() => api(`/api/v1/comments/${id}`, { method: 'DELETE' }))}
+        onClick={() => run(() => api(`${endpoint}/${id}`, { method: 'DELETE' }))}
       >
         {labels.yes}
       </button>

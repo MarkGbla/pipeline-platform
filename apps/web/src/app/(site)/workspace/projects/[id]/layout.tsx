@@ -39,6 +39,7 @@ export default async function ProjectLayout({
           ...(approved
             ? [
                 { href: `${base}/showcase`, label: t('showcase') },
+                { href: `${base}/updates`, label: t('updates') },
                 { href: `${base}/rewards`, label: t('rewards') },
               ]
             : []),

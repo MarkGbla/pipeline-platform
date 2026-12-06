@@ -392,6 +392,27 @@
       "closed": "Closed"
     }
   },
+  "Updates": {
+    "title": "Updates from the team",
+    "intro": "News from the people building it, newest first.",
+    "open": "Post an update",
+    "titleLabel": "Title",
+    "titlePlaceholder": "What changed?",
+    "bodyLabel": "Details",
+    "bodyPlaceholder": "A few lines on what you shipped, learned or need next.",
+    "hint": "Everyone can read this on the project page.",
+    "post": "Post update",
+    "posting": "Posting…",
+    "cancel": "Cancel",
+    "emptyTeam": "No updates yet. Post one when you ship something or hit a milestone.",
+    "remove": "Remove",
+    "confirmRemove": "Remove this update?",
+    "yesRemove": "Yes, remove",
+    "manageTitle": "Updates",
+    "manageIntro": "Short posts about what you shipped, learned or need next. They appear on your public project page, newest first, below GitHub activity.",
+    "manageLink": "Manage updates",
+    "notLive": "You can post updates once the project is accepted and public: they appear on its public page."
+  },
   "Static": {
     "privacy": {
       "title": "Privacy",
@@ -593,7 +614,12 @@
     "comment_looks_like_spam": "This looks like spam (lots of links, capitals or repeated letters). Please rephrase it.",
     "comment_needs_profile": "Set up your public profile first, so people know who’s talking.",
     "comment_not_found": "That comment is gone.",
-    "comment_not_yours": "Only the author or the project’s team can remove this comment."
+    "comment_not_yours": "Only the author or the project’s team can remove this comment.",
+    "update_title_length": "Give the update a title of 3 to 120 characters.",
+    "update_body_length": "Write between 2 and 2,000 characters.",
+    "update_not_team": "Only the project’s team can post or remove updates.",
+    "update_not_found": "That update is gone.",
+    "rate_limited_projectUpdate": "This project has posted a lot of updates today. Try again tomorrow."
   },
   "Account": {
     "title": "Settings",
@@ -783,7 +809,8 @@
     "unlinkLocked": "Repositories stay connected while the project is in review, because the reviewer is checking them. You can disconnect after the decision.",
     "publicTitle": "Your project page is public",
     "publicBody": "Share it with funders and contributors. It shows only what’s public; drafts and private evidence stay here.",
-    "publicView": "View public page"
+    "publicView": "View public page",
+    "updates": "Updates"
   },
   "Wizard": {
     "title": "Set up your project",

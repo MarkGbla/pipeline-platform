@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { ActivityFeed } from '@/components/activity-feed';
 import { Discussion } from '@/components/discussion/discussion';
+import { ProjectUpdates } from '@/components/updates/project-updates';
 import { JsonLd } from '@/components/json-ld';
 import { FundingInterest } from '@/components/funding-interest';
 import { currentActor } from '@/server/actor';
@@ -168,6 +169,9 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
               <GitHubActivitySection repo={repo} />
             </Reveal>
           )}
+
+          {/* The team's own updates rank below GitHub activity (PRD v2). Renders nothing while there are none. */}
+          <ProjectUpdates slug={p.slug} className={card} />
 
           {(p.problem || p.intendedUsers) && (
             <Reveal as="section" className={card}>
