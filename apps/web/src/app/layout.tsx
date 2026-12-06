@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Space_Grotesk } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
+import { PipWatcher } from '@/components/brand/pip-watcher';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { pickClientMessages } from '@/i18n/client-namespaces';
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {t('skip')}
           </a>
           {children}
+          <PipWatcher />
         </NextIntlClientProvider>
       </body>
     </html>

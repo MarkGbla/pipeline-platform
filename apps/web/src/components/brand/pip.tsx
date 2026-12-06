@@ -50,32 +50,34 @@ export function Pip({
       <ellipse cx="16.5" cy="34" rx="2" ry="1.25" fill={VIOLET} opacity="0.85" />
       <ellipse cx="31.5" cy="34" rx="2" ry="1.25" fill={VIOLET} opacity="0.85" />
 
-      {/* Eyes */}
-      {mood === 'happy' ? (
-        <g fill="none" stroke={INK} strokeWidth="1.9" strokeLinecap="round">
-          <path d="M17.4 30 Q19.6 26.8 21.8 30" />
-          <path d="M26.2 30 Q28.4 26.8 30.6 30" />
-        </g>
-      ) : (
-        // Two groups: the CSS blink would otherwise replace the "looking up" offset.
-        <g transform={mood === 'thinking' ? 'translate(1 -1.2)' : undefined}>
-          <g
-            className={animate ? 'motion-safe:animate-pip-blink' : undefined}
-            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-          >
-            <circle cx="19.6" cy="29" r="2.3" fill={INK} />
-            <circle cx="28.4" cy="29" r="2.3" fill={INK} />
-            <circle cx="20.4" cy="28.2" r="0.75" fill="#fff" />
-            <circle cx="29.2" cy="28.2" r="0.75" fill="#fff" />
+      {/* Eyes (and brows): the PipWatcher nudges this group toward the pointer. */}
+      <g data-pip-eyes style={{ transition: 'transform 180ms ease-out' }}>
+        {mood === 'happy' ? (
+          <g fill="none" stroke={INK} strokeWidth="1.9" strokeLinecap="round">
+            <path d="M17.4 30 Q19.6 26.8 21.8 30" />
+            <path d="M26.2 30 Q28.4 26.8 30.6 30" />
           </g>
-        </g>
-      )}
-      {mood === 'concerned' && (
-        <g stroke={INK} strokeWidth="1.5" strokeLinecap="round">
-          <path d="M17 26.2 L21.6 24.9" />
-          <path d="M31 26.2 L26.4 24.9" />
-        </g>
-      )}
+        ) : (
+          // Two groups: the CSS blink would otherwise replace the "looking up" offset.
+          <g transform={mood === 'thinking' ? 'translate(1 -1.2)' : undefined}>
+            <g
+              className={animate ? 'motion-safe:animate-pip-blink' : undefined}
+              style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+            >
+              <circle cx="19.6" cy="29" r="2.3" fill={INK} />
+              <circle cx="28.4" cy="29" r="2.3" fill={INK} />
+              <circle cx="20.4" cy="28.2" r="0.75" fill="#fff" />
+              <circle cx="29.2" cy="28.2" r="0.75" fill="#fff" />
+            </g>
+          </g>
+        )}
+        {mood === 'concerned' && (
+          <g stroke={INK} strokeWidth="1.5" strokeLinecap="round">
+            <path d="M17 26.2 L21.6 24.9" />
+            <path d="M31 26.2 L26.4 24.9" />
+          </g>
+        )}
+      </g>
 
       {/* Mouth */}
       {mood === 'idle' && (
