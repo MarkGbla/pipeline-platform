@@ -54,6 +54,7 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     `/projects/${fx.slug}`,
     '/unsubscribe?token=bad',
     '/contributors/e2e-owner',
+    '/orgs/e2e-fund',
     '/org-verification/confirm?r=bad',
   ],
   owner: [
@@ -88,6 +89,7 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     '/admin/recognition',
     '/admin/verifications',
     '/admin/privacy',
+    '/admin/owners',
   ],
 };
 

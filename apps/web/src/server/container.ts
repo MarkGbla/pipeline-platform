@@ -25,6 +25,8 @@ import {
   createPrivacyService,
   createExportService,
   createPublicDiscoveryService,
+  createOwnerService,
+  createAvatarService,
   createInvitationService,
   createProjectService,
   createProjectMediaService,
@@ -118,7 +120,12 @@ function build() {
       applicationPopulation: createApplicationPopulationService({ uow, clock, application }),
       externalApplication: createExternalApplicationService({ uow, clock, application }),
       rateLimits: createRateLimitService({ uow, clock }),
-      privacy: createPrivacyService({ uow, clock }),
+      privacy: createPrivacyService({
+        uow,
+        clock,
+        avatars: createAvatarService({ uow, storage, images: createSharpImageNormalizer() }),
+      }),
+      avatars: createAvatarService({ uow, storage, images: createSharpImageNormalizer() }),
       exports: createExportService({ uow, clock, appUrl }),
       invitations: createInvitationService({ uow, tokens, organizations, projects }),
       github,
@@ -138,6 +145,7 @@ function build() {
         signer: createSigner(process.env.AUTH_SECRET ?? 'dev-only-insecure-signer-secret'),
       }),
       publicDiscovery: createPublicDiscoveryService({ uow }),
+      owners: createOwnerService({ uow, clock, discovery: createPublicDiscoveryService({ uow }) }),
     },
   };
 }

@@ -255,7 +255,6 @@
     "about": "About",
     "workspace": "Workspace",
     "admin": "Admin",
-    "account": "Account",
     "signIn": "Sign in",
     "skip": "Skip to content",
     "tasks": "Tasks",
@@ -305,7 +304,7 @@
     "next": "Next",
     "pageOf": "Page {page} of {pages}",
     "acceptedLabel": "Accepted into Pipeline",
-    "by": "By {org}",
+    "by": "By <link>{org}</link>",
     "readinessTitle": "Readiness",
     "assessedOn": "Assessed {date} against DPG Standard {version}",
     "registryTitle": "DPG Registry status",
@@ -350,7 +349,9 @@
     "contributorWork": "Contributions",
     "contributorLast": "Last one",
     "contributorOpenGithub": "Open GitHub profile",
-    "contributorOpenPortfolio": "View portfolio"
+    "contributorOpenPortfolio": "View portfolio",
+    "share": "Share",
+    "shareCopied": "Link copied"
   },
   "Static": {
     "privacy": {
@@ -544,18 +545,16 @@
     "project_archived_by_admin": "The Pipeline team archived this project, so only they can restore it.",
     "project_not_deletable": "Only a draft that was never submitted or attested can be deleted. Archive it instead.",
     "project_state_changed": "This project changed in the meantime. Reload the page and try again.",
-    "repository_locked_in_review": "This repository stays connected while the project is in review. You can disconnect it after the decision."
+    "repository_locked_in_review": "This repository stays connected while the project is in review. You can disconnect it after the decision.",
+    "avatar_size": "That image is too large. The limit is 4 MB.",
+    "avatar_not_an_image": "That file is not a PNG, JPEG or WebP image.",
+    "avatar_file_required": "Choose an image to upload."
   },
   "Account": {
-    "title": "Account",
+    "title": "Settings",
     "signOut": "Sign out",
-    "profile": "Profile",
-    "displayName": "Display name",
-    "bio": "Bio",
+    "profile": "Account details",
     "timezone": "Time zone",
-    "visibility": "Public profile",
-    "showName": "Show my name",
-    "showBio": "Show my bio",
     "save": "Save",
     "saved": "Saved",
     "linked": "Sign-in methods",
@@ -599,7 +598,8 @@
       "IN_PROGRESS": "In progress",
       "COMPLETED": "Done",
       "REJECTED": "Declined"
-    }
+    },
+    "publicMoved": "Your name, bio and photo are on your <link>public profile</link> now."
   },
   "Workspace": {
     "projects": "Your projects",
@@ -624,7 +624,7 @@
     "owner": "Owner",
     "ownerMe": "Me",
     "createDraft": "Create draft",
-    "profile": "Contributor profile",
+    "profile": "Public profile",
     "nav": "Workspace",
     "overview": "Overview",
     "title": "Your workspace",
@@ -641,7 +641,16 @@
       "review": "Submit for review"
     },
     "noProjectsTitle": "No projects yet",
-    "noProjectsBody": "Register an open-source project and we’ll review it, then assess it against the Digital Public Goods Standard."
+    "noProjectsBody": "Register an open-source project and we’ll review it, then assess it against the Digital Public Goods Standard.",
+    "shareCreateTitle": "{count, plural, one {Your project is live. Give it a profile you can share} other {Your # projects are live. Give them a profile you can share}}",
+    "shareCreateBody": "A public Pipeline profile is one link that shows the projects you run. You pick what it shows, and your email never appears.",
+    "shareCreateAction": "Set up profile",
+    "shareProjectsTitle": "{count, plural, one {Your profile doesn’t show your live project yet} other {Your profile doesn’t show your # live projects yet}}",
+    "shareProjectsBody": "Tick “Projects I own” on your profile, then share one link with funders and contributors.",
+    "shareProjectsAction": "Finish profile",
+    "accountGroup": "Account",
+    "settings": "Settings",
+    "notifications": "Notifications"
   },
   "Project": {
     "changesRequested": "A reviewer asked for changes",
@@ -726,7 +735,10 @@
     "unlinkConfirm": "Disconnect repository",
     "unlinking": "Disconnecting…",
     "reconnectGitHub": "Reconnect GitHub",
-    "unlinkLocked": "Repositories stay connected while the project is in review, because the reviewer is checking them. You can disconnect after the decision."
+    "unlinkLocked": "Repositories stay connected while the project is in review, because the reviewer is checking them. You can disconnect after the decision.",
+    "publicTitle": "Your project page is public",
+    "publicBody": "Share it with funders and contributors. It shows only what’s public; drafts and private evidence stay here.",
+    "publicView": "View public page"
   },
   "Wizard": {
     "title": "Set up your project",
@@ -1131,20 +1143,29 @@
       "RESEARCH": "Research",
       "COMMUNITY": "Community",
       "OTHER": "Other"
-    }
+    },
+    "eyebrow": "Pipeline profile",
+    "share": "Share profile",
+    "about": "Skills, topics and goals",
+    "sdg": "SDG {n}",
+    "projects": "Projects I run",
+    "noProjects": "No accepted projects yet.",
+    "statProjects": "Projects",
+    "statContributions": "Verified contributions",
+    "bio": "About"
   },
   "Profile": {
-    "title": "Contributor profile",
-    "help": "Your contributor profile is private until you choose fields to publish. Your email is never shown.",
-    "viewPublic": "View public page",
-    "profile": "Profile",
+    "title": "Public profile",
+    "help": "This is your public page on Pipeline. Nothing shows until you tick it, and your email never appears.",
+    "viewPublic": "View public profile",
+    "profile": "About you",
     "handle": "Handle",
     "handleHelp": "3–30 lowercase letters, numbers or dashes. Your public page is /contributors/your-handle.",
     "headline": "Headline",
     "skills": "Skills",
-    "interests": "Interests",
-    "interestsHelp": "Comma-separated, e.g. health, maps, accessibility",
-    "sdgInterests": "SDG interests",
+    "interests": "Topics you care about",
+    "interestsHelp": "In your own words, comma-separated, e.g. health, maps, accessibility. Helps match you to tasks.",
+    "sdgInterests": "Sustainable Development Goals you care about",
     "experience": "Experience",
     "levels": {
       "NEW": "New to open source",
@@ -1160,12 +1181,13 @@
     "publicTitle": "What to show publicly",
     "publicHelp": "Only ticked fields appear on your public page.",
     "fields": {
-      "name": "Display name",
       "headline": "Headline",
       "skills": "Skills",
-      "interests": "Interests",
-      "sdgInterests": "SDG interests",
-      "portfolioLinks": "Portfolio links"
+      "interests": "Topics",
+      "sdgInterests": "Sustainable Development Goals",
+      "portfolioLinks": "Portfolio links",
+      "projects": "Projects I own",
+      "about": "About"
     },
     "publicAttribution": "Show my verified contributions publicly",
     "save": "Save profile",
@@ -1205,7 +1227,18 @@
     "appeal": "Appeal",
     "appealReason": "Why should this be restored?",
     "correctionReason": "What is wrong? (this asks to hide it from your public page)",
-    "requestHide": "Send request"
+    "requestHide": "Send request",
+    "shareHelp": "Share your public profile. It shows only the fields you publish, and projects only if you tick \"Projects I own\".",
+    "sdgInterestsHelp": "The 17 UN goals projects on Pipeline work toward. Pick as many as you like; we use them to suggest projects.",
+    "photo": "Profile photo",
+    "photoUpload": "Upload photo",
+    "photoChange": "Change photo",
+    "photoRemove": "Remove",
+    "photoHelp": "Shown on your public profile and next to your contributions. PNG, JPEG or WebP; we strip location and camera details.",
+    "photoPip": "No photo yet, so Pip stands in for you. Upload one to show your own face: PNG, JPEG or WebP, and we strip location and camera details.",
+    "name": "Name",
+    "about": "About",
+    "showOnPage": "Show on my public page"
   },
   "Inbox": {
     "title": "Inbox ({n} unread)",
@@ -1241,7 +1274,8 @@
       "moderation_action": "Moderation decisions about my content",
       "security_event": "Sign-ins, signed-out sessions and role changes",
       "org_verification": "Organization verification decisions",
-      "funding_update": "Funding proposals and agreements"
+      "funding_update": "Funding proposals and agreements",
+      "profile_share": "Reminders to set up and share my profile"
     },
     "suppressed": "Emails to your address stopped because of a {reason}. Check the address on your account, then turn email back on.",
     "resume": "Turn email back on"
@@ -2078,7 +2112,8 @@
       "ADMIN": "Admin",
       "MODERATOR": "Moderator"
     },
-    "agents": "AI agents"
+    "agents": "AI agents",
+    "owners": "Owners"
   },
   "AdminHome": {
     "title": "Overview",
@@ -2179,7 +2214,23 @@
     "auditLede": "Every decision and change, newest first. Filter by action, target or person.",
     "auditEmpty": "No entries match these filters.",
     "back": "Project reviews",
-    "decisions": "Decisions"
+    "decisions": "Decisions",
+    "ownersLede": "Everyone who owns a project, person or organization, with every project in any state. Emails are personal data: look them up only to support or moderate.",
+    "ownersEmpty": "No owners match.",
+    "ownersSearch": "Search owners, emails or projects",
+    "ownersCols": {
+      "owner": "Owner",
+      "projects": "Projects",
+      "live": "Live",
+      "review": "In review",
+      "draft": "Draft",
+      "other": "Closed"
+    },
+    "ownersPerson": "Person",
+    "ownersOrg": "Organization",
+    "ownersVerified": "Verified",
+    "ownersNoProfile": "No public profile",
+    "ownersCount": "{count, plural, one {# owner} other {# owners}}"
   },
   "AdminAgents": {
     "lede": "Every call Pipeline makes to an AI model: which agent ran, for which project, how long it took and whether it worked. Agents only advise; people decide.",
@@ -2266,5 +2317,22 @@
     "body": "The link might be old, or the page may have moved. Pip checked the pipes and came up empty.",
     "home": "Go to the home page",
     "explore": "Explore projects"
+  },
+  "Org": {
+    "eyebrow": "Organization",
+    "verified": "Verified organization",
+    "share": "Share page",
+    "projects": "Projects",
+    "statProjects": "Public projects",
+    "noProjects": "No public projects yet",
+    "noProjectsBody": "Projects show here once Pipeline accepts them.",
+    "types": {
+      "NGO": "NGO",
+      "GOVERNMENT": "Government",
+      "COMPANY": "Company",
+      "ACADEMIC": "Academic",
+      "FUNDER": "Funder",
+      "OTHER": "Other"
+    }
   }
 }

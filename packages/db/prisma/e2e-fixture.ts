@@ -52,7 +52,7 @@ await prisma.contributorProfile.upsert({
     skills: ['typescript'],
     sdgInterests: [6],
     experience: 'SOME',
-    publicFields: ['name', 'headline', 'skills', 'sdgInterests'],
+    publicFields: ['name', 'headline', 'skills', 'sdgInterests', 'projects'],
   },
   update: {},
 });
