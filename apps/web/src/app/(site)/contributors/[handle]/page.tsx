@@ -1,5 +1,7 @@
 import { ANONYMOUS, DomainError } from '@pipeline/domain';
 import type { Metadata } from 'next';
+import { getTranslations as metaT } from 'next-intl/server';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
@@ -33,7 +35,9 @@ export async function generateMetadata({
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
   const { p } = await load((await params).handle);
-  return { title: `${p.name ?? p.handle} · Pipeline profile`, description: p.headline ?? undefined };
+  const t = await metaT('Meta.contributor');
+  const name = p.name ?? `@${p.handle}`;
+  return pageMeta(`/contributors/${p.handle}`, name, p.headline || t('fallback', { name }));
 }
 
 export default async function ContributorPage({ params }: { params: Promise<{ handle: string }> }) {

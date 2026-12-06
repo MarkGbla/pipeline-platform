@@ -7,6 +7,9 @@ import { Wordmark } from '@/components/brand/wordmark';
 import { Button } from '@/components/ui/button';
 import { currentActor } from '@/server/actor';
 import { signIn, signOut } from '@/server/auth';
+import { PRIVATE } from '@/lib/seo';
+
+export const metadata = PRIVATE;
 
 export const dynamic = 'force-dynamic';
 

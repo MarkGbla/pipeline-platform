@@ -144,4 +144,16 @@ describe('owners', () => {
     await notifications.projectDecision(shown.id, PROJECT_APPROVED, {}, 'k3');
     expect(await shared(maker.userId)).toEqual([]);
   });
+
+  it('lists only pages the public can open in the sitemap', async () => {
+    const paths = Object.values(await svc().sitemap())
+      .flat()
+      .map((e) => e.path);
+    expect(paths).toEqual(
+      expect.arrayContaining(['/projects/ama-live', '/contributors/ama', '/orgs/water-co']),
+    );
+    // A draft, a profile that publishes nothing, and an unverified org with no public project stay out.
+    for (const hidden of ['/projects/ama-draft', '/contributors/quiet', '/orgs/ghost'])
+      expect(paths).not.toContain(hidden);
+  });
 });

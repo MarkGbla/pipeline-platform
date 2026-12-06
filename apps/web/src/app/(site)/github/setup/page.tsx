@@ -2,6 +2,9 @@ import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
 import { GitHubSetup } from './setup';
+import { PRIVATE } from '@/lib/seo';
+
+export const metadata = PRIVATE;
 
 export const dynamic = 'force-dynamic';
 

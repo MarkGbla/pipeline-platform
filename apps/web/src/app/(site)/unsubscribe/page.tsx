@@ -1,5 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { getContainer } from '@/server/container';
+import { PRIVATE } from '@/lib/seo';
+
+export const metadata = PRIVATE;
 
 export const dynamic = 'force-dynamic';
 

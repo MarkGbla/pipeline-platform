@@ -1,12 +1,13 @@
 import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
 import { ArrowUpRight, CircleCheck, CircleDashed } from 'lucide-react';
-import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Reveal } from '@/components/motion';
 import { PageHeader } from '@/components/page-header';
 import { REPO } from '@/components/site-footer';
+import { staticMeta } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Pipeline against the DPG Standard · Pipeline' };
+export const generateMetadata = () => staticMeta('compliance', '/compliance');
+
 const TOP = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 
 /** Pipeline's own register (docs/compliance), summarised. Update the copy in Pages.compliance with the register. */

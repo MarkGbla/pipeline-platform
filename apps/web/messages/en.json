@@ -2372,5 +2372,80 @@
     "yesDelete": "Delete",
     "yesRemove": "Remove",
     "cancel": "Cancel"
+  },
+  "Meta": {
+    "siteName": "Pipeline",
+    "home": {
+      "title": "Pipeline: get your open-source project ready to be a digital public good",
+      "description": "Check your repository against the nine indicators of the Digital Public Goods Standard, see what’s missing in plain words, and find people to fix it."
+    },
+    "explore": {
+      "title": "Explore projects",
+      "description": "Open-source projects accepted into Pipeline and how ready each one is for the DPG Standard. Filter by goal, type or readiness."
+    },
+    "tasks": {
+      "title": "Open tasks",
+      "description": "Small, specific jobs on open-source projects working toward the DPG Standard. Each task is tied to a real gap, and merged work is credited to you."
+    },
+    "tour": {
+      "title": "Product tour",
+      "description": "Real Pipeline screens with demo data. See what project owners, contributors, funders and reviewers get before you sign up."
+    },
+    "about": {
+      "title": "About",
+      "description": "Pipeline helps open-source projects get ready for the Digital Public Goods Registry and connects them with contributors and funders who can help."
+    },
+    "dpg": {
+      "title": "What is a digital public good?",
+      "description": "What makes software a digital public good, and what each of the nine indicators in the DPG Standard asks for."
+    },
+    "compliance": {
+      "title": "Pipeline against the DPG Standard",
+      "description": "Pipeline aims to meet the DPG Standard itself. Here’s where it stands on each of the nine indicators, with evidence. Not a certification."
+    },
+    "guidelines": {
+      "title": "Community guidelines",
+      "description": "Be respectful and describe your work truthfully. Spam, harassment and false claims of DPG recognition aren’t allowed."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "description": "What Pipeline collects when you sign in and register a project, what it never reads, and how to see your sessions or delete your account."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "By registering a project, you confirm you can represent it and that what you submit is accurate. Assessments are advice, not a guarantee."
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "description": "Pipeline sets only the cookies it needs to sign you in and keep forms safe. No analytics, advertising or tracking cookies."
+    },
+    "dpa": {
+      "title": "Data processing",
+      "description": "Who handles personal data for Pipeline, what each service receives, and how it’s protected."
+    },
+    "signin": {
+      "title": "Sign in"
+    },
+    "project": {
+      "fallback": "{name} on Pipeline: readiness against the DPG Standard, open tasks and recent activity.",
+      "showcase": "Showcase"
+    },
+    "contributor": {
+      "fallback": "{name}’s public profile on Pipeline: skills, projects and verified contributions."
+    },
+    "org": {
+      "fallback": "{name} on Pipeline: the open-source projects it runs and how ready each one is for the DPG Standard."
+    },
+    "og": {
+      "headline": "Get your open-source project ready to be a digital public good",
+      "sub": "Checked against all nine DPG indicators",
+      "readiness": "{met} of 9 indicators met",
+      "notAssessed": "Not assessed yet"
+    },
+    "private": {
+      "workspace": "Workspace",
+      "settings": "Settings",
+      "inbox": "Inbox"
+    }
   }
 }

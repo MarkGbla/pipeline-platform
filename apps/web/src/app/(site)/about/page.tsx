@@ -1,13 +1,14 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Reveal } from '@/components/motion';
 import { PageHeader } from '@/components/page-header';
 import { Partners } from '@/components/partners';
 import { REPO } from '@/components/site-footer';
+import { staticMeta } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'About · Pipeline' };
+export const generateMetadata = () => staticMeta('about', '/about');
+
 const shell = 'mx-auto max-w-7xl px-5 sm:px-8';
 const ROLES = ['owners', 'contributors', 'funders'] as const;
 const DOCS = [

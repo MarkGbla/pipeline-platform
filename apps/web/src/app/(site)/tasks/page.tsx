@@ -1,7 +1,6 @@
 import { OpenTasksQuery } from '@pipeline/contracts';
 import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
 import { ANONYMOUS } from '@pipeline/domain';
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
@@ -12,9 +11,11 @@ import { Button } from '@/components/ui/button';
 import { RequestTask } from './request';
 import { PipeMosaic } from '@/components/brand/pipe-mosaic';
 import { EmptyState } from '@/components/empty-state';
+import { staticMeta } from '@/lib/seo';
+
+export const generateMetadata = () => staticMeta('tasks', '/tasks');
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Open tasks · Pipeline' };
 
 type Card = Awaited<ReturnType<ReturnType<typeof getContainer>['services']['discovery']['list']>>[number];
 

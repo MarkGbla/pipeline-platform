@@ -7,6 +7,10 @@ import { Wordmark } from '@/components/brand/wordmark';
 import { Button } from '@/components/ui/button';
 import { currentActor } from '@/server/actor';
 import { signIn } from '@/server/auth';
+import { PRIVATE, staticMeta } from '@/lib/seo';
+
+// Sign-in has a name in the tab but stays out of search results.
+export const generateMetadata = async () => ({ ...(await staticMeta('signin', '/signin')), ...PRIVATE });
 
 export const dynamic = 'force-dynamic';
 

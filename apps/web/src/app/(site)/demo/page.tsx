@@ -2,6 +2,9 @@ import { auth } from '@/server/auth';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { SummaryDemo } from './summary-demo';
+import { PRIVATE } from '@/lib/seo';
+
+export const metadata = PRIVATE;
 
 export const dynamic = 'force-dynamic';
 

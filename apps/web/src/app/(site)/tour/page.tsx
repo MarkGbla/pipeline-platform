@@ -1,10 +1,10 @@
-import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/page-header';
 import { Gallery } from './gallery';
 import { ROLES, SHOTS } from './shots';
+import { staticMeta } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Product tour · Pipeline' };
+export const generateMetadata = () => staticMeta('tour', '/tour');
 
 export default async function TourPage() {
   const t = await getTranslations('Pages.tour');

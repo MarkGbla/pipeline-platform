@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { LegalPage } from '@/components/legal-page';
+import { staticMeta } from '@/lib/seo';
 
-export const metadata: Metadata = { title: 'Data processing · Pipeline' };
+export const generateMetadata = () => staticMeta('dpa', '/dpa');
 
 /** Mirrors docs/compliance/privacy/processing-register.md; update both together. */
 export default async function DpaPage() {
