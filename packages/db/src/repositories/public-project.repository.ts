@@ -28,6 +28,17 @@ const publicCard = {
   assessmentRuns: { ...currentRun, select: { readiness: true, metCount: true, completedAt: true } },
   // Showcase ids and kinds only (images are served by id); never the storage key. At most 12 per project.
   media: { select: { id: true, kind: true }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] },
+  // Discussion size for cards (Explore shows the count, never the conversation).
+  _count: {
+    select: {
+      comments: {
+        where: {
+          removedAt: null,
+          author: { status: 'ACTIVE', contributorProfile: { is: { hiddenAt: null } } },
+        },
+      },
+    },
+  },
 } satisfies Prisma.ProjectSelect;
 
 const publicProfile = {

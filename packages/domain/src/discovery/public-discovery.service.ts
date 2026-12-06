@@ -51,8 +51,9 @@ export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'r
         page,
         pageSize: PUBLIC_PAGE_SIZE,
         total,
-        items: items.map(({ assessmentRuns, sdgs, media, ...p }) => ({
+        items: items.map(({ assessmentRuns, sdgs, media, _count, ...p }) => ({
           ...p,
+          comments: _count.comments,
           sdgs: sdgs.map((s) => ({ id: s.sdgId, code: s.sdg.code, title: s.sdg.title })),
           assessment: assessmentOf(assessmentRuns),
           showcase: showcaseOf(media),
@@ -63,7 +64,8 @@ export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'r
     async getBySlug(slug: string) {
       const p = await uow.read.publicProjects.findBySlug(slug);
       if (!p) throw new NotFoundError('project.not_found');
-      const { assessmentRuns, sdgs, media, ...rest } = p;
+      const { assessmentRuns, sdgs, media, _count, ...rest } = p;
+      void _count;
       const run = assessmentRuns[0];
       return {
         ...rest,

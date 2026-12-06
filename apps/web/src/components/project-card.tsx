@@ -1,4 +1,4 @@
-import { ArrowUpRight, Images } from 'lucide-react';
+import { ArrowUpRight, Images, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Pip } from './brand/pip';
@@ -21,6 +21,8 @@ type Card = {
   sdgs: { id: number; code: string; title: string }[];
   assessment: { readiness: number; metCount: number } | null;
   showcase?: { count: number; cover: { id: string; kind: string } | null };
+  /** Discussion size; the conversation itself lives on the project page. */
+  comments?: number;
 };
 
 /** A compact, non-interactive avatar row: the whole card is already the link. */
@@ -115,11 +117,21 @@ export function ProjectCard({ p, contributors }: { p: Card; contributors?: Contr
         </ul>
       )}
       <div className="mt-auto space-y-4 pt-6">
-        {contributors && total > 0 && (
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Faces {...contributors} />
-            {t('contributorsCount', { count: total })}
-          </p>
+        {((contributors && total > 0) || !!p.comments) && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-muted-foreground">
+            {contributors && total > 0 && (
+              <p className="flex items-center gap-2">
+                <Faces {...contributors} />
+                {t('contributorsCount', { count: total })}
+              </p>
+            )}
+            {!!p.comments && (
+              <p className="ml-auto flex items-center gap-1.5 tabular-nums">
+                <MessageSquare aria-hidden className="size-3.5" />
+                {t('commentsCount', { count: p.comments })}
+              </p>
+            )}
+          </div>
         )}
         {p.assessment ? (
           <Readiness compact {...p.assessment} />
