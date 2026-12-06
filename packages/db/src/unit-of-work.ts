@@ -8,6 +8,7 @@ import { createAgentRunRepository } from './repositories/agent-run.repository';
 import { createGitHubRepository } from './repositories/github.repository';
 import { createAssessmentRepository } from './repositories/assessment.repository';
 import { createPublicProjectRepository } from './repositories/public-project.repository';
+import { createOwnerRepository } from './repositories/owner.repository';
 import { createInvitationRepository } from './repositories/invitation.repository';
 import { createOrganizationRepository } from './repositories/organization.repository';
 import { createAuditRepository } from './repositories/audit.repository';
@@ -52,6 +53,7 @@ export const createRepositories = (db: DbClient) => ({
   github: createGitHubRepository(db),
   assessment: createAssessmentRepository(db),
   publicProjects: createPublicProjectRepository(db),
+  owners: createOwnerRepository(db),
   tasks: createTaskRepository(db),
   contributors: createContributorRepository(db),
   rateLimits: createRateLimitRepository(db),

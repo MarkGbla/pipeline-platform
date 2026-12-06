@@ -27,6 +27,7 @@ export const NOTIFICATION_TYPES = {
   'contribution.verified': { email: 'IMMEDIATE', essential: false },
   'org.verification': { email: 'IMMEDIATE', essential: false },
   'funding.update': { email: 'IMMEDIATE', essential: false },
+  'profile.share': { email: 'IMMEDIATE', essential: false },
   'moderation.action': { email: 'IMMEDIATE', essential: true },
   'security.event': { email: 'IMMEDIATE', essential: true },
 } as const satisfies Record<string, { email: Frequency; essential: boolean }>;
@@ -100,6 +101,11 @@ const EMAIL_COPY: Record<
   'funding.update': {
     action: 'Review the agreement',
     reason: 'You’re getting this because you’re part of this funding agreement.',
+  },
+  'profile.share': {
+    action: 'Set up your profile',
+    reason: 'You’re getting this once, because a project you own was just accepted into Pipeline.',
+    mood: () => 'happy',
   },
   'moderation.action': { action: 'See the details', reason: MODERATION },
   'security.event': { action: 'Review your sessions', reason: SECURITY },
@@ -264,13 +270,30 @@ export function createNotificationService({
       const { project, ids } = await maintainers(projectId);
       const text = project && decisionText(event, project.name, payload);
       if (!project || !text) return { created: 0 };
-      return notify({
+      const decision = await notify({
         type: 'project.decision',
         userIds: ids,
         ...text,
         link: `/workspace/projects/${projectId}`,
         key,
       });
+      if (event !== PROJECT_APPROVED || !project.ownerUserId) return decision;
+      // Accepted: the moment an owner has something to show. Nudge once if their profile can't show it yet.
+      const owner = await uow.read.owners.person(project.ownerUserId);
+      const profile = owner?.contributorProfile;
+      if (!owner || (profile && !profile.hiddenAt && profile.publicFields.includes('projects')))
+        return decision;
+      const nudge = await notify({
+        type: 'profile.share',
+        userIds: [project.ownerUserId],
+        title: `Share ${project.name} from your Pipeline profile`,
+        body: profile
+          ? 'Your public profile doesn’t list your projects yet. Tick “Projects I own”, then share one link that shows everything you run on Pipeline.'
+          : 'Set up a public profile to get one link that shows the projects you run on Pipeline. You choose what it shows, and your email never appears.',
+        link: '/workspace/profile',
+        key: `profile.share:${project.ownerUserId}:${projectId}`,
+      });
+      return { created: decision.created + nudge.created };
     },
 
     /** Domain events → notifications (worker). Keys are derived from the event so retries never duplicate. */

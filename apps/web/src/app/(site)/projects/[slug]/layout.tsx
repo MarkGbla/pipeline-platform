@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { AvatarStack } from '@/components/avatar-stack';
 import { NavLinks } from '@/components/nav-links';
+import { ShareLink } from '@/components/share-link';
 import { SdgTile } from '@/components/sdg-tile';
 import { buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
@@ -17,13 +18,16 @@ export default async function ProjectLayout({
   children: React.ReactNode;
 }) {
   const { slug } = await params;
-  const [p, showcase, contributors] = await Promise.all([
+  const [p, showcase, contributors, owner] = await Promise.all([
     loadProject(slug),
     loadShowcase(slug),
     // A missing or unpublished project must still 404 through loadProject, not fail here first.
     getContainer()
       .services.activity.publicContributors(slug)
       .catch(() => ({ people: [], others: 0 })),
+    getContainer()
+      .services.owners.ofProject(slug)
+      .catch(() => null),
   ]);
   const t = await getTranslations('Public');
   const links = Object.entries((p.links ?? {}) as Record<string, string>).filter(([, v]) =>
@@ -53,7 +57,20 @@ export default async function ProjectLayout({
               {p.summary && <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">{p.summary}</p>}
               <p className="mt-4 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
                 {[
-                  p.ownerOrg && t('by', { org: p.ownerOrg.name }),
+                  owner &&
+                    t.rich('by', {
+                      org: owner.kind === 'org' ? owner.name : (owner.name ?? `@${owner.handle}`),
+                      link: (chunks) => (
+                        <Link
+                          href={
+                            owner.kind === 'org' ? `/orgs/${owner.slug}` : `/contributors/${owner.handle}`
+                          }
+                          className="text-foreground underline-offset-4 hover:text-primary hover:underline"
+                        >
+                          {chunks}
+                        </Link>
+                      ),
+                    }),
                   p.category && t(`categories.${p.category}`),
                   p.license,
                 ]
@@ -86,6 +103,7 @@ export default async function ProjectLayout({
                     <ArrowUpRight aria-hidden />
                   </a>
                 ))}
+                <ShareLink path={`/projects/${p.slug}`} title={p.name} />
               </div>
               <div className="mt-6">
                 <AvatarStack people={contributors.people} others={contributors.others} />

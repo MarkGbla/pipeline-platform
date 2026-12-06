@@ -233,6 +233,15 @@ const list: M[] = [
     '/workspace/funding/1',
   ),
   n(
+    'Profile',
+    'Share your profile (once, on acceptance)',
+    'Project owner whose profile can’t show the project yet',
+    'profile.share',
+    `Share ${P} from your Pipeline profile`,
+    'Set up a public profile to get one link that shows the projects you run on Pipeline. You choose what it shows, and your email never appears.',
+    '/workspace/profile',
+  ),
+  n(
     'Moderation',
     'Moderator action',
     'Affected person (always sent)',

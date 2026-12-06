@@ -35,6 +35,8 @@ export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'r
       category?: string;
       readinessMin?: number;
       readinessMax?: number;
+      ownerUserId?: string;
+      ownerOrgId?: string;
       page?: number;
     }) {
       const page = Math.max(1, Math.min(f.page ?? 1, 500));

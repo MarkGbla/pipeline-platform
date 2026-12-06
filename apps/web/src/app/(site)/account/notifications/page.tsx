@@ -8,8 +8,8 @@ export default async function NotificationSettingsPage() {
   const t = await getTranslations('NotificationSettings');
   const prefs = await getContainer().services.notifications.preferences(actor);
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
+    <main id="main" className="max-w-3xl space-y-6">
+      <h1 className="text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{t('title')}</h1>
       {prefs.suppressed && <ResumeEmail reason={prefs.suppressed.reason} />}
       <Preferences types={prefs.types} />
     </main>

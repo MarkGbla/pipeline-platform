@@ -1,3 +1,4 @@
+import { publicAvatar } from '../identity/avatar.service';
 import type { UnitOfWork } from '@pipeline/db';
 import { authorize } from '../authz/guard';
 import type { Clock } from '../ports/clock';
@@ -118,7 +119,7 @@ export function createActivityService({ uow, clock }: { uow: UnitOfWork; clock: 
             shown.set(key, {
               source: 'pipeline',
               handle: p.handle,
-              image: u.image,
+              image: publicAvatar(u),
               count: 1,
               lastAt: r.verifiedAt,
             });

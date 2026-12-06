@@ -46,6 +46,9 @@ export type PublicFilters = {
   readinessMin?: number;
   readinessMax?: number;
   q?: string;
+  /** A profile's or organization's own projects. */
+  ownerUserId?: string;
+  ownerOrgId?: string;
   page: number;
   pageSize: number;
 };
@@ -69,6 +72,8 @@ export function createPublicProjectRepository(db: DbClient) {
         ...PUBLIC_WHERE,
         ...(ids ? { id: { in: ids } } : {}),
         ...(f.category ? { category: f.category as never } : {}),
+        ...(f.ownerUserId ? { ownerUserId: f.ownerUserId, ownerOrgId: null } : {}),
+        ...(f.ownerOrgId ? { ownerOrgId: f.ownerOrgId } : {}),
         ...(f.sdgId ? { sdgs: { some: { sdgId: f.sdgId } } } : {}),
         ...(readiness
           ? {
@@ -109,6 +114,12 @@ export function createPublicProjectRepository(db: DbClient) {
     /** Reports target a public page by slug; ids stay internal. */
     idBySlug: async (slug: string) =>
       (await db.project.findFirst({ where: { ...PUBLIC_WHERE, slug }, select: { id: true } }))?.id ?? null,
+    /** Who owns a public project, for the owner link on its page. */
+    ownerBySlug: (slug: string) =>
+      db.project.findFirst({
+        where: { ...PUBLIC_WHERE, slug },
+        select: { ownerUserId: true, ownerOrgId: true },
+      }),
     listSlugs: () => db.project.findMany({ where: PUBLIC_WHERE, select: { slug: true, updatedAt: true } }),
   };
 }

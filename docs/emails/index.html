@@ -11,9 +11,9 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(680px,1fr));gap:
 .frame{background:#000;border-top:1px solid #262626;display:flex;justify-content:center}iframe{border:0;width:640px;height:400px;display:block;background:#000}body.phone iframe{width:375px}
 .text{display:none;margin:0;padding:20px;white-space:pre-wrap;font:13px/1.6 ui-monospace,monospace;color:#d4d4d4;width:100%;box-sizing:border-box}body.plain iframe{display:none}body.plain .text{display:block}
 </style></head><body>
-<div class="top"><h1><span>PIPELINE</span>Email templates · 25</h1>
+<div class="top"><h1><span>PIPELINE</span>Email templates · 26</h1>
 <div class="seg" role="group" aria-label="View"><button data-v="" aria-pressed="true">Desktop</button><button data-v="phone" aria-pressed="false">Phone</button><button data-v="plain" aria-pressed="false">Plain text</button></div></div>
-<nav><a href="#m1">Account</a><a href="#m5">Invitations</a><a href="#m8">Organizations</a><a href="#m11">Review decisions</a><a href="#m15">Assessment</a><a href="#m17">Contributors</a><a href="#m22">Funding</a><a href="#m23">Moderation</a><a href="#m25">Summaries</a></nav>
+<nav><a href="#m1">Account</a><a href="#m5">Invitations</a><a href="#m8">Organizations</a><a href="#m11">Review decisions</a><a href="#m15">Assessment</a><a href="#m17">Contributors</a><a href="#m22">Funding</a><a href="#m23">Profile</a><a href="#m24">Moderation</a><a href="#m26">Summaries</a></nav>
 <main><section class="mail" id="m1">
 <header><span class="num">01</span><div><h2>Sign in</h2><p class="to">To: Anyone signing in · Account</p></div></header>
 <div class="inbox"><b>Sign in to Pipeline</b><span> — Your sign-in link. It works once and expires in 15 minutes.</span></div>
@@ -789,7 +789,43 @@ Notification settings: http://localhost:3000/account/notifications
 
 Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
 <section class="mail" id="m23">
-<header><span class="num">23</span><div><h2>Moderator action</h2><p class="to">To: Affected person (always sent) · Moderation</p></div></header>
+<header><span class="num">23</span><div><h2>Share your profile (once, on acceptance)</h2><p class="to">To: Project owner whose profile can’t show the project yet · Profile</p></div></header>
+<div class="inbox"><b>Share Water Wells from your Pipeline profile</b><span> — Set up a public profile to get one link that shows the projects you run on Pipeline. You choose what it shows, and your email never appears.</span></div>
+<div class="frame"><iframe loading="lazy" title="Share your profile (once, on acceptance)" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Share Water Wells from your Pipeline profile&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Set up a public profile to get one link that shows the projects you run on Pipeline. You choose what it shows, and your email never appears.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-happy.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Share Water Wells from your Pipeline profile&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;Set up a public profile to get one link that shows the projects you run on Pipeline. You choose what it shows, and your email never appears.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/profile&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Set up your profile&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this once, because a project you own was just accepted into Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Share Water Wells from your Pipeline profile
+
+Set up a public profile to get one link that shows the projects you run on Pipeline. You choose what it shows, and your email never appears.
+
+Set up your profile: http://localhost:3000/workspace/profile
+
+—
+
+You’re getting this once, because a project you own was just accepted into Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m24">
+<header><span class="num">24</span><div><h2>Moderator action</h2><p class="to">To: Affected person (always sent) · Moderation</p></div></header>
 <div class="inbox"><b>A moderator took action on your content</b><span> — The project description included someone’s personal phone number</span></div>
 <div class="frame"><iframe loading="lazy" title="Moderator action" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
@@ -827,8 +863,8 @@ See the details: http://localhost:3000/appeals/1
 We always send moderation notices, so you can respond to them.
 
 Notification settings: http://localhost:3000/account/notifications</pre></div></section>
-<section class="mail" id="m24">
-<header><span class="num">24</span><div><h2>Appeal decided</h2><p class="to">To: Affected person (always sent) · Moderation</p></div></header>
+<section class="mail" id="m25">
+<header><span class="num">25</span><div><h2>Appeal decided</h2><p class="to">To: Affected person (always sent) · Moderation</p></div></header>
 <div class="inbox"><b>Your appeal was accepted</b><span> — The number belonged to the project’s public helpline, so the content is back up.</span></div>
 <div class="frame"><iframe loading="lazy" title="Appeal decided" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
@@ -864,8 +900,8 @@ See the details: http://localhost:3000/appeals/1
 We always send moderation notices, so you can respond to them.
 
 Notification settings: http://localhost:3000/account/notifications</pre></div></section>
-<section class="mail" id="m25">
-<header><span class="num">25</span><div><h2>Daily or weekly summary</h2><p class="to">To: Anyone who chose a summary · Summaries</p></div></header>
+<section class="mail" id="m26">
+<header><span class="num">26</span><div><h2>Daily or weekly summary</h2><p class="to">To: Anyone who chose a summary · Summaries</p></div></header>
 <div class="inbox"><b>3 updates on Pipeline</b><span> — New assessment for Water Wells: 33% ready</span></div>
 <div class="frame"><iframe loading="lazy" title="Daily or weekly summary" srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;

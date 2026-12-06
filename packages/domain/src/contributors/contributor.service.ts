@@ -1,5 +1,6 @@
 import type { ProfileInput, UnitOfWork } from '@pipeline/db';
 import { authorize } from '../authz/guard';
+import { publicAvatar } from '../identity/avatar.service';
 import type { Clock } from '../ports/clock';
 import type { Actor } from '../shared/actor';
 import { ConflictError, NotFoundError, UnauthenticatedError, ValidationError } from '../shared/errors';
@@ -8,11 +9,15 @@ import { spamSignals } from '../shared/spam';
 
 export const PUBLIC_PROFILE_FIELDS = [
   'name',
+  /** Their bio, written on the public profile. */
+  'about',
   'headline',
   'skills',
   'interests',
   'sdgInterests',
   'portfolioLinks',
+  /** Projects they own, listed on their profile and linked from each project's page. */
+  'projects',
 ] as const;
 const HANDLE = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 const RESERVED = new Set([
@@ -94,6 +99,8 @@ export function createContributorService({ uow, clock }: { uow: UnitOfWork; cloc
       return {
         handle: p.handle,
         name: show.has('name') ? (p.user.profile?.displayName ?? null) : null,
+        avatar: publicAvatar(p.user),
+        about: show.has('about') ? (p.user.profile?.bio ?? null) : null,
         headline: show.has('headline') ? p.headline : null,
         skills: show.has('skills') ? p.skills : [],
         interests: show.has('interests') ? p.interests : [],

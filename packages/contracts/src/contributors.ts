@@ -30,7 +30,18 @@ export const ContributorProfileBody = z.object({
     .max(10)
     .optional(),
   publicFields: z
-    .array(z.enum(['name', 'headline', 'skills', 'interests', 'sdgInterests', 'portfolioLinks']))
+    .array(
+      z.enum([
+        'name',
+        'about',
+        'headline',
+        'skills',
+        'interests',
+        'sdgInterests',
+        'portfolioLinks',
+        'projects',
+      ]),
+    )
     .optional(),
   publicAttribution: z.boolean().optional(),
 });

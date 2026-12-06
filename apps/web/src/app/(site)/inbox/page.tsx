@@ -11,9 +11,9 @@ export default async function InboxPage() {
   const format = await getFormatter();
   const { items, unread } = await getContainer().services.notifications.inbox(actor);
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
+    <main id="main" className="max-w-3xl space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t('title', { n: unread })}</h1>
+        <h1 className="text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{t('title', { n: unread })}</h1>
         <span className="flex items-center gap-3 text-sm">
           {unread > 0 && <MarkAllRead />}
           <Link href="/account/notifications" className="underline">

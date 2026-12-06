@@ -35,7 +35,15 @@ export function createContributorRepository(db: DbClient) {
     findProfileByHandle: (handle: string) =>
       db.contributorProfile.findUnique({
         where: { handle },
-        include: { user: { select: { status: true, profile: { select: { displayName: true } } } } },
+        include: {
+          user: {
+            select: {
+              status: true,
+              image: true,
+              profile: { select: { displayName: true, bio: true, avatarUrl: true, showAvatar: true } },
+            },
+          },
+        },
       }),
     handleTaken: async (handle: string, exceptUserId: string) =>
       !!(await db.contributorProfile.findFirst({

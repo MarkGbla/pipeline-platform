@@ -1,6 +1,7 @@
 import {
   ArrowUpRight,
   BadgeCheck,
+  Bot,
   Building2,
   ClipboardCheck,
   Flag,
@@ -8,8 +9,8 @@ import {
   LogOut,
   ScrollText,
   ServerCog,
-  Bot,
   ShieldCheck,
+  UsersRound,
 } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
@@ -50,6 +51,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       items: [
         { href: '/admin/admissions', label: t('admissions'), icon: <ClipboardCheck aria-hidden /> },
         { href: '/admin/verifications', label: t('verifications'), icon: <Building2 aria-hidden /> },
+        { href: '/admin/owners', label: t('owners'), icon: <UsersRound aria-hidden /> },
         { href: '/admin/recognition', label: t('recognition'), icon: <BadgeCheck aria-hidden /> },
       ],
     },
