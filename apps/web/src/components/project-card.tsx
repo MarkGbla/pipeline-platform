@@ -75,6 +75,18 @@ export function ProjectCard({ p, contributors }: { p: Card; contributors?: Contr
   const cover = p.showcase?.cover;
   return (
     <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-300 hover:border-[#3a3a3a] hover:bg-[#171717]">
+      {/* No screenshots yet: Pip stands in, so every card in a grid keeps the same shape. */}
+      {!cover && (
+        <div
+          aria-hidden
+          className="relative -mx-6 -mt-6 mb-5 flex aspect-[16/9] items-center justify-center overflow-hidden rounded-t-2xl border-b border-border bg-[#0b0b0b] bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-size-[32px_32px] bg-center"
+        >
+          <Pip
+            animate={false}
+            className="size-[46%] transition-transform duration-700 ease-(--ease-out-expo) group-hover:-translate-y-1 group-hover:scale-[1.03]"
+          />
+        </div>
+      )}
       {cover && (
         <div className="relative -mx-6 -mt-6 mb-5 aspect-[16/9] overflow-hidden rounded-t-2xl border-b border-border bg-[#0b0b0b]">
           {/* eslint-disable-next-line @next/next/no-img-element -- re-encoded and sized by our own route */}
