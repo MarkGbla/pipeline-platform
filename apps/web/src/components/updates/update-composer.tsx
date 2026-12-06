@@ -39,7 +39,7 @@ export function UpdateComposer({
       </Button>
     );
   const field =
-    'block w-full rounded-lg border border-border bg-background px-3 text-[15px] placeholder:text-muted-foreground focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none';
+    'block w-full rounded-lg border border-border bg-background px-3 text-[15px] placeholder:text-muted-foreground focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20 focus-visible:outline-none';
   return (
     <form
       className="w-full space-y-3 rounded-xl border border-border bg-[#0b0b0b] p-4"
@@ -75,7 +75,7 @@ export function UpdateComposer({
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder={labels.bodyPlaceholder}
-          className={`${field} min-h-28 resize-y py-2.5 leading-relaxed`}
+          className={`${field} min-h-24 resize-y py-2.5 leading-relaxed`}
         />
       </label>
       <div className="flex flex-wrap items-center justify-between gap-3">

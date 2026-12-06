@@ -10,6 +10,8 @@ import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta'
 export const UPDATE_TITLE_MAX = 120;
 export const UPDATE_BODY_MAX = 2000;
 
+// Only the daily limit has its own message: the form already enforces the lengths and only shows to the team, so the
+// other codes are reached only from a stale page and fall back to the generic error (every page ships these messages).
 /**
  * Owner-written updates on a public project page (PRD v2: manual updates, ranked below GitHub activity). Only the
  * project's team (owners, maintainers, admins with a live grant) posts or removes them; they speak for the project.

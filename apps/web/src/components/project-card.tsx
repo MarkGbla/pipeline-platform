@@ -163,7 +163,7 @@ export function ProjectCard({
             {/* The extra wrapper only when there's activity: other lists keep their markup (and page weight). */}
             {active ? (
               <div className="ml-auto flex items-center gap-4">
-                <p className="flex items-center gap-1.5 text-foreground/80 tabular-nums">
+                <p className="flex items-center gap-1.5 text-foreground tabular-nums">
                   <Activity aria-hidden className="size-3.5 text-primary" />
                   {active}
                 </p>

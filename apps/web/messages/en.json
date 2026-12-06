@@ -615,11 +615,7 @@
     "comment_needs_profile": "Set up your public profile first, so people know who’s talking.",
     "comment_not_found": "That comment is gone.",
     "comment_not_yours": "Only the author or the project’s team can remove this comment.",
-    "update_title_length": "Give the update a title of 3 to 120 characters.",
-    "update_body_length": "Write between 2 and 2,000 characters.",
-    "update_not_team": "Only the project’s team can post or remove updates.",
-    "update_not_found": "That update is gone.",
-    "rate_limited_projectUpdate": "This project has posted a lot of updates today. Try again tomorrow."
+    "rate_limited_projectUpdate": "Daily update limit reached. Try again tomorrow."
   },
   "Account": {
     "title": "Settings",
