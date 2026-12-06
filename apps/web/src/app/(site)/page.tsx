@@ -13,6 +13,7 @@ import { HeroAssessment, type HeroRow } from './_landing/hero-assessment';
 import { SmoothScroll } from './_landing/smooth-scroll';
 import { PipelineStages } from './_landing/pipeline-stages';
 import { PipeMosaic } from '@/components/brand/pipe-mosaic';
+import { Pip } from '@/components/brand/pip';
 import { JsonLd } from '@/components/json-ld';
 import { siteUrl, staticMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
@@ -341,29 +342,50 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Close: the one place the page is drenched in the brand colour. */}
+      {/* Close: quiet on purpose. A dark card like the rest of the page; lime only on the one action. */}
       <section data-snap aria-labelledby="close-h" className={shell}>
-        <div className="relative overflow-hidden rounded-3xl bg-primary px-8 py-16 text-primary-foreground sm:px-14 sm:py-20">
+        <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-8 py-14 sm:px-14 sm:py-16">
+          {/* The hero's backdrop again (grid, lime glow, pulses running along the lines), so the page ends where it began. */}
           <Backdrop
-            tone="dark"
-            mask="linear-gradient(to left, #000 0%, transparent 70%)"
+            glow
+            mask="radial-gradient(ellipse 90% 100% at 60% 40%, #000 30%, transparent 100%)"
             pulses={[
-              { at: 2, dur: 10, delay: 1.5 },
-              { at: 4, dur: 12, delay: 6 },
+              { at: 1, dur: 11, delay: 0.8 },
+              { at: 3, dur: 13, delay: 4.5 },
+              { at: 5, dur: 10, delay: 7 },
+              { at: 11, dur: 12, delay: 2.5, axis: 'y' },
+              { at: 16, dur: 14, delay: 9, axis: 'y' },
             ]}
           />
-          <h2 id="close-h" className="relative max-w-2xl text-4xl font-medium tracking-[-0.03em] sm:text-6xl">
-            {t('closeTitle')}
-          </h2>
-          <p className="relative mt-5 max-w-[50ch] text-lg text-black/70">{t('closeBody')}</p>
-          <Link
-            href="/workspace/projects/new"
-            prefetch={false}
-            className="group relative mt-9 inline-flex h-12 items-center gap-2 rounded-xl bg-black px-6 font-medium text-white transition-[background-color,transform] hover:bg-[#1a1a1a] active:scale-[0.98]"
-          >
-            {t('register')}
-            <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
+          {/* Pip signs off, aligned to the content edges; its eyes follow the pointer. */}
+          <Pip
+            mood="idle"
+            className="absolute right-8 bottom-8 size-16 sm:top-14 sm:right-14 sm:bottom-auto sm:size-24"
+          />
+          <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+            <div>
+              <h2
+                id="close-h"
+                className="max-w-[16ch] text-4xl leading-[1.05] font-medium tracking-[-0.03em] text-balance sm:text-5xl"
+              >
+                {t('closeTitle')}
+              </h2>
+              <p className="mt-5 max-w-[46ch] text-lg text-muted-foreground">{t('closeBody')}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/workspace/projects/new"
+                prefetch={false}
+                className={`${buttonVariants({ size: 'xl' })} group`}
+              >
+                {t('register')}
+                <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <Link href="/explore" className={buttonVariants({ variant: 'outline', size: 'xl' })}>
+                {t('explore')}
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
     </main>
