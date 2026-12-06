@@ -1,6 +1,7 @@
 import { ArrowUpRight, Images } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { Pip } from './brand/pip';
 import { Readiness } from './readiness';
 import { SdgTile } from './sdg-tile';
 
@@ -37,7 +38,7 @@ function Faces({ people, others }: Contributors) {
           <span
             key={name}
             style={{ zIndex: shown.length - i }}
-            className={`${dot} relative bg-[#262626] text-[10px] font-medium text-primary`}
+            className={`${dot} relative ${src ? 'bg-[#262626]' : 'bg-[#1f2612]'}`}
           >
             {src ? (
               // eslint-disable-next-line @next/next/no-img-element -- 24px avatar from GitHub or the sign-in provider
@@ -52,7 +53,7 @@ function Faces({ people, others }: Contributors) {
                 className="size-full object-cover"
               />
             ) : (
-              name.charAt(0).toUpperCase()
+              <Pip crop="face" animate={false} className="size-[78%] translate-y-[4%]" />
             )}
           </span>
         );

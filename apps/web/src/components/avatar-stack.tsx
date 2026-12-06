@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { Pip } from './brand/pip';
 
 type Person =
   | { source: 'pipeline'; handle: string; image: string | null; count: number; lastAt: Date }
@@ -44,9 +45,9 @@ export async function AvatarStack({ people, others }: { people: Person[]; others
                 className="size-full object-cover"
               />
             ) : (
-              <span aria-hidden>{name.charAt(0).toUpperCase()}</span>
+              <Pip crop="face" className="size-[78%] translate-y-[4%]" />
             );
-          const linkClass = `peer ${circle} bg-[#262626] text-sm font-medium text-primary transition-transform duration-200 ease-out group-hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`;
+          const linkClass = `peer ${circle} ${image ? 'bg-[#262626]' : 'bg-[#1f2612]'} text-sm font-medium text-primary transition-transform duration-200 ease-out group-hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`;
           return (
             <li
               key={`${p.source}:${name}`}
@@ -74,7 +75,9 @@ export async function AvatarStack({ people, others }: { people: Person[]; others
                 className="pointer-events-none invisible absolute bottom-full left-0 mb-3 w-72 translate-y-1 rounded-xl border border-border bg-[#141414] p-3 opacity-0 shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)] transition-[opacity,transform,visibility] duration-200 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:translate-y-0 peer-focus-visible:opacity-100"
               >
                 <div className="flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#262626] font-medium text-primary">
+                  <span
+                    className={`flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full ${image ? 'bg-[#262626]' : 'bg-[#1f2612]'}`}
+                  >
                     {face(40)}
                   </span>
                   <div className="min-w-0">
