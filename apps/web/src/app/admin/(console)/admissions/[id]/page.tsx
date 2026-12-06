@@ -194,8 +194,11 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
 
         <aside aria-label={tp('decisions')} className="space-y-6 xl:sticky xl:top-24">
           {project.state === 'UNDER_REVIEW' && <DecisionForm projectId={project.id} />}
-          {live && (
-            <ModerationForm projectId={project.id} state={project.state as 'APPROVED' | 'SUSPENDED'} />
+          {(live || (project.state === 'ARCHIVED' && project.archivedByAdmin)) && (
+            <ModerationForm
+              projectId={project.id}
+              state={project.state as 'APPROVED' | 'SUSPENDED' | 'ARCHIVED'}
+            />
           )}
           {project.state === 'APPROVED' && (
             <SponsorshipForm projectId={project.id} enabled={project.sponsorshipEnabled} />
