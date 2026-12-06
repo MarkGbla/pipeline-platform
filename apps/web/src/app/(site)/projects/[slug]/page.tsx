@@ -1,10 +1,13 @@
 import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
+import { getTranslations as metaT } from 'next-intl/server';
+import { pageMeta, siteUrl } from '@/lib/seo';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { ActivityFeed } from '@/components/activity-feed';
 import { Discussion } from '@/components/discussion/discussion';
+import { JsonLd } from '@/components/json-ld';
 import { FundingInterest } from '@/components/funding-interest';
 import { currentActor } from '@/server/actor';
 import { Readiness } from '@/components/readiness';
@@ -21,7 +24,8 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const p = await loadProject((await params).slug);
-  return { title: `${p.name} · Pipeline`, description: p.summary ?? undefined };
+  const t = await metaT('Meta.project');
+  return pageMeta(`/projects/${p.slug}`, p.name, p.summary || t('fallback', { name: p.name }));
 }
 
 export default async function ProjectProfile({ params }: { params: Promise<{ slug: string }> }) {
@@ -52,8 +56,20 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
     { key: 'HUMAN_VERIFICATION_REQUIRED', n: tally(['HUMAN_VERIFICATION_REQUIRED']) },
   ] as const;
   const card = 'rounded-2xl border border-border bg-card p-6';
+  const source = (p.links as { source?: string } | null)?.source;
   return (
     <>
+      <JsonLd
+        data={{
+          '@type': 'SoftwareSourceCode',
+          name: p.name,
+          description: p.summary ?? undefined,
+          url: new URL(`/projects/${p.slug}`, siteUrl()).href,
+          codeRepository: source && /^https:\/\//i.test(source) ? source : undefined,
+          license: p.license ?? undefined,
+          ...(p.ownerOrg && { author: { '@type': 'Organization', name: p.ownerOrg.name } }),
+        }}
+      />
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-8">
           {showcase && showcase.media.length > 0 && (
