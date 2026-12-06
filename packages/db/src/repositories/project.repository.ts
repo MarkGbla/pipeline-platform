@@ -21,6 +21,9 @@ const full = {
   revision: true,
   submittedAt: true,
   approvedAt: true,
+  archivedAt: true,
+  archivedFrom: true,
+  archivedByAdmin: true,
   createdAt: true,
   updatedAt: true,
   members: { select: { userId: true, role: true } },
@@ -73,7 +76,13 @@ export function createProjectRepository(db: DbClient) {
       id: string,
       from: ProjectState,
       to: ProjectState,
-      extra: { submittedAt?: Date; approvedAt?: Date } = {},
+      extra: {
+        submittedAt?: Date;
+        approvedAt?: Date;
+        archivedAt?: Date | null;
+        archivedFrom?: ProjectState | null;
+        archivedByAdmin?: boolean;
+      } = {},
     ) =>
       (
         await db.project.updateMany({
@@ -81,6 +90,9 @@ export function createProjectRepository(db: DbClient) {
           data: { state: to, ...extra, revision: { increment: 1 } },
         })
       ).count === 1,
+    /** Hard delete, only of a never-submitted draft; anything with records is archived instead. */
+    deleteDraft: async (id: string) =>
+      (await db.project.deleteMany({ where: { id, state: 'DRAFT', submittedAt: null } })).count === 1,
     listForUser: (userId: string) =>
       db.project.findMany({
         where: { members: { some: { userId } } },

@@ -324,6 +324,10 @@ model Project {
   revision               Int                        @default(0)
   submittedAt            DateTime?
   approvedAt             DateTime?
+  /// Set while ARCHIVED: when, the state to restore to, and whether an admin archived it (only an admin can undo that).
+  archivedAt             DateTime?
+  archivedFrom           ProjectState?
+  archivedByAdmin        Boolean                    @default(false)
   createdAt              DateTime                   @default(now())
   updatedAt              DateTime                   @updatedAt
   ownerOrg               Organization?              @relation(fields: [ownerOrgId], references: [id])
