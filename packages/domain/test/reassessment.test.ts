@@ -34,6 +34,7 @@ const fake: GitHubClient = {
     })),
   }),
   getFileContent: async ({ path }) => repo.files.get(path) ?? null,
+  getActivity: async () => null,
   findIssueByMarker: async () => null,
   createIssue: async () => ({ number: 1 }),
 };

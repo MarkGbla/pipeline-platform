@@ -119,6 +119,8 @@ export function createGitHubRepository(db: DbClient) {
       }),
     updateRepoMeta: (id: string, data: { fullName?: string; defaultBranch?: string; private?: boolean }) =>
       db.repository.update({ where: { id }, data, select: { id: true } }),
+    setActivity: (id: string, activity: Prisma.InputJsonValue, at: Date) =>
+      db.repository.update({ where: { id }, data: { activity, activityAt: at }, select: { id: true } }),
     markSynced: (id: string, commitSha: string, at: Date) =>
       db.repository.update({
         where: { id },

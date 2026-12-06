@@ -372,6 +372,17 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
             }
           }
         }
+        // Pull requests and issues change the public activity snapshot without a push: refresh it through a sync.
+        // shortcut: one refresh per repo per 10 minutes, so later events in the same window wait for the next one.
+        if (
+          (d.event === 'pull_request' || d.event === 'issues') &&
+          p.repository &&
+          ['opened', 'closed', 'reopened'].includes(p.action ?? '')
+        ) {
+          const repo = await r.github.findRepositoryByGitHubId(p.repository.id);
+          if (repo?.connectionHealth === 'HEALTHY' && !repo.private)
+            await queueSync(r, repo.id, `activity:${Math.floor(now.getTime() / 600_000)}`);
+        }
         await r.github.finishDelivery(d.id, 'PROCESSED');
       });
       return 'processed' as const;
@@ -412,6 +423,14 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
             private: live.private,
           }),
         );
+      }
+      // Public repositories only: a private repo's commit messages and issue titles must never reach a public page.
+      // A failed snapshot keeps the previous one; it must not block the inventory sync that assessments depend on.
+      if (!live.private) {
+        const activity = await Promise.resolve()
+          .then(() => github.getActivity(instId, live.fullName, live.defaultBranch))
+          .catch(() => null);
+        if (activity) await uow.run((r) => r.github.setActivity(repo.id, activity, clock.now()));
       }
       if (!live.headSha) return 'unchanged'; // empty repository
       if (live.headSha === repo.lastSyncedCommitSha) return 'unchanged';

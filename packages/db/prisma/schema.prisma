@@ -458,6 +458,9 @@ model Repository {
   isPrimary           Boolean               @default(false)
   lastSyncedCommitSha String?
   lastSyncedAt        DateTime?
+  /// Snapshot of recent commits, pull requests and open issues, refreshed on sync. Shown in public only for public repos.
+  activity            Json?
+  activityAt          DateTime?
   connectionHealth    ConnectionHealth      @default(HEALTHY)
   healthReason        String?
   createdAt           DateTime              @default(now())

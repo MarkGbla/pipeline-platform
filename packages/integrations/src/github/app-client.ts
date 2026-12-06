@@ -130,6 +130,80 @@ export function createGitHubAppClient(cfg: {
       }
       return ids; // the user token goes out of scope here and is never stored
     },
+    async getActivity(installationId, fullName, branch) {
+      const octokit = await app.getInstallationOctokit(installationId);
+      const o = { owner: ownerOf(fullName), repo: repoOf(fullName) };
+      const SHOWN = 5;
+      try {
+        const [{ data: repo }, commits, { data: pulls }, { data: open }, { data: issues }] =
+          await Promise.all([
+            octokit.rest.repos.get(o),
+            // 409: the repository is empty.
+            octokit.rest.repos.listCommits({ ...o, sha: branch, per_page: SHOWN }).catch((e) => {
+              if (e instanceof RequestError && e.status === 409) return { data: [] };
+              throw e;
+            }),
+            octokit.rest.pulls.list({
+              ...o,
+              state: 'all',
+              sort: 'updated',
+              direction: 'desc',
+              per_page: SHOWN,
+            }),
+            octokit.rest.pulls.list({ ...o, state: 'open', per_page: 100 }),
+            // Pull requests are issues too in this endpoint; ask for enough to keep five real ones.
+            octokit.rest.issues.listForRepo({
+              ...o,
+              state: 'open',
+              sort: 'created',
+              direction: 'desc',
+              per_page: 30,
+            }),
+          ]);
+        const line = (s: string) => s.split('\n')[0]!.slice(0, 200);
+        return {
+          pushedAt: repo.pushed_at ?? null,
+          openPulls: open.length,
+          // GitHub's open issue count includes open pull requests.
+          openIssues: Math.max(0, repo.open_issues_count - open.length),
+          commits: commits.data.map((c) => ({
+            sha: c.sha.slice(0, 7),
+            message: line(c.commit.message),
+            author: c.author?.login ?? c.commit.author?.name ?? null,
+            avatar: c.author?.avatar_url ?? null,
+            at: c.commit.committer?.date ?? c.commit.author?.date ?? new Date(0).toISOString(),
+            url: c.html_url,
+          })),
+          pulls: pulls.map((p) => ({
+            number: p.number,
+            title: line(p.title),
+            state: p.merged_at
+              ? ('merged' as const)
+              : p.state === 'open'
+                ? ('open' as const)
+                : ('closed' as const),
+            author: p.user?.login ?? null,
+            avatar: p.user?.avatar_url ?? null,
+            at: p.merged_at ?? p.closed_at ?? p.updated_at,
+            url: p.html_url,
+          })),
+          issues: issues
+            .filter((i) => !i.pull_request)
+            .slice(0, SHOWN)
+            .map((i) => ({
+              number: i.number,
+              title: line(i.title),
+              author: i.user?.login ?? null,
+              avatar: i.user?.avatar_url ?? null,
+              at: i.created_at,
+              url: i.html_url,
+            })),
+        };
+      } catch (e) {
+        if (notFound(e)) return null;
+        throw e;
+      }
+    },
     async findIssueByMarker(installationId, fullName, marker) {
       const octokit = await app.getInstallationOctokit(installationId);
       const [owner, repo] = fullName.split('/') as [string, string];
