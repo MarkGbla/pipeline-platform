@@ -34,6 +34,46 @@ is blocked and the task history says why.
 | `GITHUB_APP_CLIENT_ID` / `GITHUB_APP_CLIENT_SECRET` | the App's OAuth client credentials |
 | `GITHUB_WEBHOOK_SECRET` | as above |
 
+## Step by step (local development)
+
+Each developer registers their own App, because the webhook URL points at their own tunnel. The worker reads only the
+root `.env` (the web app reads `apps/web/.env.local`), so put every value in the root `.env` and in
+`apps/web/.env.local`.
+
+1. **Tunnel.** GitHub must reach your machine to deliver webhooks. Run `ngrok http 3000` (better: claim the free static
+   domain in the ngrok dashboard and run `ngrok http --url=<domain> 3000`, so the address never changes). Put the host,
+   without `https://`, in `EXTRA_HOSTS` and restart `pnpm dev`. The tunnel is for webhooks only: on the free plan ngrok
+   puts a warning page in front of browsers, so browser redirects must not go through it. Without a tunnel, installing
+   and syncing still work; untick webhook **Active** in step 3 and you only lose push updates.
+2. **Webhook secret.** `openssl rand -hex 32`; save it as `GITHUB_WEBHOOK_SECRET`.
+3. **Register.** Open https://github.com/settings/apps/new and fill in the table above with `http://localhost:3000`
+   as `<app-host>` for the Homepage and Callback URLs, and `https://<tunnel-host>` for the Webhook URL. Tick
+   **Redirect on update** too, so changing an existing installation also returns to `/github/setup`. The App name
+   must be unique across GitHub (e.g. `Pipeline Dev <you>`).
+   Paste the webhook secret, set the permissions and events above, choose **Any account**, then
+   **Create GitHub App**. If GitHub rejects the form, it resets the webhook secret, **Active**, **Any account** and
+   some events: set them again before resubmitting.
+4. **IDs.** From the App's **General** page: App ID → `GITHUB_APP_ID`, Client ID → `GITHUB_APP_CLIENT_ID`, and the
+   slug at the end of the page URL (`/settings/apps/<slug>`) → `GITHUB_APP_SLUG`.
+5. **Client secret.** **Credentials → Client secrets → Generate**. Copy it at once (GitHub shows it only once) into
+   `GITHUB_APP_CLIENT_SECRET`.
+6. **Private key.** **Credentials → Key pairs → New key** downloads a `.pem`. The App cannot be installed until one
+   exists. Turn it into one line and save it in double quotes:
+
+   ```sh
+   awk 'NF {printf "%s\\n", $0}' ~/Downloads/<slug>.*.private-key.pem
+   # → GITHUB_APP_PRIVATE_KEY="-----BEGIN RSA PRIVATE KEY-----\n...\n-----END RSA PRIVATE KEY-----\n"
+   ```
+
+   Then delete the downloaded file; you can always generate a new key.
+7. **Restart and test.** Restart `pnpm dev`, open a project on `http://localhost:3000`, click **Connect GitHub**, install the App on a repository
+   and confirm you land back on `/github/setup` with your repositories listed. Push to a linked repository and check
+   **Advanced → Recent Deliveries** in the App settings shows a `202`.
+
+**When the tunnel address changes**, update the Webhook URL in the App's **General** page and `EXTRA_HOSTS`. If an
+install ended on a blank page before the URLs were right, uninstall the App (github.com/settings/installations) and
+connect again: the half-finished install is never linked to the project. A `401` in Recent Deliveries means the App's webhook secret and `GITHUB_WEBHOOK_SECRET` differ.
+
 ## Flow
 
 1. Owner: `GET /api/v1/projects/:id/github/install` → redirect to GitHub (signed `state`, 10 min).
