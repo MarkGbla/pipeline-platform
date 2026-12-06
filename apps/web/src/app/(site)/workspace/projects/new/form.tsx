@@ -13,7 +13,7 @@ export function NewProjectForm({ orgs }: { orgs: { id: string; name: string }[] 
   const { run, busy, error } = useAction();
   return (
     <form
-      className="space-y-4"
+      className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-6"
       onSubmit={async (e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -29,20 +29,24 @@ export function NewProjectForm({ orgs }: { orgs: { id: string; name: string }[] 
         if (p) router.push(`/workspace/projects/${p.id}`);
       }}
     >
-      <label className="block space-y-1 text-sm">
+      <label className="block space-y-1.5 text-sm">
         <span className="font-medium">{t('projectName')}</span>
+        <span className="block text-xs text-muted-foreground">{t('projectNameHelp')}</span>
         <input
+          className="field w-full"
           name="name"
           required
           minLength={2}
           maxLength={120}
-          className="w-full rounded-md border bg-background px-2 py-1.5"
+          autoComplete="off"
+          autoFocus
         />
       </label>
       {orgs.length > 0 && (
-        <label className="block space-y-1 text-sm">
+        <label className="block space-y-1.5 text-sm">
           <span className="font-medium">{t('owner')}</span>
-          <select name="ownerOrgId" className="w-full rounded-md border bg-background px-2 py-1.5">
+          <span className="block text-xs text-muted-foreground">{t('ownerHelp')}</span>
+          <select className="field w-full" name="ownerOrgId">
             <option value="">{t('ownerMe')}</option>
             {orgs.map((o) => (
               <option key={o.id} value={o.id}>
@@ -54,7 +58,7 @@ export function NewProjectForm({ orgs }: { orgs: { id: string; name: string }[] 
       )}
       <FormError code={error} />
       <Button type="submit" disabled={busy}>
-        {t('createDraft')}
+        {busy ? t('creating') : t('createDraft')}
       </Button>
     </form>
   );

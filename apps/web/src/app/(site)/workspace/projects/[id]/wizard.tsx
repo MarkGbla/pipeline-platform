@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
@@ -23,9 +24,17 @@ type Draft = {
 type Fields = Omit<Draft, 'id' | 'revision'>;
 
 const STEPS = ['basics', 'purpose', 'repository', 'attestation', 'review'] as const;
+type Step = (typeof STEPS)[number];
+type Missing = 'summary' | 'category' | 'problem' | 'sdgs' | 'attestation';
+const MISSING_STEP: Record<Missing, Step> = {
+  summary: 'basics',
+  category: 'basics',
+  problem: 'purpose',
+  sdgs: 'purpose',
+  attestation: 'attestation',
+};
 const CATEGORIES = ['OPEN_SOFTWARE', 'OPEN_CONTENT', 'OPEN_DATA', 'OPEN_AI_MODEL'];
 const MATURITY = ['IDEA', 'PROTOTYPE', 'PILOT', 'PRODUCTION', 'SCALING'];
-const input = 'w-full rounded-md border bg-background px-2 py-1.5 text-sm';
 
 /** Onboarding wizard: basics → purpose and SDGs → repository → attestation → review and submit. Autosaves. */
 export function Wizard(props: {
@@ -34,15 +43,23 @@ export function Wizard(props: {
   attested: boolean;
   attestation: { version: string; text: string };
   isOwner: boolean;
+  hasRepository: boolean;
   repositories: ReactNode;
 }) {
   const t = useTranslations('Wizard');
   const router = useRouter();
-  const [step, setStep] = useState(0);
   const [form, setForm] = useState<Fields>(() => {
     const { id: _i, revision: _r, ...f } = props.project;
     return f;
   });
+  // Returning owners start where they left off: the first required step still open.
+  const [step, setStep] = useState(() => {
+    const p = props.project;
+    if (!p.summary || !p.category) return 0;
+    if (!p.problem || p.sdgs.length === 0) return 1;
+    return props.attested ? 4 : 3;
+  });
+  const [submitting, setSubmitting] = useState(false);
   const revision = useRef(props.project.revision);
   const dirty = useRef<Partial<Fields>>({});
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -89,253 +106,376 @@ export function Wizard(props: {
 
   const missing = [
     !form.summary && 'summary',
-    !form.problem && 'problem',
     !form.category && 'category',
+    !form.problem && 'problem',
     form.sdgs.length === 0 && 'sdgs',
     !props.attested && 'attestation',
-  ].filter(Boolean) as string[];
+  ].filter(Boolean) as Missing[];
+  const done: Record<Step, boolean> = {
+    basics: !!form.name && !!form.summary && !!form.category,
+    purpose: !!form.problem && form.sdgs.length > 0,
+    repository: props.hasRepository,
+    attestation: props.attested,
+    review: false,
+  };
+  const required = STEPS.filter((x) => x !== 'repository' && x !== 'review');
+  const requiredDone = required.filter((x) => done[x]).length;
 
   const go = async (n: number) => {
     clearTimeout(timer.current);
     if (await save()) setStep(n);
   };
 
-  return (
-    <section aria-labelledby="wizard-h" className="space-y-6">
-      <h2 id="wizard-h" className="sr-only">
-        {t('title')}
-      </h2>
-      <ol className="flex flex-wrap gap-2 text-sm">
-        {STEPS.map((s, i) => (
-          <li key={s}>
-            <button
-              type="button"
-              onClick={() => go(i)}
-              aria-current={i === step ? 'step' : undefined}
-              className="rounded-md border px-2 py-1 aria-[current=step]:bg-muted aria-[current=step]:font-medium"
-            >
-              {i + 1}. {t(`steps.${s}`)}
-            </button>
-          </li>
-        ))}
-      </ol>
-      <p aria-live="polite" className="text-xs text-muted-foreground">
-        {saveState === 'saving' ? t('saving') : saveState === 'saved' ? t('saved') : ''}
-      </p>
-      <FormError code={error} />
+  // Move focus to the new step's heading so keyboard and screen-reader users land on it, not on the old button.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (mounted.current) heading.current?.focus();
+    mounted.current = true;
+  }, [step]);
 
-      {STEPS[step] === 'basics' && (
-        <div className="space-y-4">
-          <label className="block space-y-1 text-sm">
-            <span className="font-medium">{t('name')}</span>
-            <input
-              value={form.name}
-              onChange={(e) => set('name', e.target.value)}
-              minLength={2}
-              maxLength={120}
-              className={input}
-            />
-          </label>
-          <label className="block space-y-1 text-sm">
-            <span className="font-medium">{t('summary')}</span>
-            <textarea
-              value={form.summary ?? ''}
-              onChange={(e) => text('summary', e.target.value)}
-              maxLength={500}
-              rows={2}
-              className={input}
-            />
-          </label>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className="block space-y-1 text-sm">
-              <span className="font-medium">{t('category')}</span>
-              <select
-                value={form.category ?? ''}
-                onChange={(e) => set('category', e.target.value || null)}
-                className={input}
-              >
-                <option value="">—</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {t(`categories.${c}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block space-y-1 text-sm">
-              <span className="font-medium">{t('maturity')}</span>
-              <select
-                value={form.maturity ?? ''}
-                onChange={(e) => set('maturity', e.target.value || null)}
-                className={input}
-              >
-                <option value="">—</option>
-                {MATURITY.map((c) => (
-                  <option key={c} value={c}>
-                    {t(`maturities.${c}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block space-y-1 text-sm">
-              <span className="font-medium">{t('license')}</span>
+  // Autosave waits 800ms; warn before leaving inside that window.
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (Object.keys(dirty.current).length) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
+
+  const current = STEPS[step]!;
+  const label = (text: string, req?: boolean) => (
+    <span className="font-medium">
+      {text}
+      {req && <span className="font-normal text-muted-foreground"> · {t('required')}</span>}
+    </span>
+  );
+  const hint = (text: string) => (
+    <span className="block max-w-[65ch] text-xs text-muted-foreground">{text}</span>
+  );
+
+  return (
+    <section aria-labelledby="wizard-h" className="space-y-8">
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="wizard-h" className="text-lg font-semibold">
+            {t('title')}
+          </h2>
+          <p className="text-sm text-muted-foreground tabular-nums">
+            {t('progress', { done: requiredDone, total: required.length })}
+          </p>
+        </div>
+        <div aria-hidden className="h-1 overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-500"
+            style={{ width: `${(requiredDone / required.length) * 100}%` }}
+          />
+        </div>
+        <nav aria-label={t('stepsLabel')}>
+          <ol className="grid gap-1 sm:grid-cols-5">
+            {STEPS.map((x, i) => (
+              <li key={x}>
+                <button
+                  type="button"
+                  onClick={() => go(i)}
+                  aria-current={i === step ? 'step' : undefined}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground aria-[current=step]:bg-muted aria-[current=step]:text-foreground"
+                >
+                  <span
+                    aria-hidden
+                    className={`grid size-6 shrink-0 place-items-center rounded-full border text-xs tabular-nums ${
+                      done[x] ? 'border-primary/40 bg-primary/10 text-primary' : 'border-border'
+                    }`}
+                  >
+                    {done[x] ? <Check className="size-3.5" /> : i + 1}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate">{t(`steps.${x}`)}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {done[x]
+                        ? t('stepDone')
+                        : x === 'repository'
+                          ? t('stepOptional')
+                          : x === 'review'
+                            ? ''
+                            : t('stepTodo')}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+
+      <div className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <header className="space-y-1">
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {t('stepOf', { n: step + 1, total: STEPS.length })}
+          </p>
+          <h3 ref={heading} tabIndex={-1} className="text-xl font-medium outline-none">
+            {t(`steps.${current}`)}
+          </h3>
+          <p className="max-w-[65ch] text-sm text-muted-foreground">{t(`intro.${current}`)}</p>
+        </header>
+
+        {current === 'basics' && (
+          <div className="space-y-5">
+            <label className="block space-y-1.5 text-sm">
+              {label(t('name'), true)}
               <input
-                value={form.license ?? ''}
-                onChange={(e) => text('license', e.target.value)}
-                placeholder="MIT, Apache-2.0…"
-                maxLength={100}
-                className={input}
+                className="field w-full"
+                value={form.name}
+                onChange={(e) => set('name', e.target.value)}
+                minLength={2}
+                maxLength={120}
+                required
               />
             </label>
-          </div>
-          <fieldset className="grid gap-3 sm:grid-cols-2">
-            <legend className="mb-1 text-sm font-medium">{t('links')}</legend>
-            {(['website', 'source', 'docs', 'demo'] as const).map((k) => (
-              <label key={k} className="block space-y-1 text-sm">
-                <span>{t(`linkLabels.${k}`)}</span>
+            <label className="block space-y-1.5 text-sm">
+              {label(t('summary'), true)}
+              {hint(t('summaryHelp'))}
+              <textarea
+                className="field h-auto w-full py-2"
+                value={form.summary ?? ''}
+                onChange={(e) => text('summary', e.target.value)}
+                maxLength={500}
+                rows={2}
+                required
+              />
+            </label>
+            <div className="grid gap-5 sm:grid-cols-3">
+              <label className="block space-y-1.5 text-sm">
+                {label(t('category'), true)}
+                <select
+                  className="field w-full"
+                  value={form.category ?? ''}
+                  onChange={(e) => set('category', e.target.value || null)}
+                  required
+                >
+                  <option value="">{t('choose')}</option>
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {t(`categories.${c}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block space-y-1.5 text-sm">
+                {label(t('maturity'))}
+                <select
+                  className="field w-full"
+                  value={form.maturity ?? ''}
+                  onChange={(e) => set('maturity', e.target.value || null)}
+                >
+                  <option value="">{t('choose')}</option>
+                  {MATURITY.map((c) => (
+                    <option key={c} value={c}>
+                      {t(`maturities.${c}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block space-y-1.5 text-sm">
+                {label(t('license'))}
                 <input
-                  type="url"
-                  value={form.links[k] ?? ''}
-                  onChange={(e) => set('links', { ...form.links, [k]: e.target.value })}
-                  placeholder="https://"
-                  className={input}
+                  className="field w-full"
+                  value={form.license ?? ''}
+                  onChange={(e) => text('license', e.target.value)}
+                  placeholder="MIT, Apache-2.0"
+                  maxLength={100}
                 />
               </label>
-            ))}
-          </fieldset>
-        </div>
-      )}
-
-      {STEPS[step] === 'purpose' && (
-        <div className="space-y-4">
-          <label className="block space-y-1 text-sm">
-            <span className="font-medium">{t('problem')}</span>
-            <textarea
-              value={form.problem ?? ''}
-              onChange={(e) => text('problem', e.target.value)}
-              maxLength={4000}
-              rows={5}
-              className={input}
-            />
-          </label>
-          <label className="block space-y-1 text-sm">
-            <span className="font-medium">{t('intendedUsers')}</span>
-            <textarea
-              value={form.intendedUsers ?? ''}
-              onChange={(e) => text('intendedUsers', e.target.value)}
-              maxLength={2000}
-              rows={3}
-              className={input}
-            />
-          </label>
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">{t('sdgs')}</legend>
-            <p className="text-xs text-muted-foreground">{t('sdgsHelp')}</p>
-            <div className="grid gap-1 sm:grid-cols-2">
-              {props.sdgOptions.map((o) => {
-                const on = form.sdgs.some((s) => s.sdgId === o.id);
-                return (
-                  <label key={o.id} className="flex items-center gap-2 text-sm">
+            </div>
+            <fieldset className="space-y-3">
+              <legend className="text-sm font-medium">{t('links')}</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {(['website', 'source', 'docs', 'demo'] as const).map((k) => (
+                  <label key={k} className="block space-y-1.5 text-sm">
+                    <span>{t(`linkLabels.${k}`)}</span>
                     <input
-                      type="checkbox"
-                      checked={on}
-                      disabled={!on && form.sdgs.length >= 5}
-                      onChange={() =>
-                        set(
-                          'sdgs',
-                          on
-                            ? form.sdgs.filter((s) => s.sdgId !== o.id)
-                            : [...form.sdgs, { sdgId: o.id, rationale: null }],
-                        )
-                      }
+                      className="field w-full"
+                      type="url"
+                      value={form.links[k] ?? ''}
+                      onChange={(e) => set('links', { ...form.links, [k]: e.target.value })}
+                      placeholder="https://"
                     />
-                    {o.label}
                   </label>
-                );
-              })}
-            </div>
-            {form.sdgs.map((s) => (
-              <label key={s.sdgId} className="block space-y-1 text-sm">
-                <span>
-                  {t('sdgRationale', {
-                    sdg: props.sdgOptions.find((o) => o.id === s.sdgId)?.label ?? s.sdgId,
-                  })}
-                </span>
-                <textarea
-                  value={s.rationale ?? ''}
-                  onChange={(e) =>
-                    set(
-                      'sdgs',
-                      form.sdgs.map((x) =>
-                        x.sdgId === s.sdgId ? { ...x, rationale: e.target.value || null } : x,
-                      ),
-                    )
-                  }
-                  maxLength={1000}
-                  rows={2}
-                  className={input}
-                />
-              </label>
-            ))}
-          </fieldset>
-        </div>
-      )}
-
-      {STEPS[step] === 'repository' && (
-        <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">{t('repositoryHelp')}</p>
-          {props.repositories}
-        </div>
-      )}
-
-      {STEPS[step] === 'attestation' && (
-        <Attestation
-          projectId={props.project.id}
-          attested={props.attested}
-          attestation={props.attestation}
-          isOwner={props.isOwner}
-        />
-      )}
-
-      {STEPS[step] === 'review' && (
-        <div className="space-y-3">
-          {missing.length ? (
-            <div>
-              <p className="text-sm font-medium">{t('missingTitle')}</p>
-              <ul className="mt-1 list-disc pl-5 text-sm">
-                {missing.map((m) => (
-                  <li key={m}>{t(`missing.${m}`)}</li>
                 ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="text-sm">{t('ready')}</p>
-          )}
-          <Button
-            disabled={missing.length > 0 || !props.isOwner}
-            onClick={async () => {
-              if (!(await save())) return;
-              try {
-                await api(`/api/v1/projects/${props.project.id}/submit`, { method: 'POST' });
-                router.refresh();
-              } catch (e) {
-                setError(e instanceof ApiError ? e.code : 'request.failed');
-              }
-            }}
-          >
-            {t('submit')}
-          </Button>
-          {!props.isOwner && <p className="text-xs text-muted-foreground">{t('ownerSubmits')}</p>}
-        </div>
-      )}
-
-      <div className="flex gap-2">
-        {step > 0 && (
-          <Button variant="outline" onClick={() => go(step - 1)}>
-            {t('back')}
-          </Button>
+              </div>
+            </fieldset>
+          </div>
         )}
-        {step < STEPS.length - 1 && <Button onClick={() => go(step + 1)}>{t('next')}</Button>}
+
+        {current === 'purpose' && (
+          <div className="space-y-5">
+            <label className="block space-y-1.5 text-sm">
+              {label(t('problem'), true)}
+              {hint(t('problemHelp'))}
+              <textarea
+                className="field h-auto w-full py-2"
+                value={form.problem ?? ''}
+                onChange={(e) => text('problem', e.target.value)}
+                maxLength={4000}
+                rows={5}
+                required
+              />
+            </label>
+            <label className="block space-y-1.5 text-sm">
+              {label(t('intendedUsers'))}
+              {hint(t('intendedUsersHelp'))}
+              <textarea
+                className="field h-auto w-full py-2"
+                value={form.intendedUsers ?? ''}
+                onChange={(e) => text('intendedUsers', e.target.value)}
+                maxLength={2000}
+                rows={3}
+              />
+            </label>
+            <fieldset className="space-y-3">
+              <legend className="text-sm">{label(t('sdgs'), true)}</legend>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                {hint(t('sdgsHelp'))}
+                <span aria-live="polite" className="text-xs text-muted-foreground tabular-nums">
+                  {t('sdgCount', { n: form.sdgs.length })}
+                </span>
+              </div>
+              <div className="grid gap-1 sm:grid-cols-2">
+                {props.sdgOptions.map((o) => {
+                  const on = form.sdgs.some((x) => x.sdgId === o.id);
+                  return (
+                    <label
+                      key={o.id}
+                      className="flex min-h-9 items-center gap-2.5 rounded-md px-2 text-sm hover:bg-muted/60 has-disabled:opacity-50"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        disabled={!on && form.sdgs.length >= 5}
+                        onChange={() =>
+                          set(
+                            'sdgs',
+                            on
+                              ? form.sdgs.filter((x) => x.sdgId !== o.id)
+                              : [...form.sdgs, { sdgId: o.id, rationale: null }],
+                          )
+                        }
+                      />
+                      {o.label}
+                    </label>
+                  );
+                })}
+              </div>
+              {form.sdgs.map((x) => (
+                <label key={x.sdgId} className="block space-y-1.5 text-sm">
+                  <span>
+                    {t('sdgRationale', {
+                      sdg: props.sdgOptions.find((o) => o.id === x.sdgId)?.label ?? x.sdgId,
+                    })}
+                  </span>
+                  <textarea
+                    className="field h-auto w-full py-2"
+                    value={x.rationale ?? ''}
+                    onChange={(e) =>
+                      set(
+                        'sdgs',
+                        form.sdgs.map((y) =>
+                          y.sdgId === x.sdgId ? { ...y, rationale: e.target.value || null } : y,
+                        ),
+                      )
+                    }
+                    maxLength={1000}
+                    rows={2}
+                  />
+                </label>
+              ))}
+            </fieldset>
+          </div>
+        )}
+
+        {current === 'repository' && props.repositories}
+
+        {current === 'attestation' && (
+          <Attestation
+            projectId={props.project.id}
+            attested={props.attested}
+            attestation={props.attestation}
+            isOwner={props.isOwner}
+          />
+        )}
+
+        {current === 'review' && (
+          <div className="space-y-5">
+            {missing.length ? (
+              <div className="space-y-2">
+                <p className="text-sm font-medium">{t('missingTitle')}</p>
+                <ul className="space-y-1">
+                  {missing.map((m) => (
+                    <li key={m}>
+                      <button
+                        type="button"
+                        onClick={() => go(STEPS.indexOf(MISSING_STEP[m]))}
+                        className="inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline"
+                      >
+                        <ArrowRight aria-hidden className="size-4 text-muted-foreground" />
+                        {t(`missing.${m}`)}
+                        <span className="text-muted-foreground">· {t(`steps.${MISSING_STEP[m]}`)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p role="status" className="text-sm font-medium text-primary">
+                {t('ready')}
+              </p>
+            )}
+            <div className="space-y-1 border-t border-border pt-4">
+              <p className="text-sm font-medium">{t('whatNextTitle')}</p>
+              <p className="max-w-[65ch] text-sm text-muted-foreground">{t('whatNext')}</p>
+            </div>
+            {!props.isOwner && <p className="text-xs text-muted-foreground">{t('ownerSubmits')}</p>}
+          </div>
+        )}
+
+        <FormError code={error} />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+          <div className="flex items-center gap-3">
+            {step > 0 && (
+              <Button variant="outline" onClick={() => go(step - 1)}>
+                <ArrowLeft aria-hidden data-icon="inline-start" className="size-4" />
+                {t('back')}
+              </Button>
+            )}
+            <span aria-live="polite" className="text-xs text-muted-foreground">
+              {saveState === 'saving' ? t('saving') : saveState === 'saved' ? t('saved') : ''}
+            </span>
+          </div>
+          {current === 'review' ? (
+            <Button
+              disabled={missing.length > 0 || !props.isOwner || submitting}
+              onClick={async () => {
+                if (!(await save())) return;
+                setSubmitting(true);
+                try {
+                  await api(`/api/v1/projects/${props.project.id}/submit`, { method: 'POST' });
+                  router.refresh();
+                } catch (e) {
+                  setError(e instanceof ApiError ? e.code : 'request.failed');
+                  setSubmitting(false);
+                }
+              }}
+            >
+              {submitting ? t('submitting') : t('submit')}
+            </Button>
+          ) : (
+            <Button onClick={() => go(step + 1)}>
+              {t('nextTo', { step: t(`steps.${STEPS[step + 1]!}`) })}
+              <ArrowRight aria-hidden data-icon="inline-end" className="size-4" />
+            </Button>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -358,16 +498,17 @@ function Attestation({
   const [error, setError] = useState<string | null>(null);
   return (
     <div className="space-y-3">
-      <blockquote className="rounded-md border bg-muted/40 p-3 text-sm whitespace-pre-wrap">
+      <blockquote className="max-w-[70ch] rounded-lg border border-border bg-background/60 p-4 text-sm leading-relaxed whitespace-pre-wrap">
         {attestation.text}
       </blockquote>
       {attested ? (
-        <p role="status" className="text-sm font-medium">
+        <p role="status" className="inline-flex items-center gap-2 text-sm font-medium text-primary">
+          <Check aria-hidden className="size-4" />
           {t('attested')}
         </p>
       ) : isOwner ? (
         <>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-9 items-center gap-2.5 text-sm">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{' '}
             {t('agree')}
           </label>
