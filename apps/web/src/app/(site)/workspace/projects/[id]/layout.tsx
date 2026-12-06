@@ -6,6 +6,7 @@ import { NavLinks } from '@/components/nav-links';
 import { ProjectState } from '@/components/project-state';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
+import { AssistantDock } from './assistant/dock';
 
 /** Every project page shares the name, the state and the tabs, so the owner always knows where they are. */
 export default async function ProjectLayout({
@@ -35,7 +36,6 @@ export default async function ProjectLayout({
       ? [
           { href: `${base}/roadmap`, label: t('roadmap') },
           ...(approved ? [{ href: `${base}/application`, label: t('application') }] : []),
-          { href: `${base}/assistant`, label: t('assistant') },
           ...(approved
             ? [
                 { href: `${base}/showcase`, label: t('showcase') },
@@ -48,7 +48,7 @@ export default async function ProjectLayout({
   ];
 
   return (
-    <main className="space-y-8">
+    <main className={`space-y-8 ${live ? 'pb-20' : ''}`}>
       <header className="animate-rise space-y-4">
         <div className="space-y-3">
           <ProjectState state={project.state} />
@@ -59,6 +59,8 @@ export default async function ProjectLayout({
         </nav>
       </header>
       {children}
+      {/* The assistant floats over every tab of a live project, so a question never means leaving the page. */}
+      {live && <AssistantDock projectId={id} />}
     </main>
   );
 }
