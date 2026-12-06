@@ -4,6 +4,9 @@ import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { AppealForm } from './form';
+import { PRIVATE } from '@/lib/seo';
+
+export const metadata = PRIVATE;
 
 export default async function AppealPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

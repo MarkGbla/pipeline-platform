@@ -23,6 +23,9 @@ import { currentActor } from '@/server/actor';
 import { signOut } from '@/server/auth';
 import { getContainer } from '@/server/container';
 import { JumpMenu, MobileNav } from './chrome';
+import { PRIVATE } from '@/lib/seo';
+
+export const metadata = PRIVATE;
 
 export const dynamic = 'force-dynamic';
 
