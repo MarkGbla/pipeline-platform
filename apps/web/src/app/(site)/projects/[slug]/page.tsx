@@ -7,6 +7,7 @@ import { ActivityFeed } from '@/components/activity-feed';
 import { FundingInterest } from '@/components/funding-interest';
 import { currentActor } from '@/server/actor';
 import { Readiness } from '@/components/readiness';
+import { PipeMosaic } from '@/components/brand/pipe-mosaic';
 import { Report } from '@/components/report';
 import { Reveal } from '@/components/motion';
 import { SdgTile } from '@/components/sdg-tile';
@@ -256,6 +257,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           <div className="flex flex-wrap gap-3 px-1 text-sm">
             {funderOrgs.length > 0 && <FundingInterest slug={p.slug} orgs={funderOrgs} />}
             <Report targetType="PROJECT" targetId={p.slug} />
+            <PipeMosaic seed={52} cols={7} rows={5} className="hidden w-full max-w-xs pt-4 lg:block" />
           </div>
         </aside>
       </div>

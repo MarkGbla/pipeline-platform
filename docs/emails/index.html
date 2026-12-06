@@ -1,0 +1,912 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pipeline email templates</title><style>
+:root{color-scheme:dark}body{margin:0;background:#0b0b0b;color:#f5f5f5;font:14px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:2;background:#0b0b0bee;backdrop-filter:blur(8px);border-bottom:1px solid #262626;padding:16px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:18px;font-weight:600}.top h1 span{color:#bde25b;letter-spacing:.14em;margin-right:10px}
+.seg{display:flex;border:1px solid #333;border-radius:999px;padding:3px}.seg button{all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;color:#a3a3a3;font-size:13px}.seg button[aria-pressed=true]{background:#bde25b;color:#0a0a0a;font-weight:600}
+nav{padding:12px 32px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #1c1c1c}nav a{color:#a3a3a3;text-decoration:none;border:1px solid #262626;border-radius:999px;padding:4px 12px;font-size:12px}nav a:hover{color:#fff;border-color:#444}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(680px,1fr));gap:28px;padding:28px 32px 64px}body.phone main{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+.mail{background:#141414;border:1px solid #262626;border-radius:16px;overflow:hidden}.mail header{display:flex;gap:14px;align-items:center;padding:16px 20px}
+.num{font:600 12px ui-monospace,monospace;color:#0a0a0a;background:#bde25b;border-radius:8px;padding:4px 7px}h2{margin:0;font-size:15px;font-weight:600}.to{margin:0;color:#a3a3a3;font-size:12px}
+.inbox{margin:0 20px 14px;padding:10px 14px;background:#0b0b0b;border:1px solid #262626;border-radius:10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.inbox span{color:#a3a3a3}
+.frame{background:#000;border-top:1px solid #262626;display:flex;justify-content:center}iframe{border:0;width:640px;height:400px;display:block;background:#000}body.phone iframe{width:375px}
+.text{display:none;margin:0;padding:20px;white-space:pre-wrap;font:13px/1.6 ui-monospace,monospace;color:#d4d4d4;width:100%;box-sizing:border-box}body.plain iframe{display:none}body.plain .text{display:block}
+</style></head><body>
+<div class="top"><h1><span>PIPELINE</span>Email templates · 25</h1>
+<div class="seg" role="group" aria-label="View"><button data-v="" aria-pressed="true">Desktop</button><button data-v="phone" aria-pressed="false">Phone</button><button data-v="plain" aria-pressed="false">Plain text</button></div></div>
+<nav><a href="#m1">Account</a><a href="#m5">Invitations</a><a href="#m8">Organizations</a><a href="#m11">Review decisions</a><a href="#m15">Assessment</a><a href="#m17">Contributors</a><a href="#m22">Funding</a><a href="#m23">Moderation</a><a href="#m25">Summaries</a></nav>
+<main><section class="mail" id="m1">
+<header><span class="num">01</span><div><h2>Sign in</h2><p class="to">To: Anyone signing in · Account</p></div></header>
+<div class="inbox"><b>Sign in to Pipeline</b><span> — Your sign-in link. It works once and expires in 15 minutes.</span></div>
+<div class="frame"><iframe loading="lazy" title="Sign in" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Sign in to Pipeline&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Your sign-in link. It works once and expires in 15 minutes.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Sign in to Pipeline&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;Click the button to finish signing in. There’s no password to remember.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:0 0 20px;border-top:1px solid #262626&quot;&gt;&lt;tr&gt;&lt;td style=&quot;padding:10px 12px 10px 0;border-bottom:1px solid #262626;font:400 13px/1.5 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3;width:38%;vertical-align:top&quot;&gt;Requested for&lt;/td&gt;&lt;td style=&quot;padding:10px 0;border-bottom:1px solid #262626;font:500 14px/1.5 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5&quot;&gt;localhost:3000&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 16px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/api/auth/callback/email?token=8f2c1e9a7b41&amp;amp;email=amara%40example.org&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Sign in&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p style=&quot;margin:0 0 24px;font:400 13px/1.5 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;Or paste this link into your browser:&lt;br&gt;&lt;a href=&quot;http://localhost:3000/api/auth/callback/email?token=8f2c1e9a7b41&amp;amp;email=amara%40example.org&quot; style=&quot;font:400 12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#a3a3a3;word-break:break-all&quot;&gt;http://localhost:3000/api/auth/callback/email?token=8f2c1e9a7b41&amp;amp;email=amara%40example.org&lt;/a&gt;&lt;/p&gt;&lt;p style=&quot;margin:0;padding-top:20px;border-top:1px solid #262626;font:400 13px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;The link works once and expires in 15 minutes. If you didn’t try to sign in, you can ignore this email. Nobody gets in without the link.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because someone entered amara@example.org on the Pipeline sign-in page.&lt;/p&gt;
+
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Sign in to Pipeline
+
+Click the button to finish signing in. There’s no password to remember.
+
+Requested for: localhost:3000
+
+Sign in: http://localhost:3000/api/auth/callback/email?token=8f2c1e9a7b41&amp;email=amara%40example.org
+
+The link works once and expires in 15 minutes. If you didn’t try to sign in, you can ignore this email. Nobody gets in without the link.
+
+—
+
+You’re getting this because someone entered amara@example.org on the Pipeline sign-in page.</pre></div></section>
+<section class="mail" id="m2">
+<header><span class="num">02</span><div><h2>New sign-in</h2><p class="to">To: Account holder (always sent) · Account</p></div></header>
+<div class="inbox"><b>New sign-in to your Pipeline account</b><span> — If this wasn’t you, sign out everywhere from your account page.</span></div>
+<div class="frame"><iframe loading="lazy" title="New sign-in" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;New sign-in to your Pipeline account&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;If this wasn’t you, sign out everywhere from your account page.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;New sign-in to your Pipeline account&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;If this wasn’t you, sign out everywhere from your account page.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/account&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Review your sessions&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;We always send security notices, so you hear about every change to your account.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">New sign-in to your Pipeline account
+
+If this wasn’t you, sign out everywhere from your account page.
+
+Review your sessions: http://localhost:3000/account
+
+—
+
+We always send security notices, so you hear about every change to your account.
+
+Notification settings: http://localhost:3000/account/notifications</pre></div></section>
+<section class="mail" id="m3">
+<header><span class="num">03</span><div><h2>Session signed out</h2><p class="to">To: Account holder (always sent) · Account</p></div></header>
+<div class="inbox"><b>One of your Pipeline sessions was signed out</b><span> — If this wasn’t you, sign out everywhere from your account page.</span></div>
+<div class="frame"><iframe loading="lazy" title="Session signed out" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;One of your Pipeline sessions was signed out&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;If this wasn’t you, sign out everywhere from your account page.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;One of your Pipeline sessions was signed out&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;If this wasn’t you, sign out everywhere from your account page.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/account&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Review your sessions&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;We always send security notices, so you hear about every change to your account.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">One of your Pipeline sessions was signed out
+
+If this wasn’t you, sign out everywhere from your account page.
+
+Review your sessions: http://localhost:3000/account
+
+—
+
+We always send security notices, so you hear about every change to your account.
+
+Notification settings: http://localhost:3000/account/notifications</pre></div></section>
+<section class="mail" id="m4">
+<header><span class="num">04</span><div><h2>Role changed</h2><p class="to">To: Account holder (always sent) · Account</p></div></header>
+<div class="inbox"><b>Your role changed in Water Wells</b><span> — If this wasn’t you, sign out everywhere from your account page.</span></div>
+<div class="frame"><iframe loading="lazy" title="Role changed" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Your role changed in Water Wells&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;If this wasn’t you, sign out everywhere from your account page.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Your role changed in Water Wells&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;If this wasn’t you, sign out everywhere from your account page.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/account&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Review your sessions&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;We always send security notices, so you hear about every change to your account.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Your role changed in Water Wells
+
+If this wasn’t you, sign out everywhere from your account page.
+
+Review your sessions: http://localhost:3000/account
+
+—
+
+We always send security notices, so you hear about every change to your account.
+
+Notification settings: http://localhost:3000/account/notifications</pre></div></section>
+<section class="mail" id="m5">
+<header><span class="num">05</span><div><h2>Project invitation</h2><p class="to">To: Invited person · Invitations</p></div></header>
+<div class="inbox"><b>You're invited to Water Wells on Pipeline</b><span> — Join as maintainer. The link expires in 7 days.</span></div>
+<div class="frame"><iframe loading="lazy" title="Project invitation" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Join the Water Wells team&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Join as maintainer. The link expires in 7 days.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-happy.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Join the Water Wells team&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;You’ve been invited to join Water Wells on Pipeline as maintainer. Accept and you’ll land on the project’s workspace.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 16px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/invitations/sample-token&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Accept the invitation&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p style=&quot;margin:0 0 24px;font:400 13px/1.5 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;Or paste this link into your browser:&lt;br&gt;&lt;a href=&quot;http://localhost:3000/invitations/sample-token&quot; style=&quot;font:400 12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#a3a3a3;word-break:break-all&quot;&gt;http://localhost:3000/invitations/sample-token&lt;/a&gt;&lt;/p&gt;&lt;p style=&quot;margin:0;padding-top:20px;border-top:1px solid #262626;font:400 13px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;The link expires in 7 days. If you weren’t expecting this, you can ignore it.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because someone on the project invited this address.&lt;/p&gt;
+
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Join the Water Wells team
+
+You’ve been invited to join Water Wells on Pipeline as maintainer. Accept and you’ll land on the project’s workspace.
+
+Accept the invitation: http://localhost:3000/invitations/sample-token
+
+The link expires in 7 days. If you weren’t expecting this, you can ignore it.
+
+—
+
+You’re getting this because someone on the project invited this address.</pre></div></section>
+<section class="mail" id="m6">
+<header><span class="num">06</span><div><h2>Organization invitation</h2><p class="to">To: Invited person · Invitations</p></div></header>
+<div class="inbox"><b>You're invited to Open Fund on Pipeline</b><span> — The link expires in 7 days.</span></div>
+<div class="frame"><iframe loading="lazy" title="Organization invitation" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;You’re invited to join Open Fund&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;The link expires in 7 days.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;You’re invited to join Open Fund&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;You’ve been invited to join Open Fund on Pipeline. Organizations here back open-source projects with support and funding.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 16px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/invitations/sample&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Accept the invitation&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p style=&quot;margin:0 0 24px;font:400 13px/1.5 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;Or paste this link into your browser:&lt;br&gt;&lt;a href=&quot;http://localhost:3000/invitations/sample&quot; style=&quot;font:400 12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#a3a3a3;word-break:break-all&quot;&gt;http://localhost:3000/invitations/sample&lt;/a&gt;&lt;/p&gt;&lt;p style=&quot;margin:0;padding-top:20px;border-top:1px solid #262626;font:400 13px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;The link expires in 7 days. If you weren’t expecting this, you can ignore it.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because someone at Open Fund entered this address.&lt;/p&gt;
+
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">You’re invited to join Open Fund
+
+You’ve been invited to join Open Fund on Pipeline. Organizations here back open-source projects with support and funding.
+
+Accept the invitation: http://localhost:3000/invitations/sample
+
+The link expires in 7 days. If you weren’t expecting this, you can ignore it.
+
+—
+
+You’re getting this because someone at Open Fund entered this address.</pre></div></section>
+<section class="mail" id="m7">
+<header><span class="num">07</span><div><h2>Ownership transfer</h2><p class="to">To: New owner · Invitations</p></div></header>
+<div class="inbox"><b>Ownership of Open Fund on Pipeline</b><span> — Review and accept. The link expires in 7 days.</span></div>
+<div class="frame"><iframe loading="lazy" title="Ownership transfer" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Take over ownership of Open Fund&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Review and accept. The link expires in 7 days.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Take over ownership of Open Fund&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;The current owner of Open Fund wants to hand the organization over to you. As owner, you’d look after its members, verification and funding.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 16px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/invitations/sample&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Review the transfer&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p style=&quot;margin:0 0 24px;font:400 13px/1.5 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;Or paste this link into your browser:&lt;br&gt;&lt;a href=&quot;http://localhost:3000/invitations/sample&quot; style=&quot;font:400 12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#a3a3a3;word-break:break-all&quot;&gt;http://localhost:3000/invitations/sample&lt;/a&gt;&lt;/p&gt;&lt;p style=&quot;margin:0;padding-top:20px;border-top:1px solid #262626;font:400 13px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;The link expires in 7 days. If you weren’t expecting this, you can ignore it.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because someone at Open Fund entered this address.&lt;/p&gt;
+
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Take over ownership of Open Fund
+
+The current owner of Open Fund wants to hand the organization over to you. As owner, you’d look after its members, verification and funding.
+
+Review the transfer: http://localhost:3000/invitations/sample
+
+The link expires in 7 days. If you weren’t expecting this, you can ignore it.
+
+—
+
+You’re getting this because someone at Open Fund entered this address.</pre></div></section>
+<section class="mail" id="m8">
+<header><span class="num">08</span><div><h2>Confirm organization email</h2><p class="to">To: Official contact · Organizations</p></div></header>
+<div class="inbox"><b>Confirm Open Fund's address on Pipeline</b><span> — Confirm this address to continue verification. The link expires in 3 days.</span></div>
+<div class="frame"><iframe loading="lazy" title="Confirm organization email" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Confirm Open Fund’s email address&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Confirm this address to continue verification. The link expires in 3 days.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Confirm Open Fund’s email address&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;Someone started verifying Open Fund on Pipeline and gave this as the organization’s official address. Confirming proves you get mail here. A Pipeline admin checks the rest of the request.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 16px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/org-verification/confirm?token=sample-token&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Confirm this address&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p style=&quot;margin:0 0 24px;font:400 13px/1.5 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;Or paste this link into your browser:&lt;br&gt;&lt;a href=&quot;http://localhost:3000/org-verification/confirm?token=sample-token&quot; style=&quot;font:400 12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#a3a3a3;word-break:break-all&quot;&gt;http://localhost:3000/org-verification/confirm?token=sample-token&lt;/a&gt;&lt;/p&gt;&lt;p style=&quot;margin:0;padding-top:20px;border-top:1px solid #262626;font:400 13px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;The link expires in 3 days. If you don’t know about this, ignore it and nothing will change.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because this address was given as the organization’s official contact.&lt;/p&gt;
+
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Confirm Open Fund’s email address
+
+Someone started verifying Open Fund on Pipeline and gave this as the organization’s official address. Confirming proves you get mail here. A Pipeline admin checks the rest of the request.
+
+Confirm this address: http://localhost:3000/org-verification/confirm?token=sample-token
+
+The link expires in 3 days. If you don’t know about this, ignore it and nothing will change.
+
+—
+
+You’re getting this because this address was given as the organization’s official contact.</pre></div></section>
+<section class="mail" id="m9">
+<header><span class="num">09</span><div><h2>Organization verified</h2><p class="to">To: Organization admins · Organizations</p></div></header>
+<div class="inbox"><b>Open Fund is now verified</b><span> — Open the organization</span></div>
+<div class="frame"><iframe loading="lazy" title="Organization verified" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Open Fund is now verified&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Open the organization&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-happy.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Open Fund is now verified&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/orgs/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Open the organization&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you administer this organization on Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Open Fund is now verified
+
+Open the organization: http://localhost:3000/workspace/orgs/1
+
+—
+
+You’re getting this because you administer this organization on Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m10">
+<header><span class="num">10</span><div><h2>Verification needs more information</h2><p class="to">To: Organization admins · Organizations</p></div></header>
+<div class="inbox"><b>Verification for Open Fund needs more information</b><span> — Please add a registration document that shows the organization’s legal name.</span></div>
+<div class="frame"><iframe loading="lazy" title="Verification needs more information" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Verification for Open Fund needs more information&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Please add a registration document that shows the organization’s legal name.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-idle.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Verification for Open Fund needs more information&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:4px 0 20px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#0b0b0b;border:1px solid #262626;border-radius:12px;padding:16px 18px&quot;&gt;
+&lt;p style=&quot;margin:0 0 6px;font:500 12px/1.4 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ad89fd&quot;&gt;Reason given&lt;/p&gt;
+&lt;p style=&quot;margin:0;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;white-space:pre-wrap&quot;&gt;Please add a registration document that shows the organization’s legal name.&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/orgs/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Open the organization&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you administer this organization on Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Verification for Open Fund needs more information
+
+Reason given:
+Please add a registration document that shows the organization’s legal name.
+
+Open the organization: http://localhost:3000/workspace/orgs/1
+
+—
+
+You’re getting this because you administer this organization on Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m11">
+<header><span class="num">11</span><div><h2>Project accepted</h2><p class="to">To: Owners and maintainers · Review decisions</p></div></header>
+<div class="inbox"><b>Water Wells was accepted into Pipeline</b><span> — We’re running its first assessment now, and it’ll be on your dashboard in a few minutes. Being accepted into Pipeline isn’t DPG recognition or certification.</span></div>
+<div class="frame"><iframe loading="lazy" title="Project accepted" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Water Wells was accepted into Pipeline&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;We’re running its first assessment now, and it’ll be on your dashboard in a few minutes. Being accepted into Pipeline isn’t DPG recognition or certification.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-happy.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Water Wells was accepted into Pipeline&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;We’re running its first assessment now, and it’ll be on your dashboard in a few minutes. Being accepted into Pipeline isn’t DPG recognition or certification.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/projects/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Open your project&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you own or maintain this project on Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Water Wells was accepted into Pipeline
+
+We’re running its first assessment now, and it’ll be on your dashboard in a few minutes. Being accepted into Pipeline isn’t DPG recognition or certification.
+
+Open your project: http://localhost:3000/workspace/projects/1
+
+—
+
+You’re getting this because you own or maintain this project on Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m12">
+<header><span class="num">12</span><div><h2>Changes requested</h2><p class="to">To: Owners and maintainers · Review decisions</p></div></header>
+<div class="inbox"><b>Changes requested for Water Wells</b><span> — Add a LICENSE file at the repository root and say who maintains the project day to day.</span></div>
+<div class="frame"><iframe loading="lazy" title="Changes requested" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Changes requested for Water Wells&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Add a LICENSE file at the repository root and say who maintains the project day to day.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-idle.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Changes requested for Water Wells&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:4px 0 20px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#0b0b0b;border:1px solid #262626;border-radius:12px;padding:16px 18px&quot;&gt;
+&lt;p style=&quot;margin:0 0 6px;font:500 12px/1.4 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ad89fd&quot;&gt;What the reviewer asked for&lt;/p&gt;
+&lt;p style=&quot;margin:0;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;white-space:pre-wrap&quot;&gt;Add a LICENSE file at the repository root and say who maintains the project day to day.&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/projects/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Open your project&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you own or maintain this project on Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Changes requested for Water Wells
+
+What the reviewer asked for:
+Add a LICENSE file at the repository root and say who maintains the project day to day.
+
+Open your project: http://localhost:3000/workspace/projects/1
+
+—
+
+You’re getting this because you own or maintain this project on Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m13">
+<header><span class="num">13</span><div><h2>Not accepted</h2><p class="to">To: Owners and maintainers · Review decisions</p></div></header>
+<div class="inbox"><b>Water Wells wasn’t accepted into Pipeline</b><span> — The project is a private internal tool with no public users or open-source license planned.</span></div>
+<div class="frame"><iframe loading="lazy" title="Not accepted" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Water Wells wasn’t accepted into Pipeline&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;The project is a private internal tool with no public users or open-source license planned.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-happy.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Water Wells wasn’t accepted into Pipeline&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:4px 0 20px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#0b0b0b;border:1px solid #262626;border-radius:12px;padding:16px 18px&quot;&gt;
+&lt;p style=&quot;margin:0 0 6px;font:500 12px/1.4 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ad89fd&quot;&gt;Reason given&lt;/p&gt;
+&lt;p style=&quot;margin:0;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;white-space:pre-wrap&quot;&gt;The project is a private internal tool with no public users or open-source license planned.&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/projects/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Open your project&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you own or maintain this project on Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Water Wells wasn’t accepted into Pipeline
+
+Reason given:
+The project is a private internal tool with no public users or open-source license planned.
+
+Open your project: http://localhost:3000/workspace/projects/1
+
+—
+
+You’re getting this because you own or maintain this project on Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m14">
+<header><span class="num">14</span><div><h2>Project suspended</h2><p class="to">To: Owners and maintainers · Review decisions</p></div></header>
+<div class="inbox"><b>Water Wells was suspended</b><span> — Reports of copied code without attribution are being investigated.</span></div>
+<div class="frame"><iframe loading="lazy" title="Project suspended" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Water Wells was suspended&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Reports of copied code without attribution are being investigated.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-idle.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Water Wells was suspended&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:4px 0 20px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#0b0b0b;border:1px solid #262626;border-radius:12px;padding:16px 18px&quot;&gt;
+&lt;p style=&quot;margin:0 0 6px;font:500 12px/1.4 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ad89fd&quot;&gt;Reason given&lt;/p&gt;
+&lt;p style=&quot;margin:0;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;white-space:pre-wrap&quot;&gt;Reports of copied code without attribution are being investigated.&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/projects/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Open your project&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you own or maintain this project on Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Water Wells was suspended
+
+Reason given:
+Reports of copied code without attribution are being investigated.
+
+Open your project: http://localhost:3000/workspace/projects/1
+
+—
+
+You’re getting this because you own or maintain this project on Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m15">
+<header><span class="num">15</span><div><h2>Assessment complete</h2><p class="to">To: Owners (daily summary by default) · Assessment</p></div></header>
+<div class="inbox"><b>New assessment for Water Wells: 33% ready</b><span> — See the assessment</span></div>
+<div class="frame"><iframe loading="lazy" title="Assessment complete" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;New assessment for Water Wells: 33% ready&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;See the assessment&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;New assessment for Water Wells: 33% ready&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/projects/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;See the assessment&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you own or maintain this project on Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">New assessment for Water Wells: 33% ready
+
+See the assessment: http://localhost:3000/workspace/projects/1
+
+—
+
+You’re getting this because you own or maintain this project on Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m16">
+<header><span class="num">16</span><div><h2>Readiness changed</h2><p class="to">To: Owners and maintainers · Assessment</p></div></header>
+<div class="inbox"><b>Water Wells readiness went from 33% to 56%</b><span> — See what changed</span></div>
+<div class="frame"><iframe loading="lazy" title="Readiness changed" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Water Wells readiness went from 33% to 56%&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;See what changed&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Water Wells readiness went from 33% to 56%&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/projects/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;See what changed&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you own or maintain this project on Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Water Wells readiness went from 33% to 56%
+
+See what changed: http://localhost:3000/workspace/projects/1
+
+—
+
+You’re getting this because you own or maintain this project on Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m17">
+<header><span class="num">17</span><div><h2>Task request received</h2><p class="to">To: Maintainers · Contributors</p></div></header>
+<div class="inbox"><b>Someone wants to work on a Water Wells task</b><span> — Review the request</span></div>
+<div class="frame"><iframe loading="lazy" title="Task request received" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Someone wants to work on a Water Wells task&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Review the request&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Someone wants to work on a Water Wells task&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/projects/1/roadmap&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Review the request&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you own or maintain this project on Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Someone wants to work on a Water Wells task
+
+Review the request: http://localhost:3000/workspace/projects/1/roadmap
+
+—
+
+You’re getting this because you own or maintain this project on Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m18">
+<header><span class="num">18</span><div><h2>Task request approved</h2><p class="to">To: Contributor · Contributors</p></div></header>
+<div class="inbox"><b>You can start on your Water Wells task</b><span> — Open your contributions</span></div>
+<div class="frame"><iframe loading="lazy" title="Task request approved" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;You can start on your Water Wells task&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Open your contributions&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-happy.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;You can start on your Water Wells task&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/profile&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Open your contributions&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you asked to work on this task.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">You can start on your Water Wells task
+
+Open your contributions: http://localhost:3000/workspace/profile
+
+—
+
+You’re getting this because you asked to work on this task.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m19">
+<header><span class="num">19</span><div><h2>Task request declined</h2><p class="to">To: Contributor · Contributors</p></div></header>
+<div class="inbox"><b>Your request to work on a Water Wells task was declined</b><span> — Open your contributions</span></div>
+<div class="frame"><iframe loading="lazy" title="Task request declined" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Your request to work on a Water Wells task was declined&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Open your contributions&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-idle.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Your request to work on a Water Wells task was declined&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/profile&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Open your contributions&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you asked to work on this task.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Your request to work on a Water Wells task was declined
+
+Open your contributions: http://localhost:3000/workspace/profile
+
+—
+
+You’re getting this because you asked to work on this task.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m20">
+<header><span class="num">20</span><div><h2>Work ready for review</h2><p class="to">To: Maintainers · Contributors</p></div></header>
+<div class="inbox"><b>Work is ready for review in Water Wells</b><span> — Review the work</span></div>
+<div class="frame"><iframe loading="lazy" title="Work ready for review" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Work is ready for review in Water Wells&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;Review the work&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Work is ready for review in Water Wells&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/projects/1/roadmap&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Review the work&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you own or maintain this project on Pipeline.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Work is ready for review in Water Wells
+
+Review the work: http://localhost:3000/workspace/projects/1/roadmap
+
+—
+
+You’re getting this because you own or maintain this project on Pipeline.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m21">
+<header><span class="num">21</span><div><h2>Contribution verified</h2><p class="to">To: Contributor · Contributors</p></div></header>
+<div class="inbox"><b>Your work on Water Wells was verified</b><span> — See your record</span></div>
+<div class="frame"><iframe loading="lazy" title="Contribution verified" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Your work on Water Wells was verified&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;See your record&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;img src=&quot;../../apps/web/public/email/pip-happy.png&quot; width=&quot;56&quot; height=&quot;56&quot; alt=&quot;&quot; style=&quot;display:block;border:0;width:56px;height:56px;margin:0 0 20px&quot;&gt;&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Your work on Water Wells was verified&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/profile&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;See your record&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you contributed to this project.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Your work on Water Wells was verified
+
+See your record: http://localhost:3000/workspace/profile
+
+—
+
+You’re getting this because you contributed to this project.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m22">
+<header><span class="num">22</span><div><h2>Funding or milestone update</h2><p class="to">To: The other side of the agreement · Funding</p></div></header>
+<div class="inbox"><b>Funding for Water Wells from Open Fund: evidence submitted</b><span> — This is a funding commitment, not a payment.</span></div>
+<div class="frame"><iframe loading="lazy" title="Funding or milestone update" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Funding for Water Wells from Open Fund: evidence submitted&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;This is a funding commitment, not a payment.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Funding for Water Wells from Open Fund: evidence submitted&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;This is a funding commitment, not a payment.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/workspace/funding/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Review the agreement&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You’re getting this because you’re part of this funding agreement.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt; &amp;nbsp;·&amp;nbsp; &lt;a href=&quot;http://localhost:3000/unsubscribe?token=sample&quot; style=&quot;color:#a3a3a3&quot;&gt;Unsubscribe from these&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Funding for Water Wells from Open Fund: evidence submitted
+
+This is a funding commitment, not a payment.
+
+Review the agreement: http://localhost:3000/workspace/funding/1
+
+—
+
+You’re getting this because you’re part of this funding agreement.
+
+Notification settings: http://localhost:3000/account/notifications
+
+Unsubscribe from these: http://localhost:3000/unsubscribe?token=sample</pre></div></section>
+<section class="mail" id="m23">
+<header><span class="num">23</span><div><h2>Moderator action</h2><p class="to">To: Affected person (always sent) · Moderation</p></div></header>
+<div class="inbox"><b>A moderator took action on your content</b><span> — The project description included someone’s personal phone number</span></div>
+<div class="frame"><iframe loading="lazy" title="Moderator action" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;A moderator took action on your content&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;The project description included someone’s personal phone number&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;A moderator took action on your content&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 16px;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#d4d4d4;&quot;&gt;You can appeal this decision from the link below.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:4px 0 20px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#0b0b0b;border:1px solid #262626;border-radius:12px;padding:16px 18px&quot;&gt;
+&lt;p style=&quot;margin:0 0 6px;font:500 12px/1.4 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ad89fd&quot;&gt;Reason given&lt;/p&gt;
+&lt;p style=&quot;margin:0;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;white-space:pre-wrap&quot;&gt;The project description included someone’s personal phone number&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/appeals/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;See the details&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;We always send moderation notices, so you can respond to them.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">A moderator took action on your content
+
+You can appeal this decision from the link below.
+
+Reason given:
+The project description included someone’s personal phone number
+
+See the details: http://localhost:3000/appeals/1
+
+—
+
+We always send moderation notices, so you can respond to them.
+
+Notification settings: http://localhost:3000/account/notifications</pre></div></section>
+<section class="mail" id="m24">
+<header><span class="num">24</span><div><h2>Appeal decided</h2><p class="to">To: Affected person (always sent) · Moderation</p></div></header>
+<div class="inbox"><b>Your appeal was accepted</b><span> — The number belonged to the project’s public helpline, so the content is back up.</span></div>
+<div class="frame"><iframe loading="lazy" title="Appeal decided" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;Your appeal was accepted&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;The number belonged to the project’s public helpline, so the content is back up.&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;Your appeal was accepted&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:4px 0 20px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;background:#0b0b0b;border:1px solid #262626;border-radius:12px;padding:16px 18px&quot;&gt;
+&lt;p style=&quot;margin:0 0 6px;font:500 12px/1.4 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#ad89fd&quot;&gt;Moderator’s note&lt;/p&gt;
+&lt;p style=&quot;margin:0;font:400 15px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;white-space:pre-wrap&quot;&gt;The number belonged to the project’s public helpline, so the content is back up.&lt;/p&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/appeals/1&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;See the details&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;We always send moderation notices, so you can respond to them.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">Your appeal was accepted
+
+Moderator’s note:
+The number belonged to the project’s public helpline, so the content is back up.
+
+See the details: http://localhost:3000/appeals/1
+
+—
+
+We always send moderation notices, so you can respond to them.
+
+Notification settings: http://localhost:3000/account/notifications</pre></div></section>
+<section class="mail" id="m25">
+<header><span class="num">25</span><div><h2>Daily or weekly summary</h2><p class="to">To: Anyone who chose a summary · Summaries</p></div></header>
+<div class="inbox"><b>3 updates on Pipeline</b><span> — New assessment for Water Wells: 33% ready</span></div>
+<div class="frame"><iframe loading="lazy" title="Daily or weekly summary" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;color-scheme&quot; content=&quot;dark&quot;&gt;&lt;meta name=&quot;supported-color-schemes&quot; content=&quot;dark&quot;&gt;
+&lt;title&gt;3 updates since your last daily summary&lt;/title&gt;
+&lt;style&gt;a{color:#bde25b}@media (max-width:600px){.card{padding:28px 22px!important}.wrap{padding:24px 12px!important}}&lt;/style&gt;&lt;/head&gt;
+&lt;body style=&quot;margin:0;padding:0;background:#000000&quot;&gt;
+&lt;div style=&quot;display:none;max-height:0;overflow:hidden;opacity:0;color:#000000&quot;&gt;New assessment for Water Wells: 33% ready&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&amp;#8199;&amp;#65279;&amp;#847;&lt;/div&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; bgcolor=&quot;#000000&quot; style=&quot;background:#000000&quot;&gt;&lt;tr&gt;&lt;td class=&quot;wrap&quot; align=&quot;center&quot; style=&quot;padding:40px 16px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:0 4px 20px&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:700 17px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.14em;color:#bde25b;text-decoration:none&quot;&gt;PIPELINE&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td class=&quot;card&quot; bgcolor=&quot;#141414&quot; style=&quot;background:#141414;border:1px solid #262626;border-radius:16px;padding:36px 36px 32px&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 16px;font:500 24px/1.3 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:-0.01em;color:#f5f5f5&quot;&gt;3 updates since your last daily summary&lt;/h1&gt;
+
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:0 0 24px;border-top:1px solid #262626&quot;&gt;&lt;tr&gt;&lt;td style=&quot;padding:14px 0;border-bottom:1px solid #262626&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:500 15px/1.5 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;text-decoration:none&quot;&gt;New assessment for Water Wells: 33% ready&amp;nbsp;&lt;span style=&quot;color:#bde25b&quot;&gt;&amp;rarr;&lt;/span&gt;&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:14px 0;border-bottom:1px solid #262626&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:500 15px/1.5 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;text-decoration:none&quot;&gt;Someone wants to work on a Water Wells task&amp;nbsp;&lt;span style=&quot;color:#bde25b&quot;&gt;&amp;rarr;&lt;/span&gt;&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:14px 0;border-bottom:1px solid #262626&quot;&gt;&lt;a href=&quot;http://localhost:3000&quot; style=&quot;font:500 15px/1.5 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f5f5f5;text-decoration:none&quot;&gt;Work is ready for review in Clinic Records&amp;nbsp;&lt;span style=&quot;color:#bde25b&quot;&gt;&amp;rarr;&lt;/span&gt;&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;table role=&quot;presentation&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;margin:8px 0 0px&quot;&gt;&lt;tr&gt;&lt;td bgcolor=&quot;#bde25b&quot; style=&quot;border-radius:999px;background:#bde25b&quot;&gt;
+&lt;a href=&quot;http://localhost:3000/inbox&quot; style=&quot;display:inline-block;padding:13px 26px;font:600 15px/1 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;text-decoration:none;border-radius:999px&quot;&gt;Open your inbox&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:24px 4px 0;font:400 12px/1.6 'Space Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#a3a3a3&quot;&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;You chose a daily summary for these updates.&lt;/p&gt;
+&lt;p style=&quot;margin:0 0 8px&quot;&gt;&lt;a href=&quot;http://localhost:3000/account/notifications&quot; style=&quot;color:#a3a3a3&quot;&gt;Notification settings&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:0&quot;&gt;Pipeline helps open-source projects work toward the Digital Public Goods Standard. Readiness scores are our own estimate, not DPG certification.&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><pre class="text">3 updates since your last daily summary
+
+- New assessment for Water Wells: 33% ready
+  http://localhost:3000
+
+- Someone wants to work on a Water Wells task
+  http://localhost:3000
+
+- Work is ready for review in Clinic Records
+  http://localhost:3000
+
+Open your inbox: http://localhost:3000/inbox
+
+—
+
+You chose a daily summary for these updates.
+
+Notification settings: http://localhost:3000/account/notifications</pre></div></section></main>
+<script>
+const fit=f=>{try{f.style.height=f.contentDocument.documentElement.scrollHeight+'px'}catch(e){}};
+document.querySelectorAll('iframe').forEach(f=>f.addEventListener('load',()=>fit(f)));
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.v;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));requestAnimationFrame(()=>document.querySelectorAll('iframe').forEach(fit))});
+</script></body></html>

@@ -10,6 +10,8 @@ import { Sparkles } from 'lucide-react';
 import { Reveal } from '@/components/motion';
 import { Button } from '@/components/ui/button';
 import { RequestTask } from './request';
+import { PipeMosaic } from '@/components/brand/pipe-mosaic';
+import { EmptyState } from '@/components/empty-state';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Open tasks · Pipeline' };
@@ -113,44 +115,53 @@ export default async function TasksPage({
   return (
     <main>
       <header className="border-b border-border">
-        <div className="mx-auto max-w-7xl px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
-          <h1 className="animate-rise text-4xl font-medium tracking-[-0.03em] sm:text-6xl">{t('title')}</h1>
-          <p className="mt-4 max-w-[60ch] animate-rise text-lg text-muted-foreground [animation-delay:60ms]">
-            {t('lead')}
-          </p>
-          <form
-            role="search"
-            aria-label={t('filters')}
-            className="mt-10 flex animate-rise flex-wrap items-end gap-3 [animation-delay:120ms]"
-          >
-            {(
-              [
-                ['skill', t('skill'), q.skill, skills.map((k) => [k.slug, k.name])],
-                ['sdg', t('sdg'), q.sdg, sdgs.map((g) => [g.id, `${g.id}. ${g.title}`])],
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-14 pb-10 sm:px-8 sm:pt-20 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+          <div>
+            <h1 className="animate-rise text-4xl font-medium tracking-[-0.03em] sm:text-6xl">{t('title')}</h1>
+            <p className="mt-4 max-w-[60ch] animate-rise text-lg text-muted-foreground [animation-delay:60ms]">
+              {t('lead')}
+            </p>
+            <form
+              role="search"
+              aria-label={t('filters')}
+              className="mt-10 flex animate-rise flex-wrap items-end gap-3 [animation-delay:120ms]"
+            >
+              {(
                 [
-                  'indicator',
-                  t('indicatorFilter'),
-                  q.indicator,
-                  CURRENT_STANDARD.indicators.map((i) => [i.id, `${i.id}. ${i.name}`]),
-                ],
-              ] as const
-            ).map(([name, label, value, options]) => (
-              <label key={name} className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-                {label}
-                <select name={name} defaultValue={value ?? ''} className="field max-w-64">
-                  <option value="">{t('any')}</option>
-                  {options.map(([v, l]) => (
-                    <option key={v} value={v}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-            <Button type="submit" size="lg">
-              {t('apply')}
-            </Button>
-          </form>
+                  ['skill', t('skill'), q.skill, skills.map((k) => [k.slug, k.name])],
+                  ['sdg', t('sdg'), q.sdg, sdgs.map((g) => [g.id, `${g.id}. ${g.title}`])],
+                  [
+                    'indicator',
+                    t('indicatorFilter'),
+                    q.indicator,
+                    CURRENT_STANDARD.indicators.map((i) => [i.id, `${i.id}. ${i.name}`]),
+                  ],
+                ] as const
+              ).map(([name, label, value, options]) => (
+                <label key={name} className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+                  {label}
+                  <select name={name} defaultValue={value ?? ''} className="field max-w-64">
+                    <option value="">{t('any')}</option>
+                    {options.map(([v, l]) => (
+                      <option key={v} value={v}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+              <Button type="submit" size="lg">
+                {t('apply')}
+              </Button>
+            </form>
+          </div>
+          <PipeMosaic
+            seed={8}
+            mood="happy"
+            cols={8}
+            rows={6}
+            className="hidden w-full animate-rise [animation-delay:120ms] lg:block"
+          />
         </div>
       </header>
 
@@ -189,9 +200,17 @@ export default async function TasksPage({
             {t('all', { n: tasks.length })}
           </h2>
           {tasks.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#333] px-6 py-16 text-center text-sm text-muted-foreground">
-              {t('empty')}
-            </div>
+            <EmptyState
+              seed={5}
+              mood="concerned"
+              title={t('empty')}
+              body={t('emptyBody')}
+              action={
+                <Link href="/tasks" className="text-sm text-primary underline underline-offset-4">
+                  {t('clearFilters')}
+                </Link>
+              }
+            />
           ) : (
             <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {tasks.map((task, i) => (

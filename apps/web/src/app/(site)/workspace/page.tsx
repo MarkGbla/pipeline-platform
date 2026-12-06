@@ -6,6 +6,7 @@ import { ProjectState } from '@/components/project-state';
 import { buttonVariants } from '@/components/ui/button';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
+import { EmptyState } from '@/components/empty-state';
 
 export default async function Workspace() {
   const actor = await requireUser('/workspace');
@@ -30,9 +31,7 @@ export default async function Workspace() {
           </Link>
         </div>
         {projects.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed border-[#333] px-6 py-12 text-center text-sm text-muted-foreground">
-            {t('noProjects')}
-          </p>
+          <EmptyState className="mt-4" seed={11} title={t('noProjectsTitle')} body={t('noProjectsBody')} />
         ) : (
           <ul className="mt-4 space-y-2">
             {projects.map((p, i) => (
@@ -67,9 +66,7 @@ export default async function Workspace() {
           </Link>
         </div>
         {orgs.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed border-[#333] px-6 py-12 text-center text-sm text-muted-foreground">
-            {t('noOrgs')}
-          </p>
+          <EmptyState className="mt-4" size="sm" seed={23} title={t('noOrgs')} />
         ) : (
           <ul className="mt-4 space-y-2">
             {orgs.map((m) => (

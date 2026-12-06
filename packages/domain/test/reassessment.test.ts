@@ -3,6 +3,7 @@ import {
   CHANGE_RUNS_PER_HOUR,
   REASSESS_DEBOUNCE_MS,
   createAssessmentService,
+  PRELIMINARY,
   createGitHubService,
   type GitHubClient,
 } from '../src';
@@ -170,5 +171,57 @@ describe('event-driven reassessment (P2.1)', () => {
     const id = (await services.assessment.onRepositoryChanged(projectId, ['LICENSE'], 'c3'))!;
     const run = await h.prisma.assessmentRun.findUniqueOrThrow({ where: { id } });
     expect(run.notBefore!.getTime() - h.clock.now().getTime()).toBe(3600_000);
+  });
+});
+
+describe('preliminary readiness check during review', () => {
+  it('runs only for a project in review, and starts no owner-facing follow-ups', async () => {
+    const owner = await h.user('prelim-owner@example.org');
+    const p = await h.prisma.project.create({
+      data: {
+        slug: 'prelim',
+        name: 'Prelim',
+        summary: 's',
+        problem: 'p',
+        state: 'DRAFT',
+        ownerUserId: owner.userId,
+        sdgs: { create: { sdgId: 6 } },
+      },
+    });
+    // A draft gets nothing, and only the preliminary trigger is allowed during review.
+    expect(await services.assessment.requestSystemRun(p.id, PRELIMINARY, 'evt-0')).toBeNull();
+    await h.prisma.project.update({ where: { id: p.id }, data: { state: 'UNDER_REVIEW' } });
+    expect(await services.assessment.requestSystemRun(p.id, 'baseline', 'approved')).toBeNull();
+
+    const runId = (await services.assessment.requestSystemRun(p.id, PRELIMINARY, 'evt-1'))!;
+    expect(await services.assessment.execute(runId)).toBe('completed');
+    const run = await h.prisma.assessmentRun.findUniqueOrThrow({ where: { id: runId } });
+    expect([run.trigger, run.status, run.isCurrent]).toEqual([PRELIMINARY, 'COMPLETED', true]);
+    // No assessment.updated event: no proposed tasks, owner notifications or application drafts follow.
+    expect(
+      await h.prisma.outboxEvent.count({ where: { type: 'assessment.updated', aggregateId: p.id } }),
+    ).toBe(0);
+  });
+
+  it('still starts the owner follow-ups if the project was approved before the check ran', async () => {
+    const owner = await h.user('prelim-owner2@example.org');
+    const p = await h.prisma.project.create({
+      data: {
+        slug: 'prelim2',
+        name: 'Prelim 2',
+        summary: 's',
+        problem: 'p',
+        state: 'UNDER_REVIEW',
+        ownerUserId: owner.userId,
+      },
+    });
+    const runId = (await services.assessment.requestSystemRun(p.id, PRELIMINARY, 'evt-2'))!;
+    await h.prisma.project.update({ where: { id: p.id }, data: { state: 'APPROVED' } });
+    // The approval's baseline merges into the queued run instead of adding a second one.
+    expect(await services.assessment.requestSystemRun(p.id, 'baseline', 'approved')).toBeNull();
+    expect(await services.assessment.execute(runId)).toBe('completed');
+    expect(
+      await h.prisma.outboxEvent.count({ where: { type: 'assessment.updated', aggregateId: p.id } }),
+    ).toBe(1);
   });
 });

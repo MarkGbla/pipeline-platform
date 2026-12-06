@@ -17,6 +17,60 @@
   --animate-flow-x: flow-x var(--dur, 9s) cubic-bezier(0.45, 0, 0.55, 1) infinite both;
   --animate-flow-y: flow-y var(--dur, 9s) cubic-bezier(0.45, 0, 0.55, 1) infinite both;
   --animate-breathe: breathe 12s ease-in-out infinite;
+  --animate-typing: typing 1.1s ease-in-out infinite;
+  --animate-pip-blink: pip-blink 5s ease-in-out infinite;
+  --animate-pip-bubble: pip-bubble 1.4s var(--ease-out-expo) infinite both;
+  --animate-pip-bob: pip-bob 1.6s ease-in-out infinite alternate;
+  --animate-pipe-flow: pipe-flow 1.4s linear infinite;
+  @keyframes pipe-flow {
+    from {
+      stroke-dashoffset: 12;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes pip-blink {
+    0%,
+    92%,
+    100% {
+      transform: scaleY(1);
+    }
+    95% {
+      transform: scaleY(0.1);
+    }
+  }
+  /* Bubbles leave the pipe small, swell, and fade as they rise. */
+  @keyframes pip-bubble {
+    0% {
+      opacity: 0;
+      transform: translateY(7px) scale(0.3);
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-5px) scale(1);
+    }
+  }
+  @keyframes pip-bob {
+    to {
+      transform: translateY(-1.5px);
+    }
+  }
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
   /* A pulse crosses in the first 55% of its cycle, then rests, so the grid is quiet most of the time. */
   @keyframes flow-x {
     0% {
@@ -256,4 +310,9 @@ details.faq[open]::details-content {
   &:focus-visible {
     border-color: var(--lime);
   }
+}
+
+/* The floating assistant button must never sit on the footer's readiness disclaimer. */
+body:has([data-assistant-fab]) footer {
+  padding-bottom: 5.5rem;
 }

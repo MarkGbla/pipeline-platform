@@ -1,5 +1,6 @@
 import { ClipboardCheck, GitCommitHorizontal, ListTodo } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { EmptyState } from '@/components/empty-state';
 
 const ICON = { task: ListTodo, assessment: ClipboardCheck, contribution: GitCommitHorizontal } as const;
 
@@ -29,7 +30,7 @@ export async function ActivityFeed({
         {t('active', { n: feed.activeContributors, days: feed.windowDays })}
       </p>
       {feed.items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('empty')}</p>
+        <EmptyState size="sm" seed={41} title={t('empty')} />
       ) : (
         <ol className="relative space-y-4 pt-2 text-sm before:absolute before:top-4 before:bottom-2 before:left-[13px] before:w-px before:bg-border">
           {feed.items.map((i) => {

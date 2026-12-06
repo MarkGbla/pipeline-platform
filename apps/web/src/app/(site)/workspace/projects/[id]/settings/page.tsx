@@ -36,7 +36,12 @@ export default async function ProjectSettings({ params }: { params: Promise<{ id
         {editable && canEdit ? (
           <p className="max-w-[70ch] text-sm text-muted-foreground">{t('reposInSetup')}</p>
         ) : (
-          <Repositories projectId={project.id} repos={repos} canManage={canEdit} />
+          <Repositories
+            projectId={project.id}
+            repos={repos}
+            canManage={canEdit}
+            locked={['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state)}
+          />
         )}
       </section>
 

@@ -12,9 +12,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Wordmark } from '@/components/brand/wordmark';
+import { ADMIN_NAMESPACES, pickClientMessages } from '@/i18n/client-namespaces';
 import { SideNav } from '@/components/side-nav';
 import { currentActor } from '@/server/actor';
 import { signOut } from '@/server/auth';
@@ -83,70 +85,73 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   );
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-sidebar-border bg-surface lg:flex">
-        <div className="flex h-16 shrink-0 items-center gap-2.5 px-6">
-          <Wordmark className="h-3.5 w-auto text-primary" />
-          <span className="text-sm text-muted-foreground">{t('console')}</span>
-        </div>
-        <div className="flex-1 overflow-y-auto px-3 py-4">{nav}</div>
-        <div className="border-t border-sidebar-border p-3">{siteLink}</div>
-      </aside>
+    // The console's client components need its own messages too; the rest of the site never downloads them.
+    <NextIntlClientProvider messages={pickClientMessages(await getMessages(), ADMIN_NAMESPACES)}>
+      <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside className="sticky top-0 hidden h-dvh flex-col border-r border-sidebar-border bg-surface lg:flex">
+          <div className="flex h-16 shrink-0 items-center gap-2.5 px-6">
+            <Wordmark className="h-3.5 w-auto text-primary" />
+            <span className="text-sm text-muted-foreground">{t('console')}</span>
+          </div>
+          <div className="flex-1 overflow-y-auto px-3 py-4">{nav}</div>
+          <div className="border-t border-sidebar-border p-3">{siteLink}</div>
+        </aside>
 
-      <div className="flex min-h-dvh min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-          <MobileNav label={t('menu')}>
-            {nav}
-            <div className="mt-4 border-t border-sidebar-border pt-3">{siteLink}</div>
-          </MobileNav>
-          <Wordmark className="h-3 w-auto shrink-0 text-primary lg:hidden max-sm:hidden" />
-          <div className="min-w-0 flex-1">
-            <JumpMenu
-              items={groups.flatMap((g) =>
-                g.items.map((i) => ({ ...i, icon: undefined, group: g.title ?? '' })),
-              )}
-              labels={{
-                jump: t('jump'),
-                placeholder: t('jumpPlaceholder'),
-                empty: t('jumpEmpty'),
-                close: t('jumpClose'),
-              }}
-            />
-          </div>
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden
-              className="inline-flex size-9 items-center justify-center rounded-full bg-violet/15 text-xs font-medium text-violet"
-            >
-              {initials}
-            </span>
-            <span className="hidden leading-tight md:block">
-              <span className="block text-sm">{name}</span>
-              <span className="block text-xs text-muted-foreground">
-                {actor.platformRoles.map((r) => t(`role.${r}`)).join(', ')}
-              </span>
-            </span>
-            <form
-              action={async () => {
-                'use server';
-                await signOut({ redirectTo: '/admin/signin' });
-              }}
-            >
-              <button
-                type="submit"
-                aria-label={t('signOut')}
-                title={t('signOut')}
-                className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        <div className="flex min-h-dvh min-w-0 flex-col">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+            <MobileNav label={t('menu')}>
+              {nav}
+              <div className="mt-4 border-t border-sidebar-border pt-3">{siteLink}</div>
+            </MobileNav>
+            <Wordmark className="h-3 w-auto shrink-0 text-primary lg:hidden max-sm:hidden" />
+            <div className="min-w-0 flex-1">
+              <JumpMenu
+                items={groups.flatMap((g) =>
+                  g.items.map((i) => ({ ...i, icon: undefined, group: g.title ?? '' })),
+                )}
+                labels={{
+                  jump: t('jump'),
+                  placeholder: t('jumpPlaceholder'),
+                  empty: t('jumpEmpty'),
+                  close: t('jumpClose'),
+                }}
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden
+                className="inline-flex size-9 items-center justify-center rounded-full bg-violet/15 text-xs font-medium text-violet"
               >
-                <LogOut aria-hidden className="size-4" />
-              </button>
-            </form>
+                {initials}
+              </span>
+              <span className="hidden leading-tight md:block">
+                <span className="block text-sm">{name}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {actor.platformRoles.map((r) => t(`role.${r}`)).join(', ')}
+                </span>
+              </span>
+              <form
+                action={async () => {
+                  'use server';
+                  await signOut({ redirectTo: '/admin/signin' });
+                }}
+              >
+                <button
+                  type="submit"
+                  aria-label={t('signOut')}
+                  title={t('signOut')}
+                  className="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <LogOut aria-hidden className="size-4" />
+                </button>
+              </form>
+            </div>
+          </header>
+          <div id="main" className="flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+            <div className="mx-auto max-w-[88rem]">{children}</div>
           </div>
-        </header>
-        <div id="main" className="flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-          <div className="mx-auto max-w-[88rem]">{children}</div>
         </div>
       </div>
-    </div>
+    </NextIntlClientProvider>
   );
 }

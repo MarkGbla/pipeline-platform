@@ -8,6 +8,7 @@ import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { api, ApiError } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
+import { EmptyState } from '@/components/empty-state';
 
 type Kind = 'DESKTOP' | 'MOBILE' | 'PHOTO';
 type Media = { id: string; kind: Kind; caption: string; width: number; height: number; position: number };
@@ -151,7 +152,7 @@ export function ShowcaseEditor({
 
       <section aria-label={t('title')}>
         {media.length === 0 ? (
-          <p className="text-muted-foreground">{t('empty')}</p>
+          <EmptyState size="sm" seed={37} title={t('empty')} />
         ) : (
           <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {media.map((m, i) => (

@@ -234,7 +234,20 @@
     "enableSponsorship": "Turn on",
     "disableSponsorship": "Turn off",
     "recognition": "Recognition",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "preliminaryAssessment": "Preliminary assessment",
+    "glance": {
+      "title": "At a glance",
+      "readiness": "Preliminary readiness",
+      "readinessPending": "The readiness check has not finished yet. It runs after screening; refresh in a minute.",
+      "aiOff": "AI checks were unavailable, so some rules could not be judged and the score may be low.",
+      "screening": "AI screening",
+      "confident": "{n} of {total} sections with medium or high confidence",
+      "gaps": "{n, plural, =0 {No sections missing evidence} one {# section missing evidence} other {# sections missing evidence}}",
+      "harm": "Harmful-use concern raised",
+      "noHarm": "No harmful-use concern",
+      "note": "Both are advisory and run on the submission as it is now. The owner sees the full assessment only after acceptance."
+    }
   },
   "Nav": {
     "main": "Main",
@@ -327,7 +340,17 @@
     "tabsLabel": "Project sections",
     "overview": "Overview",
     "showcaseTab": "Showcase",
-    "seeAllImages": "See all {n, plural, one {# image} other {# images}}"
+    "seeAllImages": "See all {n, plural, one {# image} other {# images}}",
+    "contributorsList": "People who worked on this project",
+    "contributorsMore": "and {n} more",
+    "contributorsCount": "{count, plural, one {# contributor} other {# contributors}}",
+    "contributorAria": "{name}: {count, plural, one {# contribution} other {# contributions}} to this project, the last on {date}",
+    "contributorOnGithub": "On GitHub · not on Pipeline yet",
+    "contributorOnPipeline": "Pipeline contributor",
+    "contributorWork": "Contributions",
+    "contributorLast": "Last one",
+    "contributorOpenGithub": "Open GitHub profile",
+    "contributorOpenPortfolio": "View portfolio"
   },
   "Static": {
     "privacy": {
@@ -520,7 +543,8 @@
     "project_not_archived": "This project is not archived.",
     "project_archived_by_admin": "The Pipeline team archived this project, so only they can restore it.",
     "project_not_deletable": "Only a draft that was never submitted or attested can be deleted. Archive it instead.",
-    "project_state_changed": "This project changed in the meantime. Reload the page and try again."
+    "project_state_changed": "This project changed in the meantime. Reload the page and try again.",
+    "repository_locked_in_review": "This repository stays connected while the project is in review. You can disconnect it after the decision."
   },
   "Account": {
     "title": "Account",
@@ -615,7 +639,9 @@
       "repository": "Connect GitHub (optional)",
       "attestation": "Confirm you have the right to register it",
       "review": "Submit for review"
-    }
+    },
+    "noProjectsTitle": "No projects yet",
+    "noProjectsBody": "Register an open-source project and we’ll review it, then assess it against the Digital Public Goods Standard."
   },
   "Project": {
     "changesRequested": "A reviewer asked for changes",
@@ -699,7 +725,8 @@
     },
     "unlinkConfirm": "Disconnect repository",
     "unlinking": "Disconnecting…",
-    "reconnectGitHub": "Reconnect GitHub"
+    "reconnectGitHub": "Reconnect GitHub",
+    "unlinkLocked": "Repositories stay connected while the project is in review, because the reviewer is checking them. You can disconnect after the decision."
   },
   "Wizard": {
     "title": "Set up your project",
@@ -1038,7 +1065,8 @@
       "show": "show on public page",
       "change_type": "change type"
     },
-    "decisionNote": "Reason for your decision"
+    "decisionNote": "Reason for your decision",
+    "emptyTitle": "No tasks yet"
   },
   "Tasks": {
     "title": "Open tasks",
@@ -1084,7 +1112,9 @@
       "pull": "Pull request #{n}",
       "noGithub": "Not published to GitHub yet.",
       "referenceLink": "Read the requirement in the DPG Standard"
-    }
+    },
+    "emptyBody": "Try fewer filters. New tasks appear as projects get assessed.",
+    "clearFilters": "Clear filters"
   },
   "Contributor": {
     "skills": "Skills: {list}",
@@ -1183,7 +1213,8 @@
     "empty": "Nothing here yet.",
     "unread": "Unread:",
     "markRead": "Mark read",
-    "markAll": "Mark all read"
+    "markAll": "Mark all read",
+    "emptyBody": "Review decisions, task requests and new assessments will show up here."
   },
   "NotificationSettings": {
     "title": "Notification settings",
@@ -1224,21 +1255,38 @@
     "manage": "Manage notification settings"
   },
   "Assistant": {
-    "back": "Back to project",
     "title": "Project assistant",
-    "disclaimer": "Answers are AI-generated from your latest assessment and roadmap. Check the cited rules and tasks; nothing here changes your results. Your conversation is private and deleted after 90 days.",
     "you": "You",
-    "aiLabel": "AI-generated",
-    "thinking": "Writing an answer…",
+    "aiLabel": "Assistant · AI-generated",
+    "thinking": "The assistant is writing an answer",
     "failed": "The assistant couldn’t answer. Try again later.",
     "ask": "Your question",
-    "placeholder": "e.g. What should we fix first to raise readiness?",
-    "send": "Ask",
+    "placeholder": "Ask a question",
+    "send": "Send",
     "noRef": "interpretation, no cited data",
     "recommendations": "Recommendations",
     "proposedTasks": "Suggested tasks",
     "addTask": "Add to roadmap as proposed",
-    "added": "Added: view roadmap"
+    "added": "Added: view roadmap",
+    "fab": "Ask the assistant",
+    "close": "Close",
+    "subtitle": "Answers from your assessment and roadmap",
+    "conversation": "Conversation with the project assistant",
+    "loading": "Loading your conversation",
+    "emptyTitle": "Ask about this project",
+    "emptyBody": "It reads your latest assessment and roadmap, cites what it uses, and can suggest tasks for your roadmap.",
+    "suggestions": "Suggested questions",
+    "suggest": {
+      "a": "What should we fix first to raise readiness?",
+      "b": "Which indicators are we closest to meeting?",
+      "c": "Explain our biggest gap in plain words"
+    },
+    "slow": "Still working. Answers can take up to a minute.",
+    "retry": "Ask again",
+    "disclaimerShort": "AI-generated. It never changes your results. Private, deleted after 90 days.",
+    "waitHint": "You can keep browsing; the answer will be here.",
+    "badgePending": "Answer on the way",
+    "badgeNew": "New answer"
   },
   "Report": {
     "open": "Report",
@@ -2212,5 +2260,11 @@
     "collected": "Collected",
     "collected_stored": "Collected and stored",
     "collected_stored_distributed": "Collected, stored and shared"
+  },
+  "NotFound": {
+    "title": "We couldn’t find that page",
+    "body": "The link might be old, or the page may have moved. Pip checked the pipes and came up empty.",
+    "home": "Go to the home page",
+    "explore": "Explore projects"
   }
 }

@@ -22,6 +22,7 @@ import {
   PROJECT_MODERATED,
   PROJECT_REJECTED,
   PROJECT_SUBMITTED,
+  PRELIMINARY,
   SUMMARY_REQUESTED,
   SUMMARY_RESUME,
   TASK_ACCEPTED,
@@ -52,12 +53,22 @@ export function createProcessors(c: Container): Record<string, ProcessorSpec> {
       c.services.notifications.handle(job.name, job.data.aggregateId, (job.data.payload ?? {}) as never),
   };
   return {
+    // Submission: screen, then queue a preliminary readiness check so the admin has a score before deciding.
+    // Both are idempotent on retry: screening checks the state, and the run is keyed to this outbox event.
     [PROJECT_SUBMITTED]: {
       timeoutMs: 180_000,
-      run: (job) =>
-        c.services.admission.processScreening(job.data.aggregateId, {
+      run: async (job) => {
+        const screened = await c.services.admission.processScreening(job.data.aggregateId, {
           correlationId: job.data.correlationId,
-        }),
+        });
+        await c.services.assessment.requestSystemRun(
+          job.data.aggregateId,
+          PRELIMINARY,
+          String(job.id ?? job.data.correlationId),
+          job.data.correlationId,
+        );
+        return screened;
+      },
     },
     [GITHUB_WEBHOOK]: {
       timeoutMs: 60_000,

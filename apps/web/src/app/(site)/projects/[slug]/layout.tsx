@@ -1,9 +1,11 @@
 import { ArrowRight, ArrowUpRight, BadgeCheck, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { AvatarStack } from '@/components/avatar-stack';
 import { NavLinks } from '@/components/nav-links';
 import { SdgTile } from '@/components/sdg-tile';
 import { buttonVariants } from '@/components/ui/button';
+import { getContainer } from '@/server/container';
 import { loadProject, loadShowcase } from './_data';
 
 /** Header and section tabs shared by a project's Overview and Showcase. */
@@ -15,7 +17,14 @@ export default async function ProjectLayout({
   children: React.ReactNode;
 }) {
   const { slug } = await params;
-  const [p, showcase] = await Promise.all([loadProject(slug), loadShowcase(slug)]);
+  const [p, showcase, contributors] = await Promise.all([
+    loadProject(slug),
+    loadShowcase(slug),
+    // A missing or unpublished project must still 404 through loadProject, not fail here first.
+    getContainer()
+      .services.activity.publicContributors(slug)
+      .catch(() => ({ people: [], others: 0 })),
+  ]);
   const t = await getTranslations('Public');
   const links = Object.entries((p.links ?? {}) as Record<string, string>).filter(([, v]) =>
     /^https?:\/\//.test(v),
@@ -77,6 +86,9 @@ export default async function ProjectLayout({
                     <ArrowUpRight aria-hidden />
                   </a>
                 ))}
+              </div>
+              <div className="mt-6">
+                <AvatarStack people={contributors.people} others={contributors.others} />
               </div>
             </div>
             <div className="flex animate-rise flex-wrap items-end gap-8 [animation-delay:120ms]">

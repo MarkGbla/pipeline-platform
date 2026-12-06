@@ -33,6 +33,8 @@ export const REASSESS_COOLDOWN_MS = 10 * 60 * 1000;
 export const REASSESS_DAILY_QUOTA = 5;
 export const ASSESSMENT_UPDATED = 'assessment.updated';
 export const REPOSITORY_CHANGED = 'repository.changed';
+/** A check run while a project is in review, for the admin deciding on it. Nothing owner-facing follows from it. */
+export const PRELIMINARY = 'preliminary';
 /** Repository changes wait this long for more changes before a targeted run starts; each change resets it. */
 export const REASSESS_DEBOUNCE_MS = 5 * 60 * 1000;
 export const CHANGE_RUNS_PER_HOUR = 6;
@@ -197,11 +199,16 @@ export function createAssessmentService({
       });
     },
 
-    /** System triggers: baseline on approval, repository changes, overrides. Skips if a run is already pending. */
+    /**
+     * System triggers: preliminary during review, baseline on approval, repository changes, overrides. Skips if a
+     * run is already pending.
+     */
     async requestSystemRun(projectId: string, trigger: string, key: string, correlationId?: string) {
       return uow.run(async (r) => {
         const project = await r.projects.findById(projectId);
-        if (project?.state !== 'APPROVED') return null;
+        const allowed =
+          project?.state === 'APPROVED' || (trigger === PRELIMINARY && project?.state === 'UNDER_REVIEW');
+        if (!allowed) return null;
         // One pending run per project: a queued targeted run is widened to a full one. A run that is already
         // running doesn't block: the new run waits for it (see execute), so the change is never lost.
         const queued = await r.assessment.queuedRun(projectId);
@@ -469,19 +476,22 @@ export function createAssessmentService({
             )?.lastSyncedCommitSha ?? null;
           if ((input.repo?.commitSha ?? null) === latestSha)
             await r.assessment.promoteIfLatest(runId, run.projectId, run.createdAt);
-          await r.outbox.add({
-            type: ASSESSMENT_UPDATED,
-            aggregateId: run.projectId,
-            dedupeKey: `${ASSESSMENT_UPDATED}:${runId}`,
-            correlationId: opts.correlationId,
-            payload: {
-              runId,
-              readiness: agg.readiness,
-              previousReadiness: prev?.readiness ?? null,
-              metCount: agg.metCount,
-              targetRules: run.targetRules,
-            },
-          });
+          // A preliminary run informs the admin only: no proposed tasks, owner notices or application drafts.
+          // If the project was approved meanwhile, the baseline merged into this run, so the follow-ups go ahead.
+          if (run.trigger !== PRELIMINARY || (await r.projects.findById(run.projectId))?.state === 'APPROVED')
+            await r.outbox.add({
+              type: ASSESSMENT_UPDATED,
+              aggregateId: run.projectId,
+              dedupeKey: `${ASSESSMENT_UPDATED}:${runId}`,
+              correlationId: opts.correlationId,
+              payload: {
+                runId,
+                readiness: agg.readiness,
+                previousReadiness: prev?.readiness ?? null,
+                metCount: agg.metCount,
+                targetRules: run.targetRules,
+              },
+            });
           await record(r, system, 'assessment.complete', run.projectId, opts, {
             runId,
             metCount: agg.metCount,

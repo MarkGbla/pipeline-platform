@@ -10,7 +10,7 @@ export default async function TourPage() {
   const t = await getTranslations('Pages.tour');
   return (
     <main>
-      <PageHeader title={t('title')} lede={t('lede')} />
+      <PageHeader title={t('title')} lede={t('lede')} pip={{ seed: 44, mood: 'happy' }} />
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
         <Gallery
           roles={ROLES.map((r) => ({ id: r, label: t(`roles.${r}`) }))}

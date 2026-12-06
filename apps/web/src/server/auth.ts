@@ -4,6 +4,7 @@ import NextAuth, { type NextAuthConfig } from 'next-auth';
 import GitHub from 'next-auth/providers/github';
 import Google from 'next-auth/providers/google';
 import type { Provider } from 'next-auth/providers';
+import { signInEmail } from '@pipeline/domain';
 import { getContainer } from './container';
 import { allowedHosts, hostsFromEnv } from './hosts';
 
@@ -48,7 +49,7 @@ export function buildAuthConfig(): NextAuthConfig {
         await c.email.send({
           to: identifier,
           subject: `Sign in to Pipeline`,
-          text: `Sign in to Pipeline (${host}):\n\n${url}\n\nThis link expires in 15 minutes. If you did not request it, ignore this email.`,
+          ...signInEmail(url, identifier),
         });
       },
     },

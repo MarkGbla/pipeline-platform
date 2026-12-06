@@ -1,11 +1,11 @@
 import type { UnitOfWork } from '@pipeline/db';
 import type { Clock } from '../ports/clock';
 import type { EmailProvider } from '../ports/email';
+import { renderEmail, type PipMood } from './email-layout';
 import type { Signer } from '../ports/security';
 import type { Actor } from '../shared/actor';
 import { UnauthenticatedError, ValidationError } from '../shared/errors';
 import {
-  APPROVAL_LABEL,
   PROJECT_APPROVED,
   PROJECT_CHANGES_REQUESTED,
   PROJECT_MODERATED,
@@ -64,6 +64,87 @@ export type Notice = {
   link: string;
   key: string;
 };
+
+const OWNER = 'You’re getting this because you own or maintain this project on Pipeline.';
+const SECURITY = 'We always send security notices, so you hear about every change to your account.';
+const MODERATION = 'We always send moderation notices, so you can respond to them.';
+/** Per type: the button, why it arrived, and Pip's mood (happy only for good news). */
+const EMAIL_COPY: Record<
+  NotificationType,
+  { action: string; reason: string; mood?: (title: string) => PipMood }
+> = {
+  'project.decision': {
+    action: 'Open your project',
+    reason: OWNER,
+    mood: (t) => (t.endsWith('accepted into Pipeline') ? 'happy' : 'idle'),
+  },
+  'assessment.completed': { action: 'See the assessment', reason: OWNER },
+  'assessment.readiness_changed': { action: 'See what changed', reason: OWNER },
+  'task.assignment_requested': { action: 'Review the request', reason: OWNER },
+  'task.assignment': {
+    action: 'Open your contributions',
+    reason: 'You’re getting this because you asked to work on this task.',
+    mood: (t) => (t.startsWith('You can start') ? 'happy' : 'idle'),
+  },
+  'task.review_requested': { action: 'Review the work', reason: OWNER },
+  'contribution.verified': {
+    action: 'See your record',
+    reason: 'You’re getting this because you contributed to this project.',
+    mood: () => 'happy',
+  },
+  'org.verification': {
+    action: 'Open the organization',
+    reason: 'You’re getting this because you administer this organization on Pipeline.',
+    mood: (t) => (t.endsWith('is now verified') ? 'happy' : 'idle'),
+  },
+  'funding.update': {
+    action: 'Review the agreement',
+    reason: 'You’re getting this because you’re part of this funding agreement.',
+  },
+  'moderation.action': { action: 'See the details', reason: MODERATION },
+  'security.event': { action: 'Review your sessions', reason: SECURITY },
+};
+/** "Reason: …", "Moderator note: …": someone else's words, shown set apart in the email. */
+const QUOTED = /^(Reason|Moderator note|A reviewer asked for changes): ([\s\S]+)$/;
+const splitBody = (body: string) => {
+  const m = body.match(QUOTED);
+  if (!m) return { paragraphs: body ? [body] : [] };
+  const [, label, text] = m;
+  const rest = text!.replace(/\. You can appeal from the link below\.$/, '');
+  return {
+    paragraphs: rest !== text ? ['You can appeal this decision from the link below.'] : [],
+    quote: {
+      label:
+        label === 'Moderator note'
+          ? 'Moderator’s note'
+          : label === 'Reason'
+            ? 'Reason given'
+            : 'What the reviewer asked for',
+      text: rest,
+    },
+  };
+};
+
+/** One notification as an email (also used by the template preview, so the preview is what gets sent). */
+export function renderNotificationEmail(
+  n: { type: string; title: string; body?: string | null; link: string },
+  appUrl: string,
+  unsubscribeUrl?: string,
+) {
+  const copy = EMAIL_COPY[n.type as NotificationType] ?? { action: 'Open Pipeline', reason: SECURITY };
+  const body = splitBody(n.body ?? '');
+  return renderEmail(
+    {
+      preheader: body.quote?.text ?? body.paragraphs[0] ?? copy.action,
+      heading: n.title,
+      ...body,
+      action: { label: copy.action, url: `${appUrl}${n.link}` },
+      mood: copy.mood?.(n.title),
+      footer: { reason: copy.reason, manageUrl: `${appUrl}/account/notifications`, unsubscribeUrl },
+    },
+    appUrl,
+  );
+}
 
 /**
  * Notifications (P2.7): in-app rows plus email by preference, deduped per event and recipient.
@@ -143,19 +224,26 @@ export function createNotificationService({
     switch (event) {
       case PROJECT_APPROVED:
         return {
-          title: `${name}: ${APPROVAL_LABEL}`,
-          body: 'A baseline assessment will appear on your dashboard shortly. This is not DPG recognition or certification.',
+          title: `${name} was accepted into Pipeline`,
+          body: `We’re running its first assessment now, and it’ll be on your dashboard in a few minutes. Being accepted into Pipeline isn’t DPG recognition or certification.`,
         };
       case PROJECT_CHANGES_REQUESTED:
         return {
-          title: `${name}: changes requested`,
+          title: `Changes requested for ${name}`,
           body: `A reviewer asked for changes: ${p.rationale ?? ''}`,
         };
       case PROJECT_REJECTED:
-        return { title: `${name}: not accepted`, body: `Reason: ${p.rationale ?? ''}` };
+        return { title: `${name} wasn’t accepted into Pipeline`, body: `Reason: ${p.rationale ?? ''}` };
       case PROJECT_MODERATED:
         return {
-          title: `${name}: status changed to ${p.to?.toLowerCase()}`,
+          title:
+            (
+              {
+                SUSPENDED: `${name} was suspended`,
+                APPROVED: `${name} was reinstated`,
+                ARCHIVED: `${name} was archived`,
+              } as Record<string, string>
+            )[p.to ?? ''] ?? `${name} has a new status`,
           body: `Reason: ${p.reason ?? ''}`,
         };
       default:
@@ -208,7 +296,7 @@ export function createNotificationService({
               await notify({
                 type: 'assessment.readiness_changed',
                 userIds: owners.ids,
-                title: `${pname}: readiness ${previousReadiness}% → ${readiness}%`,
+                title: `${pname} readiness went from ${previousReadiness}% to ${readiness}%`,
                 link,
                 key: `readiness:${runId}`,
               })
@@ -218,7 +306,7 @@ export function createNotificationService({
               await notify({
                 type: 'assessment.completed',
                 userIds: owners.ids,
-                title: `${pname}: assessment complete (${readiness}% ready)`,
+                title: `New assessment for ${pname}: ${readiness}% ready`,
                 link,
                 key: `assessed:${runId}`,
               })
@@ -229,7 +317,7 @@ export function createNotificationService({
           return notify({
             type: 'task.assignment_requested',
             userIds: team?.ids ?? [],
-            title: `${name}: someone asked to work on a task`,
+            title: `Someone wants to work on a ${name} task`,
             link: taskLink,
             key: `assign-req:${aggregateId}`,
           });
@@ -238,8 +326,8 @@ export function createNotificationService({
             type: 'task.assignment',
             userIds: [p.userId as string],
             title: p.approved
-              ? `${name}: you can start on your task`
-              : `${name}: your task request was declined`,
+              ? `You can start on your ${name} task`
+              : `Your request to work on a ${name} task was declined`,
             link: '/workspace/profile',
             key: `assign-dec:${aggregateId}`,
           });
@@ -247,7 +335,7 @@ export function createNotificationService({
           return notify({
             type: 'task.review_requested',
             userIds: team?.ids ?? [],
-            title: `${name}: work is ready for review`,
+            title: `Work is ready for review in ${name}`,
             link: taskLink,
             key: `review:${aggregateId}:${p.at ?? ''}`,
           });
@@ -255,21 +343,21 @@ export function createNotificationService({
           return notify({
             type: 'contribution.verified',
             userIds: [p.userId as string],
-            title: `${name}: your contribution was verified`,
+            title: `Your work on ${name} was verified`,
             link: '/workspace/profile',
             key: `verified:${aggregateId}`,
           });
         case SECURITY_EVENT: {
           const titles: Record<string, string> = {
             sign_in: 'New sign-in to your Pipeline account',
-            session_revoked: 'A session on your Pipeline account was signed out',
+            session_revoked: 'One of your Pipeline sessions was signed out',
             role_changed: `Your role changed${p.scope ? ` in ${p.scope}` : ''}`,
           };
           return notify({
             type: 'security.event',
             userIds: [p.userId as string],
             title: titles[p.kind as string] ?? 'Security notice',
-            body: 'If this wasn’t you, sign out of all sessions from your account page.',
+            body: 'If this wasn’t you, sign out everywhere from your account page.',
             link: '/account',
             key: `security:${aggregateId}`,
           });
@@ -278,7 +366,7 @@ export function createNotificationService({
           return notify({
             type: 'moderation.action',
             userIds: [p.userId as string],
-            title: 'A moderator acted on your content',
+            title: 'A moderator took action on your content',
             body: `Reason: ${p.reason ?? ''}. You can appeal from the link below.`,
             link: `/appeals/${aggregateId}`,
             key: `moderation:${aggregateId}`,
@@ -288,16 +376,17 @@ export function createNotificationService({
           const admins = (org?.memberships ?? [])
             .filter((m) => m.role === 'OWNER' || m.role === 'ADMIN')
             .map((m) => m.userId);
+          const orgName = org?.name ?? 'your organization';
           const titles: Record<string, string> = {
-            VERIFIED: 'is now verified',
-            REJECTED: 'verification was not approved',
-            INFO_REQUESTED: 'verification needs more information',
-            REVOKED: 'verification was revoked',
+            VERIFIED: `${org?.name ?? 'Your organization'} is now verified`,
+            REJECTED: `Verification for ${orgName} wasn’t approved`,
+            INFO_REQUESTED: `Verification for ${orgName} needs more information`,
+            REVOKED: `Verification for ${orgName} was revoked`,
           };
           return notify({
             type: 'org.verification',
             userIds: admins,
-            title: `${org?.name ?? 'Your organization'} ${titles[p.state as string] ?? 'verification updated'}`,
+            title: titles[p.state as string] ?? `Verification for ${orgName} was updated`,
             body: p.reason ? `Reason: ${p.reason}` : '',
             link: `/workspace/orgs/${aggregateId}`,
             key: `org-verification:${p.verificationId as string}:${p.state as string}`,
@@ -314,8 +403,8 @@ export function createNotificationService({
           return notify({
             type: 'funding.update',
             userIds: p.by === 'FUNDER' ? owners : funders,
-            title: `Funding for ${f.project.name} (${f.funderOrg.name}): ${String(p.kind)}`,
-            body: 'Funding commitment, not a payment. Review the agreement in Pipeline.',
+            title: `Funding for ${f.project.name} from ${f.funderOrg.name}: ${String(p.kind).replace(/_/g, ' ')}`,
+            body: 'This is a funding commitment, not a payment.',
             link: `/workspace/funding/${aggregateId}`,
             key: `funding:${aggregateId}:${f.revision}:${String(p.kind)}`,
           });
@@ -324,7 +413,9 @@ export function createNotificationService({
           return notify({
             type: 'moderation.action',
             userIds: [p.userId as string],
-            title: p.reversed ? 'Your appeal was accepted' : 'Your appeal was reviewed: the decision stands',
+            title: p.reversed
+              ? 'Your appeal was accepted'
+              : 'We reviewed your appeal and the decision stands',
             body: `Moderator note: ${p.reason ?? ''}`,
             link: `/appeals/${p.actionId as string}`,
             key: `appeal:${aggregateId}`,
@@ -353,19 +444,17 @@ export function createNotificationService({
         return 'suppressed';
       }
       const unsub = unsubscribeUrls(n.recipientUserId, n.type);
-      const text = [
-        n.title,
-        n.body,
-        `Open Pipeline: ${appUrl}${n.link}`,
-        essential ? '' : `Stop these emails: ${unsub.page}`,
-      ]
-        .filter(Boolean)
-        .join('\n\n');
+      const { html, text } = renderNotificationEmail(
+        { type: n.type, title: n.title, body: n.body, link: n.link },
+        appUrl,
+        essential ? undefined : unsub.page,
+      );
       try {
         const { messageId } = await email.send({
           to: user.email,
           subject: n.title,
           text,
+          html,
           headers: essential
             ? undefined
             : {
@@ -420,14 +509,25 @@ export function createNotificationService({
           continue;
         const key = `digest:${frequency}:${uid}:${Math.floor(now.getTime() / windowMs)}`;
         if ((await uow.read.notifications.findDelivery(key))?.status === 'SENT') continue;
-        const subject = `Pipeline: ${mine.length} update${mine.length === 1 ? '' : 's'}`;
+        const subject = `${mine.length} update${mine.length === 1 ? '' : 's'} on Pipeline`;
+        const { html, text } = renderEmail(
+          {
+            preheader: mine[0]!.title,
+            heading: `${mine.length} update${mine.length === 1 ? '' : 's'} since your last ${frequency === 'DAILY' ? 'daily' : 'weekly'} summary`,
+            items: mine.map((n) => ({ title: n.title, url: `${appUrl}${n.link}` })),
+            action: { label: 'Open your inbox', url: `${appUrl}/inbox` },
+            footer: {
+              reason: `You chose a ${frequency === 'DAILY' ? 'daily' : 'weekly'} summary for these updates.`,
+              manageUrl: `${appUrl}/account/notifications`,
+            },
+          },
+          appUrl,
+        );
         const { messageId } = await email.send({
           to: user.email,
           subject,
-          text: [
-            ...mine.map((n) => `- ${n.title}\n  ${appUrl}${n.link}`),
-            `Change how often you get these: ${appUrl}/account/notifications`,
-          ].join('\n\n'),
+          text,
+          html,
           headers: { 'List-Unsubscribe': `<${appUrl}/account/notifications>` },
         });
         await uow.run(async (r) => {

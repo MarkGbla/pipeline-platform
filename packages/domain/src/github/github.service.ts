@@ -81,6 +81,7 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
       targetId: projectId,
       summary,
     });
+  const IN_REVIEW = new Set(['SUBMITTED', 'SCREENING', 'UNDER_REVIEW']);
   const requireManage = async (
     r: Pick<Repositories, 'projects' | 'organizations' | 'accessGrants'>,
     actor: Actor,
@@ -204,7 +205,9 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
 
     async unlink(actor: Actor, projectId: string, repositoryId: string, meta?: RequestMeta) {
       await uow.run(async (r) => {
-        await requireManage(r, actor, projectId);
+        const project = await requireManage(r, actor, projectId);
+        // The reviewer judges the screening of this repository; it stays linked until the decision.
+        if (IN_REVIEW.has(project.state)) throw new ConflictError('repository.locked_in_review');
         if (!(await r.github.unlink(projectId, repositoryId)))
           throw new NotFoundError('repository.not_found');
         await record(r, actor, 'project.github.unlink', projectId, meta, { repositoryId });

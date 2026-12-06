@@ -60,6 +60,38 @@ describe('activity feeds (P2.10)', () => {
     await expect(svc().publicFeed('missing')).rejects.toMatchObject({ code: 'project.not_found' });
   });
 
+  it('public contributors name only opted-in people and count the rest', async () => {
+    const c = await svc().publicContributors('school');
+    expect(c.people).toMatchObject([{ source: 'pipeline', handle: 'dev-one', image: null, count: 2 }]);
+    expect(c.others).toBe(1);
+    expect((await svc().publicContributors('school', 0)).others).toBe(2);
+    for (const [status, ghId] of [
+      ['UNCLAIMED', 7n],
+      ['REVOKED', 8n],
+    ] as const)
+      await h.prisma.contribution.create({
+        data: {
+          projectId,
+          githubUserId: ghId,
+          githubLogin: `gh${ghId}`,
+          type: 'CODE',
+          title: 'PR',
+          status,
+          verifiedAt: h.clock.now(),
+        },
+      });
+    // Merged PRs from unlinked GitHub accounts show their public GitHub identity (newest first); revoked ones don't.
+    expect(await svc().publicContributors('school')).toMatchObject({
+      people: [
+        { source: 'github', login: 'gh7', githubId: '7', count: 1 },
+        { source: 'pipeline', handle: 'dev-one' },
+      ],
+      others: 1,
+    });
+    expect((await svc().publicFeed('school')).activeContributors).toBe(3);
+    await expect(svc().publicContributors('missing')).rejects.toMatchObject({ code: 'project.not_found' });
+  });
+
   it('team feed is private', async () => {
     expect((await svc().projectFeed(owner, projectId)).items.length).toBe(3);
     await expect(svc().projectFeed(dev, projectId)).rejects.toMatchObject({ code: 'project.not_found' });

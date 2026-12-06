@@ -85,6 +85,57 @@ export function createActivityService({ uow, clock }: { uow: UnitOfWork; clock: 
       };
     },
 
+    /**
+     * Who has worked on an accepted project, for the public avatar stack, newest first. Pipeline members appear
+     * when they opted in to public attribution (on the work and their profile) and aren't hidden or suspended.
+     * Authors of merged PRs whose GitHub account isn't linked to Pipeline appear by their public GitHub identity,
+     * since the PR is already public there; once they link an account, their Pipeline settings decide.
+     * Everyone else is counted in `others`.
+     */
+    async publicContributors(slug: string, limit = 8) {
+      const projectId = await uow.read.publicProjects.idBySlug(slug);
+      if (!projectId) throw new NotFoundError('project.not_found');
+      const { rows, users } = await uow.read.activity.contributorPeople(projectId);
+      const byId = new Map(users.map((u) => [u.id, u]));
+      type Person =
+        | { source: 'pipeline'; handle: string; image: string | null; count: number; lastAt: Date }
+        | { source: 'github'; login: string; githubId: string; count: number; lastAt: Date };
+      const shown = new Map<string, Person>();
+      const everyone = new Set<string>();
+      for (const r of rows) {
+        const key = r.contributorUserId ?? `gh:${r.githubUserId}`;
+        everyone.add(key);
+        const seen = shown.get(key);
+        if (seen) {
+          seen.count += 1; // rows are newest first, so lastAt is already the latest
+          continue;
+        }
+        if (!r.publicAttribution) continue;
+        if (r.contributorUserId) {
+          const u = byId.get(r.contributorUserId);
+          const p = u?.contributorProfile;
+          if (u && p && p.publicAttribution && !p.hiddenAt && u.status === 'ACTIVE')
+            shown.set(key, {
+              source: 'pipeline',
+              handle: p.handle,
+              image: u.image,
+              count: 1,
+              lastAt: r.verifiedAt,
+            });
+        } else if (r.githubLogin && r.githubUserId != null) {
+          shown.set(key, {
+            source: 'github',
+            login: r.githubLogin,
+            githubId: String(r.githubUserId),
+            count: 1,
+            lastAt: r.verifiedAt,
+          });
+        }
+      }
+      const people = [...shown.values()];
+      return { people: people.slice(0, limit), others: everyone.size - Math.min(people.length, limit) };
+    },
+
     /** Public view of an accepted project: accepted tasks, assessments, verified contributions (opt-in names). */
     async publicFeed(slug: string) {
       const projectId = await uow.read.publicProjects.idBySlug(slug);

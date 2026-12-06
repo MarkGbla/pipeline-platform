@@ -4,6 +4,14 @@ import { useTranslations } from 'next-intl';
 import { Readiness } from './readiness';
 import { SdgTile } from './sdg-tile';
 
+export type Contributors = {
+  people: (
+    | { source: 'pipeline'; handle: string; image: string | null }
+    | { source: 'github'; login: string; githubId: string }
+  )[];
+  others: number;
+};
+
 type Card = {
   slug: string;
   name: string;
@@ -14,8 +22,53 @@ type Card = {
   showcase?: { count: number; cover: { id: string; kind: string } | null };
 };
 
-export function ProjectCard({ p }: { p: Card }) {
+/** A compact, non-interactive avatar row: the whole card is already the link. */
+function Faces({ people, others }: Contributors) {
+  const shown = people.slice(0, 4);
+  const extra = others + people.length - shown.length;
+  const dot = 'flex size-6 items-center justify-center overflow-hidden rounded-full ring-2 ring-card';
+  return (
+    <span aria-hidden className="flex -space-x-2">
+      {shown.map((p, i) => {
+        const src =
+          p.source === 'github' ? `https://avatars.githubusercontent.com/u/${p.githubId}?s=48&v=4` : p.image;
+        const name = p.source === 'github' ? p.login : p.handle;
+        return (
+          <span
+            key={name}
+            style={{ zIndex: shown.length - i }}
+            className={`${dot} relative bg-[#262626] text-[10px] font-medium text-primary`}
+          >
+            {src ? (
+              // eslint-disable-next-line @next/next/no-img-element -- 24px avatar from GitHub or the sign-in provider
+              <img
+                src={src}
+                alt=""
+                width={24}
+                height={24}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
+              />
+            ) : (
+              name.charAt(0).toUpperCase()
+            )}
+          </span>
+        );
+      })}
+      {extra > 0 && (
+        <span className={`${dot} relative bg-[#1f1f1f] text-[10px] text-muted-foreground tabular-nums`}>
+          +{extra}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function ProjectCard({ p, contributors }: { p: Card; contributors?: Contributors }) {
   const t = useTranslations('Public');
+  const total = contributors ? contributors.people.length + contributors.others : 0;
   const cover = p.showcase?.cover;
   return (
     <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-300 hover:border-[#3a3a3a] hover:bg-[#171717]">
@@ -60,7 +113,13 @@ export function ProjectCard({ p }: { p: Card }) {
           ))}
         </ul>
       )}
-      <div className="mt-auto pt-6">
+      <div className="mt-auto space-y-4 pt-6">
+        {contributors && total > 0 && (
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Faces {...contributors} />
+            {t('contributorsCount', { count: total })}
+          </p>
+        )}
         {p.assessment ? (
           <Readiness compact {...p.assessment} />
         ) : (

@@ -7,16 +7,19 @@ export function LegalPage({
   note,
   table,
   sections,
+  seed = 70,
 }: {
   title: string;
   lede: string;
   note: string;
   table?: { caption: string; head: string[]; rows: string[][]; footnote?: string };
   sections: { t: string; b: string }[];
+  /** Seed for Pip's mosaic in the header. */
+  seed?: number;
 }) {
   return (
     <main>
-      <PageHeader title={title} lede={lede} note={note} />
+      <PageHeader title={title} lede={lede} note={note} pip={{ seed }} />
       <div className="mx-auto max-w-3xl space-y-14 px-5 py-16 sm:px-8">
         {table && (
           <section>

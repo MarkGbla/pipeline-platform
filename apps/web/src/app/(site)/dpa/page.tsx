@@ -11,6 +11,7 @@ export default async function DpaPage() {
   const sections = t.raw('dpa.sections') as Record<string, { t: string; b: string }>;
   return (
     <LegalPage
+      seed={73}
       title={t('dpa.title')}
       lede={t('dpa.lede')}
       note={t('draft')}

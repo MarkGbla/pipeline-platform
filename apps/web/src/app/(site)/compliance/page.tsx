@@ -17,7 +17,7 @@ export default async function CompliancePage() {
   const openCount = TOP.filter((id) => openOf(id).length > 0).length;
   return (
     <main>
-      <PageHeader title={t('title')} lede={t('lede')} />
+      <PageHeader title={t('title')} lede={t('lede')} pip={{ seed: 61, mood: 'thinking' }} />
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
         <p className="text-sm text-muted-foreground">{t('summary', { open: openCount })}</p>
         <ol className="mt-6 divide-y divide-border border-y border-border">

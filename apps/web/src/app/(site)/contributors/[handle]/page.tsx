@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { getContainer } from '@/server/container';
 import { Report } from '@/components/report';
+import { EmptyState } from '@/components/empty-state';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,7 +63,7 @@ export default async function ContributorPage({ params }: { params: Promise<{ ha
         </h2>
         <p className="text-xs text-muted-foreground">{t('verifiedHelp')}</p>
         {p.contributions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('none')}</p>
+          <EmptyState size="sm" seed={19} title={t('none')} />
         ) : (
           <ul className="divide-y rounded-md border text-sm">
             {p.contributions.map((c) => (

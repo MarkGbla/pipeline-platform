@@ -7,6 +7,7 @@ import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
+import { EmptyState } from '@/components/empty-state';
 
 type Profile = {
   handle: string;
@@ -436,7 +437,7 @@ export function Contributions({ items }: { items: Item[] }) {
         {t('contributions')}
       </h2>
       {items.length === 0 ? (
-        <p className="text-muted-foreground">{t('noContributions')}</p>
+        <EmptyState size="sm" seed={13} title={t('noContributions')} />
       ) : (
         <ul className="divide-y rounded-md border">
           {items.map((c) => (

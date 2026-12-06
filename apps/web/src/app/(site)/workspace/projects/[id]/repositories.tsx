@@ -22,10 +22,13 @@ export function Repositories({
   projectId,
   repos,
   canManage,
+  locked = false,
 }: {
   projectId: string;
   repos: Repo[];
   canManage: boolean;
+  /** In review: the reviewer is judging these repositories, so they stay linked until the decision. */
+  locked?: boolean;
 }) {
   const t = useTranslations('Project');
   const { run, busy, error } = useAction();
@@ -89,18 +92,20 @@ export function Repositories({
                         {t('sync')}
                       </Button>
                     )}
-                    <Button
-                      ref={(el) => {
-                        if (el) triggers.current.set(r.id, el);
-                      }}
-                      size="sm"
-                      variant="ghost"
-                      disabled={busy}
-                      aria-label={`${t('unlink')}: ${r.fullName}`}
-                      onClick={() => setConfirming(r.id)}
-                    >
-                      {t('unlink')}
-                    </Button>
+                    {!locked && (
+                      <Button
+                        ref={(el) => {
+                          if (el) triggers.current.set(r.id, el);
+                        }}
+                        size="sm"
+                        variant="ghost"
+                        disabled={busy}
+                        aria-label={`${t('unlink')}: ${r.fullName}`}
+                        onClick={() => setConfirming(r.id)}
+                      >
+                        {t('unlink')}
+                      </Button>
+                    )}
                   </span>
                 )}
               </div>
@@ -155,6 +160,9 @@ export function Repositories({
             </li>
           ))}
         </ul>
+      )}
+      {canManage && locked && repos.length > 0 && (
+        <p className="max-w-[70ch] text-xs text-muted-foreground">{t('unlinkLocked')}</p>
       )}
       {canManage && (repos.length === 0 || broken) && (
         <Button variant="outline" disabled={busy} onClick={connect}>

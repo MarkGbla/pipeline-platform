@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/status';
 import { buttonVariants } from '@/components/ui/button';
 import { IndicatorAnswers } from './answers';
 import { Reassess } from './reassess';
+import { PipeMosaic } from '@/components/brand/pipe-mosaic';
 
 type Data = Awaited<ReturnType<AssessmentService['dashboard']>>;
 const TOP = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -96,7 +97,16 @@ export async function Dashboard({
           {current?.readiness != null ? (
             <Readiness metCount={current.metCount ?? 0} readiness={current.readiness} />
           ) : (
-            <p className="text-sm">{pending ? t('firstRunning') : t('notAssessed')}</p>
+            <div className="space-y-3">
+              <p className="text-sm">{pending ? t('firstRunning') : t('notAssessed')}</p>
+              <PipeMosaic
+                seed={9}
+                mood={pending ? 'thinking' : 'idle'}
+                cols={9}
+                rows={4}
+                className="w-full max-w-sm"
+              />
+            </div>
           )}
           <div className="space-y-1 text-xs text-muted-foreground">
             {current?.completedAt && (

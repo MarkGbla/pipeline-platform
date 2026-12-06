@@ -8,6 +8,7 @@ import { getContainer } from '@/server/container';
 import { IssuePublishing, NewTask, PublishIssue, TaskActions } from './actions';
 import { AcceptWork, Corrections, Requests } from './team';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/empty-state';
 
 const Badge = ({
   children,
@@ -147,7 +148,7 @@ export default async function RoadmapPage({
       )}
 
       {tasks.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('empty')}</p>
+        <EmptyState seed={17} title={t('emptyTitle')} body={t('empty')} />
       ) : (
         COLUMNS.filter((c) => tasks.some((x) => x.state === c)).map((col) => (
           <section key={col} aria-labelledby={`col-${col}`} className="space-y-2">
