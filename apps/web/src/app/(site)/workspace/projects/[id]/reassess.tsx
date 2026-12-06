@@ -13,10 +13,13 @@ export function Reassess({
   projectId,
   cooldownUntil,
   running,
+  primary = false,
 }: {
   projectId: string;
   cooldownUntil: string | null;
   running: boolean;
+  /** Primary only when checking again is the owner's next step (no result yet). */
+  primary?: boolean;
 }) {
   const t = useTranslations('Dashboard');
   const router = useRouter();
@@ -49,7 +52,10 @@ export function Reassess({
   const pending = status === 'QUEUED' || status === 'RUNNING';
   return (
     <div className="space-y-2">
+      {!primary && <p className="max-w-[48ch] text-xs text-muted-foreground">{t('reassessHelp')}</p>}
       <Button
+        variant={primary ? 'default' : 'outline'}
+        size={primary ? 'default' : 'sm'}
         disabled={busy || pending || waitMin > 0}
         onClick={async () => {
           const r = await run(
