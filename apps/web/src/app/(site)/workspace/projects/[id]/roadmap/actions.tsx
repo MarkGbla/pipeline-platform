@@ -10,7 +10,8 @@ import { useAction } from '@/lib/use-action';
 /** Maintainer actions per state (the server enforces the state machine). */
 const ACTIONS: Record<string, { to: string; key: string; variant?: 'outline' | 'ghost' }[]> = {
   PROPOSED: [
-    { to: 'OPEN', key: 'accept' },
+    // Same weight as the others: suggestions are the owner's call, not a default to click through.
+    { to: 'OPEN', key: 'accept', variant: 'outline' },
     { to: 'DEFERRED', key: 'defer', variant: 'outline' },
     { to: 'CLOSED', key: 'reject', variant: 'ghost' },
   ],
@@ -29,7 +30,15 @@ const ACTIONS: Record<string, { to: string; key: string; variant?: 'outline' | '
   ACCEPTED: [],
 };
 
-export function TaskActions({ taskId, state }: { taskId: string; state: string }) {
+export function TaskActions({
+  taskId,
+  taskTitle,
+  state,
+}: {
+  taskId: string;
+  taskTitle: string;
+  state: string;
+}) {
   const t = useTranslations('Roadmap.actions');
   const { run, busy, error } = useAction();
   return (
@@ -38,8 +47,9 @@ export function TaskActions({ taskId, state }: { taskId: string; state: string }
         {(ACTIONS[state] ?? []).map((a) => (
           <Button
             key={a.to}
-            size="xs"
+            size="sm"
             variant={a.variant ?? 'default'}
+            aria-label={`${t(a.key)}: ${taskTitle}`}
             disabled={busy}
             onClick={() =>
               run(() => api(`/api/v1/tasks/${taskId}/transition`, { method: 'POST', body: { to: a.to } }))
