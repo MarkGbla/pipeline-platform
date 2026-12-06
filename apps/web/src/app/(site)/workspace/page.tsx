@@ -1,4 +1,5 @@
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
+import { Pip } from '@/components/brand/pip';
 import Link from 'next/link';
 import { Reveal } from '@/components/motion';
 import { getTranslations } from 'next-intl/server';
@@ -12,7 +13,11 @@ export default async function Workspace() {
   const actor = await requireUser('/workspace');
   const t = await getTranslations('Workspace');
   const s = getContainer().services;
-  const [projects, orgs] = await Promise.all([s.projects.listMine(actor), s.organizations.listMine(actor)]);
+  const [projects, orgs, nudge] = await Promise.all([
+    s.projects.listMine(actor),
+    s.organizations.listMine(actor),
+    s.owners.profileNudge(actor),
+  ]);
   const row =
     'group flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4 transition-colors hover:border-[#3a3a3a]';
   return (
@@ -21,6 +26,29 @@ export default async function Workspace() {
         <h1 className="text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{t('title')}</h1>
         <p className="mt-2 text-muted-foreground">{t('lede')}</p>
       </header>
+      {nudge && (
+        // Stays until the profile can show their accepted projects; the inbox notice is the one-time ping.
+        <aside
+          aria-labelledby="share-h"
+          className="flex flex-col gap-5 rounded-2xl border border-primary/25 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:p-6"
+        >
+          <Pip mood="happy" className="size-14 shrink-0" />
+          <div className="min-w-0 flex-1 space-y-1">
+            <h2 id="share-h" className="font-medium text-balance">
+              {t(nudge.kind === 'create' ? 'shareCreateTitle' : 'shareProjectsTitle', {
+                count: nudge.projects,
+              })}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {t(nudge.kind === 'create' ? 'shareCreateBody' : 'shareProjectsBody')}
+            </p>
+          </div>
+          <Link href="/workspace/profile" className={`${buttonVariants({ size: 'lg' })} shrink-0`}>
+            {t(nudge.kind === 'create' ? 'shareCreateAction' : 'shareProjectsAction')}
+            <ArrowRight aria-hidden />
+          </Link>
+        </aside>
+      )}
       <section aria-labelledby="projects-h">
         <div className="flex items-center justify-between gap-4">
           <h2 id="projects-h" className="text-lg font-medium">
