@@ -21,21 +21,28 @@ type Profile = {
   publicFields: string[];
   publicAttribution: boolean;
 };
-const PUBLIC = ['name', 'headline', 'skills', 'interests', 'sdgInterests', 'portfolioLinks'] as const;
+const PUBLIC = ['headline', 'skills', 'interests', 'sdgInterests', 'portfolioLinks', 'projects'] as const;
 const field = 'w-full rounded-md border bg-background px-2 py-1';
 
 export function ProfileForm({
   profile,
+  identity,
   skills,
   sdgs,
 }: {
   profile: Profile | null;
+  /** Name and bio live on the account record; they're edited here because this is where they're shown. */
+  identity: { displayName: string; bio: string };
   skills: { slug: string; name: string }[];
   sdgs: { id: number; title: string }[];
 }) {
   const t = useTranslations('Profile');
   const { run, busy, error } = useAction();
   const [saved, setSaved] = useState(false);
+  // What's typed, kept as-is: rebuilding it from the parsed list would eat a trailing comma or space mid-word.
+  const [topics, setTopics] = useState((profile?.interests ?? []).join(', '));
+  const [name, setName] = useState(identity.displayName);
+  const [bio, setBio] = useState(identity.bio);
   const [p, setP] = useState<Profile>(
     profile ?? {
       handle: '',
@@ -60,6 +67,10 @@ export function ProfileForm({
         e.preventDefault();
         setSaved(false);
         void run(async () => {
+          await api('/api/v1/me', {
+            method: 'PATCH',
+            body: { displayName: name.trim() || null, bio: bio.trim() || null },
+          });
           await api('/api/v1/me/contributor-profile', {
             method: 'PUT',
             body: { ...p, headline: p.headline || null },
@@ -83,6 +94,47 @@ export function ProfileForm({
         />
         <span className="text-xs text-muted-foreground">{t('handleHelp')}</span>
       </label>
+      <div className="space-y-1">
+        <label htmlFor="pf-name" className="block font-medium">
+          {t('name')}
+        </label>
+        <input
+          id="pf-name"
+          maxLength={80}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={field}
+        />
+        <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={p.publicFields.includes('name')}
+            onChange={() => toggle('publicFields', 'name')}
+          />
+          {t('showOnPage')}
+        </label>
+      </div>
+      <div className="space-y-1">
+        <label htmlFor="pf-about" className="block font-medium">
+          {t('about')}
+        </label>
+        <textarea
+          id="pf-about"
+          maxLength={1000}
+          rows={4}
+          value={bio}
+          onChange={(e) => setBio(e.target.value)}
+          className={field}
+        />
+        <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={p.publicFields.includes('about')}
+            onChange={() => toggle('publicFields', 'about')}
+          />
+          {t('showOnPage')}
+        </label>
+      </div>
       <label className="block space-y-1">
         <span className="font-medium">{t('headline')}</span>
         <input
@@ -110,8 +162,9 @@ export function ProfileForm({
       <label className="block space-y-1">
         <span className="font-medium">{t('interests')}</span>
         <input
-          value={p.interests.join(', ')}
-          onChange={(e) =>
+          value={topics}
+          onChange={(e) => {
+            setTopics(e.target.value);
             setP({
               ...p,
               interests: e.target.value
@@ -119,29 +172,43 @@ export function ProfileForm({
                 .map((x) => x.trim())
                 .filter(Boolean)
                 .slice(0, 20),
-            })
-          }
+            });
+          }}
           className={field}
         />
         <span className="text-xs text-muted-foreground">{t('interestsHelp')}</span>
       </label>
-      <label className="block space-y-1">
-        <span className="font-medium">{t('sdgInterests')}</span>
-        <select
-          multiple
-          value={p.sdgInterests.map(String)}
-          onChange={(e) =>
-            setP({ ...p, sdgInterests: [...e.target.selectedOptions].map((o) => Number(o.value)) })
-          }
-          className={`${field} h-32`}
-        >
-          {sdgs.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.id}. {g.title}
-            </option>
-          ))}
-        </select>
-      </label>
+      <fieldset className="space-y-2">
+        <legend className="font-medium">{t('sdgInterests')}</legend>
+        <p className="text-xs text-muted-foreground">{t('sdgInterestsHelp')}</p>
+        <div className="flex flex-wrap gap-2">
+          {sdgs.map((g) => {
+            const on = p.sdgInterests.includes(g.id);
+            return (
+              <label
+                key={g.id}
+                className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${on ? 'border-violet/50 bg-violet/10 text-foreground' : 'border-border text-muted-foreground hover:border-[#444] hover:text-foreground'}`}
+              >
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={on}
+                  onChange={() =>
+                    setP({
+                      ...p,
+                      sdgInterests: on
+                        ? p.sdgInterests.filter((n) => n !== g.id)
+                        : [...p.sdgInterests, g.id].sort((x, y) => x - y),
+                    })
+                  }
+                />
+                <span className={`tabular-nums ${on ? 'text-violet' : ''}`}>{g.id}</span>
+                {g.title}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
       <div className="flex flex-wrap gap-4">
         <label className="space-y-1">
           <span className="block font-medium">{t('experience')}</span>
