@@ -43,6 +43,8 @@ export * from './assessment/engine';
 export * from './assessment/assessment.service';
 export type * from './ports/assessment-interpreter';
 export * from './discovery/public-discovery.service';
+export * from './owners/owner.service';
+export * from './identity/avatar.service';
 export * from './tasks/state';
 export * from './tasks/task.service';
 export * from './tasks/engineering.service';

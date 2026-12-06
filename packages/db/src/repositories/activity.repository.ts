@@ -62,6 +62,7 @@ export function createActivityRepository(db: DbClient) {
           id: true,
           image: true,
           status: true,
+          profile: { select: { avatarUrl: true, showAvatar: true } },
           contributorProfile: { select: { handle: true, publicAttribution: true, hiddenAt: true } },
         },
       });

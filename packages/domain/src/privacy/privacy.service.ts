@@ -1,3 +1,4 @@
+import type { AvatarService } from '../identity/avatar.service';
 import type { Repositories, UnitOfWork } from '@pipeline/db';
 import { authorize } from '../authz/guard';
 import type { Clock } from '../ports/clock';
@@ -21,7 +22,16 @@ const json = (v: unknown) =>
  * Data-subject requests (P4.3). Requests come from a signed-in session of the account itself (identity check), get a
  * one-month due date and are handled by a stepped-up admin. Completing a deletion anonymizes the person.
  */
-export function createPrivacyService({ uow, clock }: { uow: UnitOfWork; clock: Clock }) {
+export function createPrivacyService({
+  uow,
+  clock,
+  avatars,
+}: {
+  uow: UnitOfWork;
+  clock: Clock;
+  /** Removes the profile photo file once a deletion completes. */
+  avatars?: Pick<AvatarService, 'purgeLater'>;
+}) {
   const userId = (actor: Actor) => {
     if (actor.kind !== 'user') throw new UnauthenticatedError();
     return actor.userId;
@@ -98,7 +108,13 @@ export function createPrivacyService({ uow, clock }: { uow: UnitOfWork; clock: C
       const resolution = input.resolution?.trim();
       if (input.status !== 'IN_PROGRESS' && (!resolution || resolution.length < 10))
         throw new ValidationError('data_request.resolution_required');
-      return uow.run(async (r) => {
+      // Read before the transaction anonymizes the profile, so the photo file can be removed after it commits.
+      const pending = await uow.read.privacy.findRequest(id);
+      const purge =
+        pending?.type === 'DELETION' && input.status === 'COMPLETED' && avatars
+          ? await avatars.purgeLater(pending.userId)
+          : null;
+      const done = await uow.run(async (r) => {
         const req = await r.privacy.findRequest(id);
         if (!req) throw new NotFoundError('data_request.not_found');
         if (req.type === 'DELETION' && input.status === 'COMPLETED') {
@@ -133,6 +149,8 @@ export function createPrivacyService({ uow, clock }: { uow: UnitOfWork; clock: C
         );
         return { status: input.status };
       });
+      await purge?.();
+      return done;
     },
   };
 }
