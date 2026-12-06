@@ -93,6 +93,8 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
 
 /** Pages the scan can't reach without records it would have to fake, with the reason. Keep this short. */
 const NOT_SCANNED: Record<string, string> = {
+  '/workspace/projects/[id]/assistant':
+    'redirects to the overview with ?assistant=1, which is scanned with the chat open',
   '/appeals/[id]': 'needs a moderation decision and appeal; covered by moderation service tests',
   '/projects/[slug]/showcase':
     'returns 404 without uploaded images, which need object storage the e2e fixture lacks; checked by hand in screenshots only',
