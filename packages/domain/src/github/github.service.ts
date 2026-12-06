@@ -94,8 +94,9 @@ export function createGitHubService({ uow, clock, github, signer, verifier, appS
     });
     return project;
   };
+  // Idempotent: a repeated key (redelivery, a second event in the same window) is a no-op, not an error.
   const queueSync = (r: Repositories, repositoryId: string, key: string, correlationId?: string) =>
-    r.outbox.add({
+    r.outbox.addOnce({
       type: REPOSITORY_SYNC,
       aggregateId: repositoryId,
       dedupeKey: `${REPOSITORY_SYNC}:${repositoryId}:${key}`,
