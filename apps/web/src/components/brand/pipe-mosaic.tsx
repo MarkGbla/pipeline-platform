@@ -115,15 +115,25 @@ export function PipeMosaic({
   }
 
   const id = `pm-${seed}-${cols}x${rows}`;
-  const tiles: { d: string; live: boolean; cap: boolean; x: number; y: number }[] = [];
+  // Few elements, many segments: each style is one path, which keeps the markup small on slow connections.
+  const d = { base: [] as string[], live: [] as string[] };
+  const caps = { base: [] as string[], live: [] as string[] };
   for (let y = 0; y < rows; y++)
     for (let x = 0; x < cols; x++) {
       const m = mask(x, y);
       if (!m) continue;
-      tiles.push({ d: tilePath(m, x * T, y * T), live: live.has(`${x},${y}`), cap: bits(m) === 1, x, y });
+      const k = live.has(`${x},${y}`) ? 'live' : 'base';
+      d[k].push(tilePath(m, x * T, y * T));
+      if (bits(m) === 1)
+        caps[k].push(`M${x * T + T / 2 - 4.5} ${y * T + T / 2}a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0`);
     }
   const W_ = cols * T,
     H_ = rows * T;
+  const grid =
+    Array.from({ length: cols + 1 }, (_, i) => `M${i * T} 0V${H_}`).join('') +
+    Array.from({ length: rows + 1 }, (_, i) => `M0 ${i * T}H${W_}`).join('');
+  const base = d.base.join(''),
+    lit = d.live.join('');
 
   return (
     <svg viewBox={`0 0 ${W_} ${H_}`} aria-hidden className={`overflow-visible ${className}`}>
@@ -136,45 +146,27 @@ export function PipeMosaic({
           <rect width={W_} height={H_} fill={`url(#${id}-g)`} />
         </mask>
       </defs>
-      <g mask={`url(#${id}-m)`} fill="none" strokeLinecap="butt">
+      <g mask={`url(#${id}-m)`} fill="none">
         {/* Faint tile grid, the mosaic's grout. */}
-        <g stroke="#1a1a1a" strokeWidth="0.75">
-          {Array.from({ length: cols + 1 }, (_, i) => (
-            <path key={`c${i}`} d={`M${i * T} 0 V${H_}`} />
-          ))}
-          {Array.from({ length: rows + 1 }, (_, i) => (
-            <path key={`r${i}`} d={`M0 ${i * T} H${W_}`} />
-          ))}
-        </g>
-        {tiles.map((t) => (
-          <g key={`${t.x},${t.y}`}>
-            <path d={t.d} stroke={t.live ? '#3d4a1c' : '#262626'} strokeWidth="7" />
+        <path d={grid} stroke="#1a1a1a" strokeWidth="0.75" />
+        <path d={base} stroke="#262626" strokeWidth="7" />
+        <path d={base} stroke="#303030" strokeWidth="1.5" transform="translate(-1.2 -1.2)" />
+        <path d={caps.base.join('')} fill="#2e2e2e" />
+        {lit && (
+          <>
+            <path d={lit} stroke="#3d4a1c" strokeWidth="7" />
+            <path d={lit} stroke="#5c7027" strokeWidth="1.5" transform="translate(-1.2 -1.2)" />
+            <path d={caps.live.join('')} fill="#5c7027" />
             <path
-              d={t.d}
-              stroke={t.live ? '#5c7027' : '#303030'}
-              strokeWidth="1.5"
-              transform="translate(-1.2 -1.2)"
+              d={lit}
+              stroke="#bde25b"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="2 10"
+              className="motion-safe:animate-pipe-flow"
             />
-            {t.live && (
-              <path
-                d={t.d}
-                stroke="#bde25b"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeDasharray="2 10"
-                className="motion-safe:animate-pipe-flow"
-              />
-            )}
-            {t.cap && (
-              <circle
-                cx={t.x * T + T / 2}
-                cy={t.y * T + T / 2}
-                r="4.5"
-                fill={t.live ? '#5c7027' : '#2e2e2e'}
-              />
-            )}
-          </g>
-        ))}
+          </>
+        )}
       </g>
       {/* Sized so Pip's open top sits on column px and its flange meets the pipe at column px + 2. */}
       {pip && <Pip mood={mood} box={{ x: px * T - 15, y: py * T - 22.5, size: 72 }} />}
