@@ -15,3 +15,8 @@ export const PATCH = apiHandler(
     return { body: await services.projects.updateDraft(actor, params.id, revision, patch, meta) };
   },
 );
+
+/** Owner permanently deletes a never-submitted, unattested draft. */
+export const DELETE = apiHandler({ params: IdParams }, async ({ actor, params, services, meta }) => ({
+  body: await services.projects.deleteDraft(actor, params.id, meta),
+}));
