@@ -182,7 +182,7 @@ function Thread({
   const t = useTranslations('Assistant');
   const [text, setText] = useState('');
   const { run, busy, error } = useAction();
-  const log = useRef<HTMLOListElement>(null);
+  const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const hint = useId();
   const pending = !!messages?.some((m) => m.status === 'PENDING');
@@ -226,80 +226,85 @@ function Thread({
 
   return (
     <>
-      <ol
+      {/* The log role goes on the scroller: on the <ol> itself it would hide the list from screen readers. */}
+      <div
         ref={log}
         role="log"
         aria-live="polite"
         aria-label={t('conversation')}
-        className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-5 [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
+        className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 [scrollbar-color:var(--line)_transparent] [scrollbar-width:thin]"
       >
-        {messages === null ? (
-          <li className="space-y-3" aria-busy>
-            <span className="sr-only">{t('loading')}</span>
-            <div className="ml-auto h-9 w-2/3 animate-pulse rounded-2xl bg-muted" />
-            <div className="h-20 w-5/6 animate-pulse rounded-2xl bg-muted/60" />
-          </li>
-        ) : messages.length === 0 ? (
-          <li className="flex h-full flex-col justify-end gap-4 pb-1">
-            <Pip mood="happy" className="size-20 -ml-2" />
-            <div className="space-y-1.5">
-              <p className="text-lg font-medium text-balance">{t('emptyTitle')}</p>
-              <p className="max-w-[40ch] text-sm text-muted-foreground">{t('emptyBody')}</p>
-            </div>
-            <ul className="flex flex-col items-start gap-2" aria-label={t('suggestions')}>
-              {(['a', 'b', 'c'] as const).map((k) => (
-                <li key={k}>
-                  <button
-                    type="button"
-                    onClick={() => void send(t(`suggest.${k}`))}
-                    className="rounded-2xl border border-border px-3.5 py-2 text-left text-sm transition-colors hover:border-line hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none pointer-coarse:py-3"
-                  >
-                    {t(`suggest.${k}`)}
-                  </button>
+        <ol className="h-full space-y-5">
+          {messages === null ? (
+            <li className="space-y-3" aria-busy>
+              <span className="sr-only">{t('loading')}</span>
+              <div className="ml-auto h-9 w-2/3 animate-pulse rounded-2xl bg-muted" />
+              <div className="h-20 w-5/6 animate-pulse rounded-2xl bg-muted/60" />
+            </li>
+          ) : messages.length === 0 ? (
+            <li className="flex h-full flex-col justify-end gap-4 pb-1">
+              <Pip mood="happy" className="size-20 -ml-2" />
+              <div className="space-y-1.5">
+                <p className="text-lg font-medium text-balance">{t('emptyTitle')}</p>
+                <p className="max-w-[40ch] text-sm text-muted-foreground">{t('emptyBody')}</p>
+              </div>
+              <ul className="flex flex-col items-start gap-2" aria-label={t('suggestions')}>
+                {(['a', 'b', 'c'] as const).map((k) => (
+                  <li key={k}>
+                    <button
+                      type="button"
+                      onClick={() => void send(t(`suggest.${k}`))}
+                      className="rounded-2xl border border-border px-3.5 py-2 text-left text-sm transition-colors hover:border-line hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none pointer-coarse:py-3"
+                    >
+                      {t(`suggest.${k}`)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ) : (
+            messages.map((m, i) =>
+              m.role === 'USER' ? (
+                <li key={m.id} className="flex justify-end">
+                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-muted px-4 py-2.5 text-sm whitespace-pre-wrap">
+                    <span className="sr-only">{t('you')}: </span>
+                    {m.content.text}
+                  </p>
                 </li>
-              ))}
-            </ul>
-          </li>
-        ) : (
-          messages.map((m, i) =>
-            m.role === 'USER' ? (
-              <li key={m.id} className="flex justify-end">
-                <p className="max-w-[85%] rounded-2xl rounded-br-md bg-muted px-4 py-2.5 text-sm whitespace-pre-wrap">
-                  <span className="sr-only">{t('you')}: </span>
-                  {m.content.text}
-                </p>
-              </li>
-            ) : (
-              <li key={m.id} className="flex gap-3">
-                <Avatar
-                  mood={m.status === 'PENDING' ? 'thinking' : m.status === 'FAILED' ? 'concerned' : 'idle'}
-                />
-                <div className="min-w-0 flex-1 space-y-2 pt-1 text-sm">
-                  <p className="text-xs text-muted-foreground">{t('aiLabel')}</p>
-                  {m.status === 'PENDING' && <Typing />}
-                  {m.status === 'FAILED' && (
-                    <div className="space-y-2">
-                      <p className="text-destructive">{t('failed')}</p>
-                      {retryFor(i) && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy || pending}
-                          onClick={() => void send(retryFor(i)!)}
-                        >
-                          <RotateCcw aria-hidden data-icon="inline-start" className="size-3.5" />
-                          {t('retry')}
-                        </Button>
-                      )}
-                    </div>
-                  )}
-                  {m.status === 'DONE' && <AnswerView projectId={projectId} messageId={m.id} a={m.content} />}
-                </div>
-              </li>
-            ),
-          )
-        )}
-      </ol>
+              ) : (
+                <li key={m.id} className="flex gap-3">
+                  <Avatar
+                    mood={m.status === 'PENDING' ? 'thinking' : m.status === 'FAILED' ? 'concerned' : 'idle'}
+                  />
+                  <div className="min-w-0 flex-1 space-y-2 pt-1 text-sm">
+                    <p className="text-xs text-muted-foreground">{t('aiLabel')}</p>
+                    {m.status === 'PENDING' && <Typing />}
+                    {m.status === 'FAILED' && (
+                      <div className="space-y-2">
+                        <p className="text-destructive">{t('failed')}</p>
+                        {retryFor(i) && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busy || pending}
+                            onClick={() => void send(retryFor(i)!)}
+                          >
+                            <RotateCcw aria-hidden data-icon="inline-start" className="size-3.5" />
+                            {t('retry')}
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                    {m.status === 'DONE' && (
+                      <AnswerView projectId={projectId} messageId={m.id} a={m.content} />
+                    )}
+                  </div>
+                </li>
+              ),
+            )
+          )}
+        </ol>
+      </div>
 
       <form
         className="border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
