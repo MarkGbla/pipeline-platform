@@ -1,13 +1,13 @@
 import { CURRENT_STANDARD } from '@pipeline/dpg-standard';
 import { DomainError } from '@pipeline/domain';
 import { TaskListQuery } from '@pipeline/contracts';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { IssuePublishing, NewTask, PublishIssue, TaskActions } from './actions';
 import { AcceptWork, Corrections, Requests } from './team';
+import { Button } from '@/components/ui/button';
 
 const Badge = ({
   children,
@@ -68,26 +68,30 @@ export default async function RoadmapPage({
   const byTask = new Map<string, typeof team.assignments>();
   for (const a of team.assignments) byTask.set(a.taskId, [...(byTask.get(a.taskId) ?? []), a]);
   const skills = [...new Set(tasks.flatMap((x) => x.skills))].sort();
-  const rules = CURRENT_STANDARD.rules.map((r) => ({ id: r.id, label: `${r.id}` }));
+  const rules = CURRENT_STANDARD.rules.map((r) => ({
+    id: r.id,
+    label: `${r.indicator.replace(/[abc]$/, '')}. ${r.evidence[0]}`,
+  }));
+  const indicatorName = (ruleId: string) => {
+    const n = ruleId.match(/^I(\d)/)?.[1] ?? '';
+    return CURRENT_STANDARD.indicators.find((i) => i.id === n)?.name ?? ruleId;
+  };
 
   return (
-    <main className="space-y-8">
+    <div className="space-y-8">
       <header className="space-y-1">
-        <Link href={`/workspace/projects/${id}`} className="text-sm hover:underline">
-          ← {t('back')}
-        </Link>
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('help')}</p>
+        <h2 className="text-xl font-semibold">{t('title')}</h2>
+        <p className="max-w-[70ch] text-sm text-muted-foreground">{t('help')}</p>
       </header>
 
-      <form className="flex flex-wrap items-end gap-3 text-sm" role="search" aria-label={t('filters')}>
-        <label className="flex flex-col gap-1">
+      <form
+        className="grid grid-cols-2 items-end gap-3 text-sm sm:flex sm:flex-wrap"
+        role="search"
+        aria-label={t('filters')}
+      >
+        <label className="col-span-2 flex flex-col gap-1.5 sm:min-w-64">
           {t('indicator')}
-          <select
-            name="indicator"
-            defaultValue={filter.indicator ?? ''}
-            className="rounded-md border bg-background px-2 py-1"
-          >
+          <select name="indicator" defaultValue={filter.indicator ?? ''} className="field w-full">
             <option value="">{t('any')}</option>
             {CURRENT_STANDARD.indicators.map((i) => (
               <option key={i.id} value={i.id}>
@@ -96,13 +100,9 @@ export default async function RoadmapPage({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1.5">
           {t('priority')}
-          <select
-            name="priority"
-            defaultValue={filter.priority ?? ''}
-            className="rounded-md border bg-background px-2 py-1"
-          >
+          <select name="priority" defaultValue={filter.priority ?? ''} className="field w-full">
             <option value="">{t('any')}</option>
             {(['HIGH', 'MEDIUM', 'LOW'] as const).map((p) => (
               <option key={p} value={p}>
@@ -111,13 +111,9 @@ export default async function RoadmapPage({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1.5">
           {t('skill')}
-          <select
-            name="skill"
-            defaultValue={filter.skill ?? ''}
-            className="rounded-md border bg-background px-2 py-1"
-          >
+          <select name="skill" defaultValue={filter.skill ?? ''} className="field w-full">
             <option value="">{t('any')}</option>
             {skills.map((s) => (
               <option key={s} value={s}>
@@ -126,9 +122,9 @@ export default async function RoadmapPage({
             ))}
           </select>
         </label>
-        <button type="submit" className="rounded-md border px-3 py-1 font-medium hover:bg-muted">
+        <Button type="submit" variant="outline" className="col-span-2 sm:col-auto">
           {t('apply')}
-        </button>
+        </Button>
       </form>
 
       {canManage && (
@@ -155,10 +151,10 @@ export default async function RoadmapPage({
       ) : (
         COLUMNS.filter((c) => tasks.some((x) => x.state === c)).map((col) => (
           <section key={col} aria-labelledby={`col-${col}`} className="space-y-2">
-            <h2 id={`col-${col}`} className="font-semibold">
+            <h3 id={`col-${col}`} className="font-semibold">
               {t(`states.${col}`)}{' '}
               <span className="text-muted-foreground">({tasks.filter((x) => x.state === col).length})</span>
-            </h2>
+            </h3>
             <ul className="space-y-2">
               {tasks
                 .filter((x) => x.state === col)
@@ -168,15 +164,15 @@ export default async function RoadmapPage({
                     <li key={task.id} className="rounded-lg border p-3 text-sm">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="space-y-1">
-                          <p className="font-medium">{task.title}</p>
+                          <h4 className="font-medium">{task.title}</h4>
                           <div className="flex flex-wrap gap-1">
                             {task.source === 'AI' && (
                               <Badge className="bg-muted font-medium">{t('aiSuggested')}</Badge>
                             )}
                             <Badge variant="outline">{t(`priorities.${task.priority}`)}</Badge>
-                            {task.indicators.map((i) => (
-                              <Badge key={i.ruleId} variant="outline" className="font-mono">
-                                {i.ruleId}
+                            {[...new Set(task.indicators.map((i) => indicatorName(i.ruleId)))].map((name) => (
+                              <Badge key={name} variant="outline">
+                                {name}
                               </Badge>
                             ))}
                             {task.skills.map((s) => (
@@ -191,7 +187,9 @@ export default async function RoadmapPage({
                         </div>
                         <div className="flex flex-col items-end gap-1">
                           {canManage && task.state === 'IN_REVIEW' && <AcceptWork taskId={task.id} />}
-                          {canManage && <TaskActions taskId={task.id} state={task.state} />}
+                          {canManage && (
+                            <TaskActions taskId={task.id} taskTitle={task.title} state={task.state} />
+                          )}
                           {task.githubIssueNumber &&
                           task.githubIssueRepositoryId &&
                           repoById.get(task.githubIssueRepositoryId) ? (
@@ -286,6 +284,6 @@ export default async function RoadmapPage({
           </section>
         ))
       )}
-    </main>
+    </div>
   );
 }

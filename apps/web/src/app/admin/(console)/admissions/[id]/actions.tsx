@@ -112,7 +112,13 @@ export function DecisionForm({ projectId }: { projectId: string }) {
   );
 }
 
-export function ModerationForm({ projectId, state }: { projectId: string; state: 'APPROVED' | 'SUSPENDED' }) {
+export function ModerationForm({
+  projectId,
+  state,
+}: {
+  projectId: string;
+  state: 'APPROVED' | 'SUSPENDED' | 'ARCHIVED';
+}) {
   const t = useTranslations('Admin');
   const id = useId();
   const [reason, setReason] = useState('');
@@ -153,9 +159,11 @@ export function ModerationForm({ projectId, state }: { projectId: string; state:
             {t('reinstate')}
           </Button>
         )}
-        <Button variant="outline" disabled={!ok} onClick={() => void act('ARCHIVED')}>
-          {t('archive')}
-        </Button>
+        {state !== 'ARCHIVED' && (
+          <Button variant="outline" disabled={!ok} onClick={() => void act('ARCHIVED')}>
+            {t('archive')}
+          </Button>
+        )}
       </div>
       {stepUp}
     </section>

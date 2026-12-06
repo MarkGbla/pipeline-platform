@@ -515,7 +515,12 @@
     "media_kind": "Choose desktop screen, phone screen or photo.",
     "media_caption_too_long": "Keep the caption under 200 characters.",
     "media_video_url": "Use an https link from YouTube or Vimeo.",
-    "media_not_found": "That image no longer exists."
+    "media_not_found": "That image no longer exists.",
+    "project_funding_active": "This project has agreed or active funding. Finish or cancel it before archiving.",
+    "project_not_archived": "This project is not archived.",
+    "project_archived_by_admin": "The Pipeline team archived this project, so only they can restore it.",
+    "project_not_deletable": "Only a draft that was never submitted or attested can be deleted. Archive it instead.",
+    "project_state_changed": "This project changed in the meantime. Reload the page and try again."
   },
   "Account": {
     "title": "Account",
@@ -599,7 +604,18 @@
     "nav": "Workspace",
     "overview": "Overview",
     "title": "Your workspace",
-    "lede": "Your projects and organizations in one place."
+    "lede": "Your projects and organizations in one place.",
+    "projectNameHelp": "You can change it later.",
+    "ownerHelp": "Projects owned by an organization can be managed by its admins.",
+    "creating": "Creating…",
+    "afterTitle": "What comes next",
+    "after": {
+      "basics": "Describe the project in a sentence and pick its category",
+      "purpose": "Explain the problem it solves and the goals it advances",
+      "repository": "Connect GitHub (optional)",
+      "attestation": "Confirm you have the right to register it",
+      "review": "Submit for review"
+    }
   },
   "Project": {
     "changesRequested": "A reviewer asked for changes",
@@ -633,7 +649,7 @@
     "healthy": "Connected",
     "unhealthy": "Disconnected ({reason}); not scanned",
     "sync": "Sync now",
-    "unlink": "Unlink",
+    "unlink": "Disconnect",
     "connectGitHub": "Connect GitHub",
     "roadmap": "Roadmap",
     "assistant": "Ask the assistant",
@@ -642,10 +658,51 @@
     "exportProject": "Download project data",
     "sections": "Project sections",
     "overview": "Overview",
-    "showcase": "Showcase"
+    "showcase": "Showcase",
+    "archiveTitle": "Archive this project",
+    "archive": "Archive project",
+    "archiveConfirm": "Archive this project",
+    "deleteTitle": "Delete this draft",
+    "delete": "Delete draft",
+    "deleteConfirm": "Delete this draft forever",
+    "cancel": "Cancel",
+    "archivedTitle": "This project is archived",
+    "archivedHelp": "It is hidden from the public and frozen. Restore it to return it to where it was.",
+    "archivedByAdmin": "The Pipeline team archived this project. Contact them if you think this was a mistake.",
+    "restore": "Restore project",
+    "settings": "Settings",
+    "reposInSetup": "Connect repositories in the setup steps on the Overview tab. They appear here once the project is submitted.",
+    "dataTitle": "Your project data",
+    "dataHelp": "Download everything Pipeline holds about this project as one JSON file.",
+    "archiveLede": "Hide the project from the public and freeze it. You can restore it at any time.",
+    "deleteLede": "This draft was never submitted, so it can be deleted for good.",
+    "archiveWarnTitle": "Before you archive",
+    "archiveWhat": {
+      "a": "Visitors can no longer see it, and nobody can change it.",
+      "b": "Its history, contributions and assessments are kept.",
+      "c": "You can restore it from this page whenever you are ready."
+    },
+    "deleteWarnTitle": "This cannot be undone",
+    "deleteWhat": {
+      "a": "The draft and everything entered in it are deleted for good.",
+      "b": "Team members lose access straight away.",
+      "c": "Only a record that it existed stays in the audit log."
+    },
+    "typeToConfirm": "Type <name></name> to confirm",
+    "archiveWorking": "Archiving…",
+    "deleteWorking": "Deleting…",
+    "unlinkWarnTitle": "Disconnect {repo}?",
+    "unlinkWhat": {
+      "a": "Pipeline stops reading this repository, and its saved copy of the files is removed.",
+      "b": "Past assessment results stay. New checks will not see this code until you connect it again.",
+      "c": "The Pipeline app stays installed on GitHub. Remove it there if you want to revoke access completely."
+    },
+    "unlinkConfirm": "Disconnect repository",
+    "unlinking": "Disconnecting…",
+    "reconnectGitHub": "Reconnect GitHub"
   },
   "Wizard": {
-    "title": "Project details",
+    "title": "Set up your project",
     "steps": {
       "basics": "Basics",
       "purpose": "Purpose and SDGs",
@@ -690,7 +747,7 @@
     "attest": "Accept attestation",
     "attested": "Attestation accepted.",
     "ownerAttests": "The project owner accepts the attestation.",
-    "missingTitle": "Before you can submit:",
+    "missingTitle": "Before you can submit",
     "missing": {
       "summary": "Add a summary",
       "problem": "Describe the problem",
@@ -698,11 +755,34 @@
       "sdgs": "Select at least one SDG",
       "attestation": "Accept the attestation"
     },
-    "ready": "Everything is in place. Submit when ready.",
+    "ready": "Everything is in place. You can submit now.",
     "submit": "Submit for review",
     "ownerSubmits": "Only the owner can submit.",
     "back": "Back",
-    "next": "Next"
+    "next": "Next",
+    "progress": "{done} of {total} required steps done",
+    "stepsLabel": "Setup steps",
+    "stepDone": "Done",
+    "stepTodo": "To do",
+    "stepOptional": "Optional",
+    "stepOf": "Step {n} of {total}",
+    "intro": {
+      "basics": "Reviewers see this first. Plain words work best.",
+      "purpose": "Explain the problem and who benefits. This is what decides whether the project serves a public purpose.",
+      "repository": "Optional for now. Once accepted, Pipeline checks your code against the DPG standard and suggests what to fix.",
+      "attestation": "Confirm you have the right to register this project. Only the owner can do this.",
+      "review": "Check what is left, then send the project for review."
+    },
+    "required": "required",
+    "choose": "Choose…",
+    "summaryHelp": "One sentence someone outside your team would understand.",
+    "problemHelp": "Who faces the problem today, and what changes when they use your project?",
+    "intendedUsersHelp": "For example: community health workers in rural clinics.",
+    "sdgCount": "{n} of 5 chosen",
+    "whatNextTitle": "What happens after you submit",
+    "whatNext": "Pipeline screens the project automatically, then a reviewer reads it. You will get an email with the decision. You cannot edit the project while it is in review.",
+    "submitting": "Submitting…",
+    "nextTo": "Next: {step}"
   },
   "Dashboard": {
     "overview": "Overview",
@@ -759,7 +839,45 @@
       "application": "DPG application"
     },
     "indicatorN": "Indicator {n}",
-    "general": "General"
+    "general": "General",
+    "runsCaption": "Assessment runs, newest first",
+    "runResult": "{met} of 9 met ({readiness}%)",
+    "noResult": "No result",
+    "triggers": {
+      "manual": "You asked for it",
+      "baseline": "First check after approval",
+      "push": "New commits",
+      "repository_changed": "Repository changed",
+      "override": "Reviewer override"
+    },
+    "next": {
+      "label": "Next step",
+      "reconnect": "Reconnect your repository",
+      "reconnectHelp": "Pipeline cannot read your repository, so results may be out of date.",
+      "reconnectCta": "Open settings",
+      "answer": "Answer {n, plural, one {# question} other {# questions}} about {name}",
+      "answerHelp": "Only you know these answers. Reviewers check them before they count.",
+      "answerCta": "Answer now",
+      "tasks": "Close the gaps in {name}",
+      "tasksHelp": "The roadmap lists the work that would meet this indicator.",
+      "tasksCta": "Open roadmap",
+      "apply": "Prepare your DPG application",
+      "applyHelp": "Every indicator is met or waiting on a reviewer. Draft the answers for the registry form.",
+      "applyCta": "Open application"
+    },
+    "lastFailedKept": "The last check failed. The results below are from the check before it.",
+    "indicatorsHelp": "Open an indicator to see what was checked and to give the answers only you can give.",
+    "toAnswer": "{n, plural, one {# to answer} other {# to answer}}",
+    "checks": "What was checked",
+    "yourAnswers": "Your answers",
+    "yourAnswersHelp": "A reviewer verifies each answer before it counts.",
+    "saving": "Saving…",
+    "saveIndicator": "Save answers for indicator {n}",
+    "unsaved": "{n, plural, one {# unsaved change} other {# unsaved changes}}",
+    "savedAll": "Saved",
+    "choose": "Choose…",
+    "required": "required",
+    "reassessHelp": "Check again after you push changes or update your answers."
   },
   "GitHubSetup": {
     "title": "Connect GitHub",
@@ -1458,7 +1576,12 @@
       "CHANGES_REQUESTED": "Changes requested",
       "DECLINED": "Declined",
       "RECOGNIZED_PENDING_VERIFICATION": "Recognized (awaiting verification)"
-    }
+    },
+    "chooseStatus": "Choose…",
+    "confirmFor": "Confirm answer: {question}",
+    "saveFor": "Save draft: {question}",
+    "copyFor": "Copy answer: {question}",
+    "unsaved": "Unsaved changes"
   },
   "Recognition": {
     "queue": "{n, plural, =0 {No recognition claims to check} one {# recognition claim to check} other {# recognition claims to check}}",
@@ -1956,6 +2079,9 @@
     "actions": {
       "project_create": "registered",
       "project_update": "edited",
+      "project_archive": "archived",
+      "project_restore": "restored",
+      "project_delete": "deleted the draft",
       "project_submit": "submitted",
       "project_attest": "signed the attestation for",
       "project_screening_start": "started screening",
@@ -2074,5 +2200,17 @@
         "purpose": "The demo workflow used to check the agent runtime."
       }
     }
+  },
+  "Options": {
+    "open_software": "Open source software",
+    "open_content": "Open content",
+    "open_data": "Open data",
+    "open_ai_model": "Open AI model",
+    "yes": "Yes",
+    "no": "No",
+    "not_collected": "Not collected",
+    "collected": "Collected",
+    "collected_stored": "Collected and stored",
+    "collected_stored_distributed": "Collected, stored and shared"
   }
 }

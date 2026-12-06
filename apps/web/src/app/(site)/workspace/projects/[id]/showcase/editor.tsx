@@ -76,9 +76,9 @@ export function ShowcaseEditor({
       {canEdit && (
         <section aria-labelledby="add-h" className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 id="add-h" className="text-lg font-medium">
+            <h3 id="add-h" className="text-lg font-medium">
               {t('add')}
-            </h2>
+            </h3>
             <p className="text-sm text-muted-foreground" data-num>
               {t('count', { n: media.length, max: limit })}
             </p>
@@ -306,9 +306,9 @@ function DemoVideo({
       aria-labelledby="video-h"
       className="max-w-2xl space-y-3 rounded-2xl border border-border bg-card p-5"
     >
-      <h2 id="video-h" className="text-lg font-medium">
+      <h3 id="video-h" className="text-lg font-medium">
         {t('videoTitle')}
-      </h2>
+      </h3>
       <p className="text-sm text-muted-foreground">{t('videoHelp')}</p>
       <div className="flex flex-wrap gap-2">
         <input

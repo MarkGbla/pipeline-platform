@@ -35,14 +35,14 @@ export function ExternalStatus({
 }) {
   const t = useTranslations('Application');
   const { run, busy, error } = useAction();
-  const [state, setState] = useState<Status['state']>(status?.state ?? 'SUBMITTED');
+  const [state, setState] = useState<Status['state'] | ''>(status?.state ?? '');
   const [submittedOn, setSubmittedOn] = useState(status?.submittedOn.slice(0, 10) ?? '');
   const [registryUrl, setRegistryUrl] = useState(status?.registryUrl ?? '');
   const [note, setNote] = useState(status?.note ?? '');
   const recognized = state === 'RECOGNIZED_PENDING_VERIFICATION';
   return (
     <div className="space-y-2 border-t pt-2">
-      <h3 className="font-medium">{t('externalTitle')}</h3>
+      <h4 className="font-medium">{t('externalTitle')}</h4>
       {status ? (
         <p>
           {t(`ext.${status.state}`)} · {t('submittedOn', { date: status.submittedOn.slice(0, 10) })}
@@ -84,9 +84,10 @@ export function ExternalStatus({
             {t('externalState')}
             <select
               value={state}
-              onChange={(e) => setState(e.target.value as Status['state'])}
+              onChange={(e) => setState(e.target.value as Status['state'] | '')}
               className={input}
             >
+              <option value="">{t('chooseStatus')}</option>
               {STATES.map((s) => (
                 <option key={s} value={s}>
                   {t(`ext.${s}`)}
@@ -118,7 +119,11 @@ export function ExternalStatus({
             {t('note')}
             <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={input} />
           </label>
-          <Button size="sm" type="submit" disabled={busy || !submittedOn || (recognized && !registryUrl)}>
+          <Button
+            size="sm"
+            type="submit"
+            disabled={busy || !state || !submittedOn || (recognized && !registryUrl)}
+          >
             {t('saveStatus')}
           </Button>
           <FormError code={error} />

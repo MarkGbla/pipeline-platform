@@ -67,6 +67,7 @@ const PAGES: Record<'public' | keyof Fixture['sessions'], string[]> = {
     `/workspace/projects/${fx.projectId}/showcase`,
     `/workspace/projects/${fx.projectId}/rewards`,
     `/workspace/projects/${fx.projectId}/application`,
+    `/workspace/projects/${fx.projectId}/settings`,
     `/workspace/funding/${fx.proposalId}`,
     '/account',
     '/account/notifications',

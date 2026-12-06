@@ -266,7 +266,10 @@ export function createAdmissionService({ uow, clock, screener }: Deps) {
       return { project, screening, reviews, attestation };
     },
 
-    /** Suspend, reinstate or archive an approved project, with a reason (audited; owners are notified). */
+    /**
+     * Suspend, reinstate or archive an approved project, with a reason (audited; owners are notified). Reinstating
+     * also undoes an admin's archive; an owner's own archive is the owner's to restore.
+     */
     async moderate(
       actor: Actor,
       projectId: string,
@@ -280,10 +283,15 @@ export function createAdmissionService({ uow, clock, screener }: Deps) {
       return uow.run(async (r) => {
         const project = await r.projects.findById(projectId);
         if (!project) throw new NotFoundError('project.not_found');
-        if (project.state !== 'APPROVED' && project.state !== 'SUSPENDED')
+        const unarchive = project.state === 'ARCHIVED' && project.archivedByAdmin && to === 'APPROVED';
+        if (project.state !== 'APPROVED' && project.state !== 'SUSPENDED' && !unarchive)
           throw new ConflictError('moderation.not_moderatable');
         assertTransition(projectStateMachine, project.state, to);
-        if (!(await r.projects.transitionState(projectId, project.state, to)))
+        const archive =
+          to === 'ARCHIVED'
+            ? { archivedAt: clock.now(), archivedFrom: project.state, archivedByAdmin: true }
+            : { archivedAt: null, archivedFrom: null, archivedByAdmin: false };
+        if (!(await r.projects.transitionState(projectId, project.state, to, archive)))
           throw new ConflictError('project.state_changed');
         await r.outbox.add({
           type: PROJECT_MODERATED,

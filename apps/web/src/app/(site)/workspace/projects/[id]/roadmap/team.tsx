@@ -148,9 +148,9 @@ export function Corrections({ items }: { items: Corr[] }) {
   const t = useTranslations('Roadmap');
   return (
     <section aria-labelledby="corr-h" className="space-y-2 rounded-lg border p-3 text-sm">
-      <h2 id="corr-h" className="font-semibold">
+      <h3 id="corr-h" className="font-semibold">
         {t('corrections')}
-      </h2>
+      </h3>
       <ul className="space-y-3">
         {items.map((c) => (
           <li key={c.id} className="space-y-1">

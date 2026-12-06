@@ -1,9 +1,10 @@
-import { Menu } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { Wordmark } from './brand/wordmark';
+import { MenuDisclosure } from './menu-disclosure';
 import { NavLinks } from './nav-links';
 import { buttonVariants } from './ui/button';
 
@@ -20,7 +21,7 @@ export async function SiteHeader() {
   ];
   const badge = unread > 0 && (
     <span
-      className="ml-1.5 rounded-full bg-primary px-1.5 py-px text-[11px] font-semibold text-primary-foreground"
+      className="ml-1.5 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground"
       data-num
     >
       {unread > 99 ? '99+' : unread}
@@ -77,16 +78,22 @@ export async function SiteHeader() {
           <NavLinks items={main} />
         </div>
         <div className="ml-auto hidden items-center gap-1 md:flex">{account}</div>
-        {/* Small screens: a disclosure that works without JavaScript. */}
-        <details className="group relative ml-auto md:hidden">
-          <summary className="flex size-10 cursor-pointer list-none items-center justify-center rounded-md border border-border [&::-webkit-details-marker]:hidden">
-            <Menu aria-hidden className="size-5" />
-            <span className="sr-only">{t('menu')}</span>
-            {unread > 0 && (
-              <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
-            )}
-          </summary>
-          <div className="absolute right-0 mt-2 flex w-60 flex-col gap-1 rounded-xl border border-border bg-popover p-2 shadow-[0_24px_48px_-12px_rgb(0_0_0/0.8)]">
+        {/* Small screens: a disclosure that still opens without JavaScript. */}
+        <MenuDisclosure
+          className="group relative ml-auto md:hidden"
+          summaryClassName="relative flex size-11 items-center justify-center rounded-md border border-border group-open:border-[#4a4a4a]"
+          summary={
+            <>
+              <Menu aria-hidden className="size-5 group-open:hidden" />
+              <X aria-hidden className="hidden size-5 group-open:block" />
+              <span className="sr-only">{t('menu')}</span>
+              {unread > 0 && (
+                <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
+              )}
+            </>
+          }
+        >
+          <div className="absolute right-0 mt-2 flex max-h-[calc(100dvh-5rem)] w-[min(16rem,calc(100vw-2.5rem))] flex-col gap-1 overflow-y-auto rounded-xl border border-border bg-popover p-2 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.6)]">
             {main.map((i) => (
               <Link key={i.href} href={i.href} className="rounded-md px-3 py-2 text-sm hover:bg-accent">
                 {i.label}
@@ -95,7 +102,7 @@ export async function SiteHeader() {
             <hr className="my-1 border-border" />
             {account}
           </div>
-        </details>
+        </MenuDisclosure>
       </nav>
     </header>
   );

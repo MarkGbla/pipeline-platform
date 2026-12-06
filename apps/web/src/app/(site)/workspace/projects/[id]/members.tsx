@@ -102,7 +102,7 @@ export function Members({
             </ul>
           )}
           <form
-            className="flex flex-wrap items-end gap-2"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:flex sm:flex-wrap"
             onSubmit={async (e) => {
               e.preventDefault();
               setSent(
@@ -116,23 +116,19 @@ export function Members({
               setEmail('');
             }}
           >
-            <label className="space-y-1 text-sm">
+            <label className="col-span-2 space-y-1.5 text-sm sm:min-w-64">
               <span className="block font-medium">{t('inviteEmail')}</span>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="rounded-md border bg-background px-2 py-1"
+                className="field w-full"
               />
             </label>
-            <label className="space-y-1 text-sm">
+            <label className="space-y-1.5 text-sm">
               <span className="block font-medium">{t('role')}</span>
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="rounded-md border bg-background px-2 py-1"
-              >
+              <select value={role} onChange={(e) => setRole(e.target.value)} className="field w-full">
                 {['MAINTAINER', 'COLLABORATOR'].map((r) => (
                   <option key={r} value={r}>
                     {t(`roles.${r}`)}
@@ -140,7 +136,7 @@ export function Members({
                 ))}
               </select>
             </label>
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy} className="h-10 pointer-coarse:h-11">
               {t('invite')}
             </Button>
             {sent && (

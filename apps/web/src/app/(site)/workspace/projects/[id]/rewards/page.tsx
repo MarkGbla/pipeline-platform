@@ -1,6 +1,5 @@
 import { fromMinor, type Currency } from '@pipeline/contracts';
 import { DomainError } from '@pipeline/domain';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
@@ -38,17 +37,16 @@ export default async function RewardsPage({ params }: { params: Promise<{ id: st
   const titleOf = (taskId: string) => tasks.find((x) => x.id === taskId)?.title ?? taskId;
   const sp = data.sponsorship;
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
-      <Link href={`/workspace/projects/${id}`} className="text-sm underline">
-        {t('back')}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('label')}</p>
+    <div className="max-w-3xl space-y-6">
+      <header className="space-y-1">
+        <h2 className="text-xl font-semibold">{t('title')}</h2>
+        <p className="max-w-[70ch] text-sm text-muted-foreground">{t('label')}</p>
+      </header>
 
       <section aria-labelledby="sp-h" className="space-y-2 rounded-md border p-4 text-sm">
-        <h2 id="sp-h" className="font-semibold">
+        <h3 id="sp-h" className="font-semibold">
           {t('sponsorship')}
-        </h2>
+        </h3>
         {sp.enabled ? (
           <>
             <p>
@@ -75,9 +73,9 @@ export default async function RewardsPage({ params }: { params: Promise<{ id: st
       />
 
       <section aria-labelledby="c-h" className="space-y-2">
-        <h2 id="c-h" className="text-lg font-semibold">
+        <h3 id="c-h" className="text-lg font-semibold">
           {t('commitments')}
-        </h2>
+        </h3>
         {data.commitments.length === 0 && <p className="text-sm text-muted-foreground">{t('none')}</p>}
         <ul className="space-y-2">
           {data.commitments.map((c) => (
@@ -95,6 +93,6 @@ export default async function RewardsPage({ params }: { params: Promise<{ id: st
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }

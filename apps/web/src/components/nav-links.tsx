@@ -23,7 +23,7 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
     // gives the space back), so the list overflows only sideways: otherwise overflow-x-auto makes it scroll vertically.
     <ul
       ref={list}
-      className="relative flex items-center gap-1 overflow-x-auto"
+      className="relative flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       style={{ paddingBottom: -offset, marginBottom: offset }}
     >
       {items.map((i) => (
@@ -31,7 +31,7 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
           <Link
             href={i.href}
             aria-current={isActive(path, i) ? 'page' : undefined}
-            className="block rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+            className="block rounded-md px-3 py-2 text-sm pointer-coarse:py-3 whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
           >
             {i.label}
           </Link>

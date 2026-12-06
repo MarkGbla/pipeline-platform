@@ -1,6 +1,4 @@
 import { DomainError } from '@pipeline/domain';
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
@@ -23,17 +21,10 @@ export default async function ShowcasePage({ params }: { params: Promise<{ id: s
     throw e;
   }
   return (
-    <main className="space-y-8">
-      <header className="animate-rise space-y-3">
-        <Link
-          href={`/workspace/projects/${id}`}
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft aria-hidden className="size-4" />
-          {project.name}
-        </Link>
-        <h1 className="text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{t('title')}</h1>
-        <p className="max-w-[65ch] text-muted-foreground">{t('lede')}</p>
+    <div className="space-y-8">
+      <header className="space-y-1">
+        <h2 className="text-xl font-semibold">{t('title')}</h2>
+        <p className="max-w-[70ch] text-sm text-muted-foreground">{t('lede')}</p>
       </header>
       {project.state === 'APPROVED' ? (
         <ShowcaseEditor
@@ -48,6 +39,6 @@ export default async function ShowcasePage({ params }: { params: Promise<{ id: s
           {t('notLive')}
         </p>
       )}
-    </main>
+    </div>
   );
 }

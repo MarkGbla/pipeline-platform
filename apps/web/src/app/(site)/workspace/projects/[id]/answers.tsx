@@ -1,11 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
+import { useOptionLabel } from '@/lib/option-label';
 
 type Q = {
   id: string;
@@ -17,65 +18,124 @@ type Q = {
   options?: string[];
 };
 
-/** Attestation questions from the DPG Standard catalog, saved one at a time. */
-export function Answers({
+type Value = unknown;
+const empty = (q: Q): Value =>
+  q.answerType === 'multi_choice' || q.answerType === 'url_list'
+    ? []
+    : q.answerType === 'boolean'
+      ? false
+      : '';
+
+/**
+ * The owner's own answers for one indicator, shown inside that indicator. Edits stay local until one Save, which
+ * names what it saves; leaving with unsaved edits asks first.
+ */
+export function IndicatorAnswers({
   projectId,
+  indicator,
   questions,
   answers,
   canEdit,
 }: {
   projectId: string;
+  indicator: string;
   questions: Q[];
   answers: { questionId: string; value: unknown; verified: boolean }[];
   canEdit: boolean;
 }) {
   const t = useTranslations('Dashboard');
-  const groups = [...new Set(questions.map((q) => q.indicator ?? ''))];
+  const { run, busy, error } = useAction();
+  const saved = Object.fromEntries(answers.map((a) => [a.questionId, a]));
+  const [values, setValues] = useState<Record<string, Value>>(() =>
+    Object.fromEntries(questions.map((q) => [q.id, saved[q.id]?.value ?? empty(q)])),
+  );
+  const [dirty, setDirty] = useState<Set<string>>(new Set());
+  const [justSaved, setJustSaved] = useState(false);
+
+  useEffect(() => {
+    if (!dirty.size) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  const set = (id: string, v: Value) => {
+    setValues((x) => ({ ...x, [id]: v }));
+    setDirty((d) => new Set(d).add(id));
+    setJustSaved(false);
+  };
+  const save = () =>
+    run(async () => {
+      for (const id of dirty) {
+        await api(`/api/v1/projects/${projectId}/answers/${id}`, {
+          method: 'PUT',
+          body: { value: values[id] },
+        });
+        setDirty((d) => {
+          const n = new Set(d);
+          n.delete(id);
+          return n;
+        });
+      }
+      setJustSaved(true);
+    });
+
   return (
-    <div className="space-y-4">
-      {groups.map((g) => (
-        <fieldset key={g} className="space-y-5 rounded-2xl border border-border bg-card p-5">
-          <legend className="rounded-full border border-primary/30 bg-background px-2.5 py-0.5 text-xs font-medium text-primary">
-            {g ? t('indicatorN', { n: g }) : t('general')}
-          </legend>
-          {questions
-            .filter((q) => (q.indicator ?? '') === g)
-            .map((q) => (
-              <Answer
-                key={q.id}
-                projectId={projectId}
-                q={q}
-                initial={answers.find((a) => a.questionId === q.id)}
-                canEdit={canEdit}
-              />
-            ))}
-        </fieldset>
+    <form
+      className="space-y-5"
+      aria-labelledby={`ans-${indicator}-h`}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <div className="space-y-1">
+        <h3 id={`ans-${indicator}-h`} className="text-sm font-medium">
+          {t('yourAnswers')}
+        </h3>
+        <p className="max-w-[70ch] text-xs text-muted-foreground">{t('yourAnswersHelp')}</p>
+      </div>
+      {questions.map((q) => (
+        <Answer
+          key={q.id}
+          q={q}
+          value={values[q.id]}
+          onChange={(v) => set(q.id, v)}
+          status={dirty.has(q.id) || !saved[q.id] ? null : saved[q.id]?.verified ? 'verified' : 'pending'}
+          canEdit={canEdit}
+        />
       ))}
-    </div>
+      {canEdit && (
+        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+          <Button type="submit" size="sm" disabled={busy || dirty.size === 0}>
+            {busy ? t('saving') : t('saveIndicator', { n: indicator })}
+          </Button>
+          <span aria-live="polite" className="text-xs text-muted-foreground">
+            {dirty.size > 0 ? t('unsaved', { n: dirty.size }) : justSaved ? t('savedAll') : ''}
+          </span>
+          <FormError code={error} />
+        </div>
+      )}
+    </form>
   );
 }
 
 function Answer({
-  projectId,
   q,
-  initial,
+  value,
+  onChange,
+  status,
   canEdit,
 }: {
-  projectId: string;
   q: Q;
-  initial?: { value: unknown; verified: boolean };
+  value: Value;
+  onChange: (v: Value) => void;
+  status: 'verified' | 'pending' | null;
   canEdit: boolean;
 }) {
   const t = useTranslations('Dashboard');
-  const { run, busy, error } = useAction();
-  const [value, setValue] = useState<unknown>(
-    initial?.value ??
-      (q.answerType === 'multi_choice' || q.answerType === 'url_list'
-        ? []
-        : q.answerType === 'boolean'
-          ? false
-          : ''),
-  );
+  const label = useOptionLabel();
+  const setValue = onChange;
   const id = `q-${q.id}`;
   const field = 'field w-full [&:is(textarea)]:h-auto [&:is(textarea)]:py-2';
   const control = (() => {
@@ -111,10 +171,10 @@ function Answer({
             onChange={(e) => setValue(e.target.value)}
             className={field}
           >
-            <option value="">—</option>
+            <option value="">{t('choose')}</option>
             {q.options?.map((o) => (
               <option key={o} value={o}>
-                {o}
+                {label(o)}
               </option>
             ))}
           </select>
@@ -123,7 +183,7 @@ function Answer({
         return (
           <div id={id} className="flex flex-wrap gap-3 text-sm">
             {q.options?.map((o) => (
-              <label key={o} className="flex items-center gap-1">
+              <label key={o} className="flex min-h-8 items-center gap-2">
                 <input
                   type="checkbox"
                   disabled={!canEdit}
@@ -136,7 +196,7 @@ function Answer({
                     )
                   }
                 />
-                {o}
+                {label(o)}
               </label>
             ))}
           </div>
@@ -174,35 +234,18 @@ function Answer({
     }
   })();
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm">
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="block max-w-[70ch] text-sm">
         {q.text}
-        {q.required && <span aria-hidden> *</span>}
+        {q.required && <span className="text-muted-foreground"> · {t('required')}</span>}
       </label>
-      {q.help && <p className="text-xs text-muted-foreground">{q.help}</p>}
+      {q.help && <p className="max-w-[70ch] text-xs text-muted-foreground">{q.help}</p>}
       {control}
-      <div className="flex items-center gap-3">
-        {canEdit && (
-          <Button
-            size="xs"
-            variant="outline"
-            disabled={busy}
-            onClick={() =>
-              run(() =>
-                api(`/api/v1/projects/${projectId}/answers/${q.id}`, { method: 'PUT', body: { value } }),
-              )
-            }
-          >
-            {t('saveAnswer')}
-          </Button>
-        )}
-        {initial && (
-          <span className="text-xs text-muted-foreground">
-            {initial.verified ? t('verified') : t('awaitingVerification')}
-          </span>
-        )}
-      </div>
-      <FormError code={error} />
+      {status && (
+        <p className="text-xs text-muted-foreground">
+          {status === 'verified' ? t('verified') : t('awaitingVerification')}
+        </p>
+      )}
     </div>
   );
 }

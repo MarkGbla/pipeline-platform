@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { Reveal } from '@/components/motion';
 import { getTranslations } from 'next-intl/server';
+import { ProjectState } from '@/components/project-state';
 import { buttonVariants } from '@/components/ui/button';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
@@ -9,15 +10,8 @@ import { getContainer } from '@/server/container';
 export default async function Workspace() {
   const actor = await requireUser('/workspace');
   const t = await getTranslations('Workspace');
-  const ts = await getTranslations('Admin.state');
   const s = getContainer().services;
   const [projects, orgs] = await Promise.all([s.projects.listMine(actor), s.organizations.listMine(actor)]);
-  const stateTone = (st: string) =>
-    st === 'APPROVED'
-      ? 'border-primary/30 text-primary'
-      : st === 'CHANGES_REQUESTED' || st === 'REJECTED' || st === 'SUSPENDED'
-        ? 'border-amber-300/30 text-amber-300'
-        : 'border-[#3a3a3a] text-muted-foreground';
   const row =
     'group flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4 transition-colors hover:border-[#3a3a3a]';
   return (
@@ -51,9 +45,7 @@ export default async function Workspace() {
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-3">
-                    <span className={`rounded-full border px-2.5 py-0.5 text-xs ${stateTone(p.state)}`}>
-                      {ts(p.state)}
-                    </span>
+                    <ProjectState state={p.state} />
                     <ChevronRight
                       aria-hidden
                       className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"

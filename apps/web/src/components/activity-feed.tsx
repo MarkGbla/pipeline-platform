@@ -25,7 +25,7 @@ export async function ActivityFeed({
       <h2 id="activity-h" className="text-lg font-semibold">
         {t('title')}
       </h2>
-      <p className="text-sm text-muted-foreground">
+      <p className="max-w-[70ch] text-sm text-muted-foreground">
         {t('active', { n: feed.activeContributors, days: feed.windowDays })}
       </p>
       {feed.items.length === 0 ? (
