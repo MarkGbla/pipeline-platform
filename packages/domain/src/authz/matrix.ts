@@ -52,4 +52,6 @@ export const PERMISSION_MATRIX: Record<Capability, Record<Persona, Cell>> = {
   'project.sponsorship': /*          */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
   'registry.verify': /*              */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
   'privacy.handle': /*               */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
+  // The owner directory shows email addresses, so it needs the same fresh step-up as other personal data.
+  'admin.owners.view': /*            */ row('deny', 'deny', 'deny', 'deny', 'stepup'),
 };
