@@ -1,6 +1,7 @@
 import type { EligibilityItem, EligibilityReport } from '@pipeline/domain';
 import { TriangleAlert } from 'lucide-react';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { Readiness } from '@/components/readiness';
 import { StatusBadge } from '@/components/status';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
@@ -30,8 +31,15 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   if (detail === STEP_UP) return <StepUpPage title={tp('back')} />;
   const { project, screening, reviews, attestation } = detail;
   const live = project.state === 'APPROVED' || project.state === 'SUSPENDED';
-  const review = live ? await getContainer().services.assessment.reviewView(await currentActor(), id) : null;
+  const inReview = project.state === 'UNDER_REVIEW';
+  // In review this is the preliminary check, run after screening so the decision has a score behind it.
+  const review =
+    live || inReview ? await getContainer().services.assessment.reviewView(await currentActor(), id) : null;
   const report = screening?.status === 'COMPLETED' ? (screening.findings as EligibilityReport) : null;
+  const items = report ? SECTIONS.map((k) => report[k] as EligibilityItem & { concern?: boolean }) : [];
+  const confident = items.filter((i) => i.confidence !== 'low').length;
+  const gaps = items.filter((i) => i.missingEvidence.length > 0).length;
+  const harm = items.some((i) => i.concern);
 
   return (
     <AdminPage
@@ -46,6 +54,49 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
     >
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="min-w-0 space-y-6">
+          {inReview && (
+            <Panel id="glance-h" title={t('glance.title')}>
+              <div className="grid gap-6 border-t border-border p-6 md:grid-cols-2 md:gap-8">
+                <div className="space-y-2">
+                  <h3 className="text-sm text-muted-foreground">{t('glance.readiness')}</h3>
+                  {review?.current?.readiness != null ? (
+                    <>
+                      <Readiness
+                        metCount={review.current.metCount ?? 0}
+                        readiness={review.current.readiness}
+                      />
+                      {review.current.aiAvailable === false && (
+                        <p className="text-xs text-amber-300">{t('glance.aiOff')}</p>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-sm">{t('glance.readinessPending')}</p>
+                  )}
+                </div>
+                <div className="space-y-2 md:border-l md:border-border md:pl-8">
+                  <h3 className="text-sm text-muted-foreground">{t('glance.screening')}</h3>
+                  {report ? (
+                    <ul className="space-y-1.5 text-sm" data-num>
+                      <li>{t('glance.confident', { n: confident, total: items.length })}</li>
+                      <li className={gaps ? 'text-amber-300' : ''}>{t('glance.gaps', { n: gaps })}</li>
+                      <li className={harm ? 'flex items-center gap-1.5 font-medium text-destructive' : ''}>
+                        {harm && <TriangleAlert aria-hidden className="size-4 shrink-0" />}
+                        {t(harm ? 'glance.harm' : 'glance.noHarm')}
+                      </li>
+                    </ul>
+                  ) : (
+                    <p className="text-sm">
+                      {t(screening?.status === 'UNAVAILABLE' ? 'screeningUnavailable' : 'screeningPending')}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <p className="border-t border-border px-6 py-3 text-xs text-muted-foreground">
+                {t('glance.note')}
+              </p>
+            </Panel>
+          )}
+
           <Panel id="form-h" title={t('submission')}>
             <div className="border-t border-border p-6">
               <Facts
@@ -125,7 +176,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
           {review && (
             <Panel
               id="assess-h"
-              title={t('assessment')}
+              title={t(inReview ? 'preliminaryAssessment' : 'assessment')}
               aside={
                 review.current && (
                   <span className="text-sm text-muted-foreground" data-num>
@@ -152,10 +203,12 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
                           <StatusBadge status={r.status} />
                         </div>
                         {r.findings && <p className="mt-1 text-sm text-muted-foreground">{r.findings}</p>}
-                        <OverrideRule
-                          ruleResultId={r.id}
-                          evidence={r.evidence.map(({ evidence: e }) => ({ id: e.id, ref: e.ref }))}
-                        />
+                        {!inReview && (
+                          <OverrideRule
+                            ruleResultId={r.id}
+                            evidence={r.evidence.map(({ evidence: e }) => ({ id: e.id, ref: e.ref }))}
+                          />
+                        )}
                       </li>
                     ))}
                 </ul>
@@ -163,7 +216,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
             </Panel>
           )}
 
-          {review && (
+          {review && !inReview && (
             <Panel id="answers-h" title={t('answers')}>
               {review.answers.length === 0 ? (
                 <p className="border-t border-border p-6 text-sm text-muted-foreground">{t('noAnswers')}</p>
