@@ -107,7 +107,7 @@ function AnswerView({ projectId, messageId, a }: { projectId: string; messageId:
       )}
       {!!a.recommendations?.length && (
         <>
-          <h2 className="font-medium">{t('recommendations')}</h2>
+          <h3 className="font-medium">{t('recommendations')}</h3>
           <ul className="list-disc space-y-1 pl-5">
             {a.recommendations.map((r, i) => (
               <li key={i}>{r}</li>
@@ -117,7 +117,7 @@ function AnswerView({ projectId, messageId, a }: { projectId: string; messageId:
       )}
       {!!a.proposedTasks?.length && (
         <>
-          <h2 className="font-medium">{t('proposedTasks')}</h2>
+          <h3 className="font-medium">{t('proposedTasks')}</h3>
           <ul className="space-y-2">
             {a.proposedTasks.map((p, i) => (
               <li key={i} className="rounded border p-2">

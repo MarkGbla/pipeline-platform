@@ -100,7 +100,7 @@ export function ProposeReward({
           );
       }}
     >
-      <h2 className="font-semibold">{t('propose')}</h2>
+      <h3 className="font-semibold">{t('propose')}</h3>
       <label className="block">
         {t('task')}
         <select value={taskId} onChange={(e) => setTaskId(e.target.value)} className={input}>
