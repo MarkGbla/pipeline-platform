@@ -1,5 +1,4 @@
 import { DomainError } from '@pipeline/domain';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireUser } from '@/server/actor';
@@ -30,17 +29,18 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
   const textOf = new Map(data.questions.map((q) => [q.id, q.text]));
   const kinds = ['missing_required', 'invalid', 'suggestion_pending', 'unconfirmed'] as const;
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-6 px-6 py-10">
-      <Link href={`/workspace/projects/${id}`} className="text-sm underline">
-        {t('back')}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t('title')}</h1>
-      <p className="text-sm text-muted-foreground">{t('intro', { version: data.formVersion })}</p>
+    <div className="max-w-3xl space-y-6">
+      <header className="space-y-1">
+        <h2 className="text-xl font-semibold">{t('title')}</h2>
+        <p className="max-w-[70ch] text-sm text-muted-foreground">
+          {t('intro', { version: data.formVersion })}
+        </p>
+      </header>
 
       <section aria-labelledby="chk-h" className="space-y-2 rounded-md border p-4 text-sm">
-        <h2 id="chk-h" className="font-semibold">
+        <h3 id="chk-h" className="font-semibold">
           {t('checklist')}
-        </h2>
+        </h3>
         <p>{t('required', { done: check.requiredAnswered, total: check.requiredTotal })}</p>
         <p>{t('confirmed', { done: check.confirmed, total: check.asked })}</p>
         <p role="status" className="font-medium">
@@ -67,9 +67,9 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
       </section>
 
       <section aria-labelledby="exp-h" className="space-y-2 rounded-md border p-4 text-sm">
-        <h2 id="exp-h" className="font-semibold">
+        <h3 id="exp-h" className="font-semibold">
           {t('submitTitle')}
-        </h2>
+        </h3>
         <p>
           {t.rich('portalGuide', {
             portal: (chunks) => (
@@ -108,6 +108,6 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
           <QuestionCard key={q.id} projectId={id} q={JSON.parse(JSON.stringify(q))} />
         ))}
       </ol>
-    </main>
+    </div>
   );
 }
