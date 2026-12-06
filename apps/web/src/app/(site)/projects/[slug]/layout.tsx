@@ -20,7 +20,10 @@ export default async function ProjectLayout({
   const [p, showcase, contributors] = await Promise.all([
     loadProject(slug),
     loadShowcase(slug),
-    getContainer().services.activity.publicContributors(slug),
+    // A missing or unpublished project must still 404 through loadProject, not fail here first.
+    getContainer()
+      .services.activity.publicContributors(slug)
+      .catch(() => ({ people: [], others: 0 })),
   ]);
   const t = await getTranslations('Public');
   const links = Object.entries((p.links ?? {}) as Record<string, string>).filter(([, v]) =>
