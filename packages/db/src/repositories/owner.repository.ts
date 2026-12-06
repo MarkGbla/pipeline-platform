@@ -14,6 +14,30 @@ export function createOwnerRepository(db: DbClient) {
           contributorProfile: { select: { handle: true, publicFields: true, hiddenAt: true } },
         },
       }),
+    /**
+     * Public pages for the sitemap: profiles that publish something (active, not hidden), and organizations that
+     * are verified or run a public project. Same rules as the pages themselves.
+     */
+    indexable: async () => {
+      const [people, orgs] = await Promise.all([
+        db.contributorProfile.findMany({
+          where: { hiddenAt: null, publicFields: { isEmpty: false }, user: { status: 'ACTIVE' } },
+          select: { handle: true, updatedAt: true },
+          take: 20_000,
+        }),
+        db.organization.findMany({
+          where: {
+            OR: [
+              { verificationStatus: 'VERIFIED' },
+              { projects: { some: { state: 'APPROVED', visibility: 'PUBLIC' } } },
+            ],
+          },
+          select: { slug: true, updatedAt: true },
+          take: 20_000,
+        }),
+      ]);
+      return { people, orgs };
+    },
     /** Admin directory: every project in any state with its owner, newest first. */
     directory: async () => {
       const projects = await db.project.findMany({

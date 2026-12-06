@@ -72,6 +72,19 @@ export function createOwnerService({
     },
 
     /** An organization's public page. Unverified organizations with nothing public stay private. */
+    /** Every public project, profile and organization page, with when it last changed (for the sitemap). */
+    async sitemap() {
+      const [projects, { people, orgs }] = await Promise.all([
+        uow.read.publicProjects.listSlugs(),
+        uow.read.owners.indexable(),
+      ]);
+      return {
+        projects: projects.map((p) => ({ path: `/projects/${p.slug}`, updatedAt: p.updatedAt })),
+        people: people.map((p) => ({ path: `/contributors/${p.handle}`, updatedAt: p.updatedAt })),
+        orgs: orgs.map((o) => ({ path: `/orgs/${o.slug}`, updatedAt: o.updatedAt })),
+      };
+    },
+
     async organization(slug: string) {
       const org = await uow.read.organizations.findBySlug(slug.toLowerCase());
       if (!org) throw new NotFoundError('org.not_found');
