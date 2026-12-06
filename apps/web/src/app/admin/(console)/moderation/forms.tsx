@@ -41,7 +41,13 @@ function Decide({ url, field, yes, no }: { url: string; field: 'act' | 'reverse'
   );
 }
 
-export function ReportDecision({ id, targetType }: { id: string; targetType: 'PROJECT' | 'CONTRIBUTOR' }) {
+export function ReportDecision({
+  id,
+  targetType,
+}: {
+  id: string;
+  targetType: 'PROJECT' | 'CONTRIBUTOR' | 'COMMENT';
+}) {
   const t = useTranslations('Moderation');
   return (
     <Decide
