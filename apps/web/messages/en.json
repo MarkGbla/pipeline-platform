@@ -353,6 +353,17 @@
     "shareCopied": "Link copied",
     "commentsCount": "{count, plural, one {# comment} other {# comments}}"
   },
+  "Explore": {
+    "sortBy": "Sort by",
+    "sort": {
+      "relevance": "Best match",
+      "recent": "Newest",
+      "readiness": "Closest to ready",
+      "active": "Most active"
+    },
+    "accepted": "Accepted {when}",
+    "recentContributions": "{count, plural, one {# contribution} other {# contributions}} in 30 days"
+  },
   "Static": {
     "privacy": {
       "title": "Privacy",
