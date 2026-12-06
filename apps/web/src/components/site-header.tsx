@@ -45,12 +45,6 @@ export async function SiteHeader() {
           {t('admin')}
         </Link>
       )}
-      <Link
-        href="/account"
-        className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
-      >
-        {t('account')}
-      </Link>
       <Link href="/workspace" className={buttonVariants({ size: 'lg' })}>
         {t('workspace')}
       </Link>

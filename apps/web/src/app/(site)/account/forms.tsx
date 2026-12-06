@@ -9,15 +9,9 @@ import { useAction } from '@/lib/use-action';
 
 const input = 'w-full rounded-md border bg-background px-2 py-1.5 text-sm';
 
-type Profile = {
-  displayName: string | null;
-  bio: string | null;
-  timezone: string | null;
-  showName: boolean;
-  showBio: boolean;
-} | null;
+type Profile = { timezone: string | null } | null;
 
-export function ProfileForm({ profile, fallbackName }: { profile: Profile; fallbackName: string | null }) {
+export function ProfileForm({ profile }: { profile: Profile }) {
   const t = useTranslations('Account');
   const { run, busy, error } = useAction();
   const [saved, setSaved] = useState(false);
@@ -27,29 +21,10 @@ export function ProfileForm({ profile, fallbackName }: { profile: Profile; fallb
       onSubmit={async (e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
-        const body = {
-          displayName: String(fd.get('displayName') || '') || null,
-          bio: String(fd.get('bio') || '') || null,
-          timezone: String(fd.get('timezone') || 'UTC'),
-          showName: fd.get('showName') === 'on',
-          showBio: fd.get('showBio') === 'on',
-        };
+        const body = { timezone: String(fd.get('timezone') || 'UTC') };
         setSaved(!!(await run(() => api('/api/v1/me', { method: 'PATCH', body }).then(() => true))));
       }}
     >
-      <label className="block space-y-1 text-sm">
-        <span className="font-medium">{t('displayName')}</span>
-        <input
-          name="displayName"
-          defaultValue={profile?.displayName ?? fallbackName ?? ''}
-          maxLength={80}
-          className={input}
-        />
-      </label>
-      <label className="block space-y-1 text-sm">
-        <span className="font-medium">{t('bio')}</span>
-        <textarea name="bio" defaultValue={profile?.bio ?? ''} maxLength={1000} rows={3} className={input} />
-      </label>
       <label className="block space-y-1 text-sm">
         <span className="font-medium">{t('timezone')}</span>
         <input
@@ -58,15 +33,6 @@ export function ProfileForm({ profile, fallbackName }: { profile: Profile; fallb
           className={input}
         />
       </label>
-      <fieldset className="space-y-1 text-sm">
-        <legend className="font-medium">{t('visibility')}</legend>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="showName" defaultChecked={profile?.showName ?? true} /> {t('showName')}
-        </label>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="showBio" defaultChecked={profile?.showBio ?? true} /> {t('showBio')}
-        </label>
-      </fieldset>
       <FormError code={error} />
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={busy}>

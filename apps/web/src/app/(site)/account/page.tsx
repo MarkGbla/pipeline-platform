@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
@@ -20,9 +21,9 @@ export default async function Account() {
     getContainer().services.privacy.myRequests(actor),
   ]);
   return (
-    <main className="mx-auto max-w-2xl space-y-10 px-6 py-8">
+    <main className="max-w-2xl space-y-10">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <h1 className="text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{t('title')}</h1>
         <form
           action={async () => {
             'use server';
@@ -40,7 +41,16 @@ export default async function Account() {
           {t('profile')}
         </h2>
         <p className="text-sm text-muted-foreground">{me.email}</p>
-        <ProfileForm profile={me.profile} fallbackName={me.name} />
+        <p className="text-sm text-muted-foreground">
+          {t.rich('publicMoved', {
+            link: (chunks) => (
+              <Link href="/workspace/profile" className="text-foreground underline underline-offset-4">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
+        <ProfileForm profile={me.profile} />
       </section>
 
       <section aria-labelledby="accounts-h" className="space-y-2">
