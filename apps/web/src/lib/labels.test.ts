@@ -6,7 +6,8 @@ import m from '../../messages/en.json';
 /** P4.2: the PRD's mandatory labels. Changing this copy must keep the meaning. */
 describe('mandatory labels', () => {
   it('AI output is labelled as AI', () => {
-    expect(m.Assistant.disclaimer).toMatch(/AI-generated/);
+    expect(m.Assistant.disclaimerShort).toMatch(/AI-generated/);
+    expect(m.Assistant.aiLabel).toMatch(/AI-generated/);
     expect(m.Milestones.aiLabel).toMatch(/AI/);
     expect(m.Admin.screeningTitle).toMatch(/AI/);
     expect(m.Application.state.AI_DRAFT).toBeTruthy();
