@@ -1,7 +1,7 @@
 import { PublicProjectsQuery } from '@pipeline/contracts';
 import { ANONYMOUS } from '@pipeline/domain';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import { ProjectCard } from '@/components/project-card';
 import { Search } from 'lucide-react';
 import { Reveal } from '@/components/motion';
@@ -24,6 +24,8 @@ const READINESS = {
 
 export default async function Explore({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const t = await getTranslations('Public');
+  const te = await getTranslations('Explore');
+  const format = await getFormatter();
   const raw = await searchParams;
   const parsed = PublicProjectsQuery.safeParse(raw);
   const q = parsed.success ? parsed.data : {};
@@ -34,6 +36,10 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
     c.sdgs.list(ANONYMOUS),
   ]);
   const people = await contributorsBySlug(res.items.map((p) => p.slug));
+  const pulse = (p: (typeof res.items)[number]) => ({
+    accepted: p.approvedAt ? te('accepted', { when: format.relativeTime(p.approvedAt) }) : undefined,
+    active: p.recentContributions ? te('recentContributions', { count: p.recentContributions }) : undefined,
+  });
   const pages = Math.max(1, Math.ceil(res.total / res.pageSize));
   const pageHref = (n: number) => `?${new URLSearchParams({ ...raw, page: String(n) })}`;
   const field = 'field';
@@ -100,6 +106,21 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
                     ))}
                   </select>
                 </label>
+                <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+                  {te('sortBy')}
+                  <select name="sort" defaultValue={q.sort ?? ''} className={field}>
+                    {/* Unset means best match for a search, newest otherwise. */}
+                    <option value="">{te(q.q ? 'sort.relevance' : 'sort.recent')}</option>
+                    {(q.q
+                      ? (['recent', 'readiness', 'active'] as const)
+                      : (['readiness', 'active'] as const)
+                    ).map((k) => (
+                      <option key={k} value={k}>
+                        {te(`sort.${k}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <Button type="submit" size="lg">
                   {t('apply')}
                 </Button>
@@ -139,7 +160,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {res.items.map((p, i) => (
               <Reveal as="li" key={p.slug} delay={(i % 3) * 0.05}>
-                <ProjectCard p={p} contributors={people[p.slug]} />
+                <ProjectCard p={p} contributors={people[p.slug]} pulse={pulse(p)} />
               </Reveal>
             ))}
           </ul>

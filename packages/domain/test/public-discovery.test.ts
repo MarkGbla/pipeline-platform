@@ -98,11 +98,76 @@ describe('public discovery (leak tests)', () => {
       'comments',
       'maturity',
       'name',
+      'recentContributions',
       'sdgs',
       'showcase',
       'slug',
       'summary',
     ]);
+  });
+});
+
+describe('sorting and recent activity', () => {
+  it('sorts by newest, readiness (unassessed last) and recent verified work; counts only the last 30 days', async () => {
+    const now = h.clock.now().getTime();
+    const day = 86_400_000;
+    const mk = async (slug: string, acceptedDaysAgo: number, readiness: number | null) => {
+      const p = await make(slug, 'APPROVED');
+      await h.prisma.project.update({
+        where: { id: p.id },
+        data: {
+          name: `Sort ${slug}`,
+          summary: 'sortable',
+          approvedAt: new Date(now - acceptedDaysAgo * day),
+        },
+      });
+      if (readiness !== null)
+        await h.prisma.assessmentRun.create({
+          data: {
+            projectId: p.id,
+            standardVersion: '1.1.7',
+            assessorVersion: '1',
+            trigger: 'baseline',
+            status: 'COMPLETED',
+            isCurrent: true,
+            metCount: 1,
+            readiness,
+          },
+        });
+      return p;
+    };
+    const work = (projectId: string, daysAgo: number, n: number, status = 'VERIFIED') =>
+      Promise.all(
+        Array.from({ length: n }, (_, i) =>
+          h.prisma.contribution.create({
+            data: {
+              projectId,
+              type: 'CODE' as never,
+              title: `PR ${i}`,
+              status: status as never,
+              verifiedAt: new Date(now - daysAgo * day),
+            },
+          }),
+        ),
+      );
+    const a = await mk('sort-a', 1, null);
+    const b = await mk('sort-b', 5, 90);
+    const c = await mk('sort-c', 9, 40);
+    await work(a.id, 3, 1);
+    await work(c.id, 2, 3);
+    await work(b.id, 45, 5); // too old to count
+    await work(b.id, 1, 4, 'REVOKED'); // never counts
+
+    const svc = createPublicDiscoveryService(h);
+    const slugs = async (sort?: 'recent' | 'readiness' | 'active') =>
+      (await svc.list({ q: 'sortable', sort })).items.map((p) => p.slug);
+    expect(await slugs('recent')).toEqual(['sort-a', 'sort-b', 'sort-c']);
+    expect(await slugs('readiness')).toEqual(['sort-b', 'sort-c', 'sort-a']);
+    expect(await slugs('active')).toEqual(['sort-c', 'sort-a', 'sort-b']);
+    const cards = (await svc.list({ q: 'sortable', sort: 'active' })).items;
+    expect(cards.map((p) => p.recentContributions)).toEqual([3, 1, 0]);
+    // Without a query, the default and explicit sorts page over every public project.
+    expect((await svc.list({ sort: 'readiness' })).items[0]!.slug).toBe('sort-b');
   });
 });
 

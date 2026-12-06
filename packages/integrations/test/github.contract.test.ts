@@ -43,6 +43,53 @@ beforeAll(async () => {
         content: Buffer.from('MIT License').toString('base64'),
       });
     }
+    const at = '2026-12-01T10:00:00Z';
+    const user = { login: 'ada', avatar_url: 'https://avatars.githubusercontent.com/u/1' };
+    if (req.url === '/repos/org/repo')
+      return send(200, { id: 7, full_name: 'org/repo', pushed_at: at, open_issues_count: 5 });
+    if (req.url?.startsWith('/repos/org/repo/commits'))
+      return send(200, [
+        {
+          sha: 'abcdef1234567',
+          html_url: 'c',
+          author: user,
+          commit: { message: 'Fix map\n\nLonger body', committer: { date: at } },
+        },
+      ]);
+    if (req.url?.startsWith('/repos/org/repo/pulls?state=open'))
+      return send(200, [
+        { number: 3, state: 'open' },
+        { number: 4, state: 'open' },
+      ]);
+    if (req.url?.startsWith('/repos/org/repo/pulls'))
+      return send(200, [
+        {
+          number: 2,
+          title: 'Add wells',
+          state: 'closed',
+          merged_at: at,
+          closed_at: at,
+          updated_at: at,
+          html_url: 'p',
+          user,
+        },
+        {
+          number: 1,
+          title: 'Old idea',
+          state: 'closed',
+          merged_at: null,
+          closed_at: at,
+          updated_at: at,
+          html_url: 'p',
+          user,
+        },
+      ]);
+    if (req.url?.startsWith('/repos/org/repo/issues'))
+      return send(200, [
+        { number: 3, title: 'A pull request', pull_request: {}, created_at: at, html_url: 'i', user },
+        { number: 9, title: 'Broken link', created_at: at, html_url: 'i', user },
+      ]);
+    if (req.url?.startsWith('/repos/org/gone')) return send(404, { message: 'Not Found' });
     return send(404, { message: 'Not Found' });
   });
   await new Promise<void>((r) => server.listen(0, r));
@@ -60,6 +107,56 @@ const client = () => {
 };
 
 describe('GitHubClient contract: GitHub App (fake API)', () => {
+  it('snapshots recent activity: first commit line, merged vs closed, issues without pull requests', async () => {
+    const a = await client().getActivity(42, 'org/repo', 'main');
+    expect(a).toEqual({
+      pushedAt: '2026-12-01T10:00:00Z',
+      openPulls: 2,
+      openIssues: 3, // GitHub's 5 includes the 2 open pull requests
+      commits: [
+        {
+          sha: 'abcdef1',
+          message: 'Fix map',
+          author: 'ada',
+          avatar: 'https://avatars.githubusercontent.com/u/1',
+          at: '2026-12-01T10:00:00Z',
+          url: 'c',
+        },
+      ],
+      pulls: [
+        {
+          number: 2,
+          title: 'Add wells',
+          state: 'merged',
+          author: 'ada',
+          avatar: 'https://avatars.githubusercontent.com/u/1',
+          at: '2026-12-01T10:00:00Z',
+          url: 'p',
+        },
+        {
+          number: 1,
+          title: 'Old idea',
+          state: 'closed',
+          author: 'ada',
+          avatar: 'https://avatars.githubusercontent.com/u/1',
+          at: '2026-12-01T10:00:00Z',
+          url: 'p',
+        },
+      ],
+      issues: [
+        {
+          number: 9,
+          title: 'Broken link',
+          author: 'ada',
+          avatar: 'https://avatars.githubusercontent.com/u/1',
+          at: '2026-12-01T10:00:00Z',
+          url: 'i',
+        },
+      ],
+    });
+    expect(await client().getActivity(42, 'org/gone', 'main')).toBeNull();
+  });
+
   it('lists installation repositories using an installation token', async () => {
     expect(await client().listInstallationRepositories(42)).toEqual([
       {

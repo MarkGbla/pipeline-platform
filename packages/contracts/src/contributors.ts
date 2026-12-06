@@ -105,6 +105,13 @@ export const ReportBody = z.object({
   reason: z.enum(['spam', 'harassment', 'misleading', 'illegal', 'privacy', 'other']),
   details: z.string().trim().max(2000).optional(),
 });
+/** An update from a project's team, shown on its public page. */
+export const ProjectUpdatePostBody = z.object({
+  /** The project's slug. */
+  project: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(3).max(120),
+  body: z.string().trim().min(2).max(2000),
+});
 /** A comment on a public project page. */
 export const CommentBody = z.object({
   /** The project's slug. */

@@ -27,6 +27,7 @@ import {
   createPublicDiscoveryService,
   createOwnerService,
   createCommentService,
+  createProjectUpdateService,
   createAvatarService,
   createInvitationService,
   createProjectService,
@@ -145,9 +146,10 @@ function build() {
         appUrl,
         signer: createSigner(process.env.AUTH_SECRET ?? 'dev-only-insecure-signer-secret'),
       }),
-      publicDiscovery: createPublicDiscoveryService({ uow }),
+      publicDiscovery: createPublicDiscoveryService({ uow, clock }),
       comments: createCommentService({ uow, clock }),
-      owners: createOwnerService({ uow, clock, discovery: createPublicDiscoveryService({ uow }) }),
+      projectUpdates: createProjectUpdateService({ uow, clock }),
+      owners: createOwnerService({ uow, clock, discovery: createPublicDiscoveryService({ uow, clock }) }),
     },
   };
 }

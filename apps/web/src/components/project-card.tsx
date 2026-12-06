@@ -1,4 +1,4 @@
-import { ArrowUpRight, Images, MessageSquare } from 'lucide-react';
+import { Activity, ArrowUpRight, Images, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Pip } from './brand/pip';
@@ -24,6 +24,9 @@ type Card = {
   /** Discussion size; the conversation itself lives on the project page. */
   comments?: number;
 };
+
+/** Momentum lines, worded by the page (Explore) so their messages stay on the server. */
+export type Pulse = { accepted?: string; active?: string };
 
 /** A compact, non-interactive avatar row: the whole card is already the link. */
 function Faces({ people, others }: Contributors) {
@@ -69,8 +72,24 @@ function Faces({ people, others }: Contributors) {
   );
 }
 
-export function ProjectCard({ p, contributors }: { p: Card; contributors?: Contributors }) {
+/** `pulse` adds when the project was accepted and its recent work (Explore, where people compare momentum). */
+export function ProjectCard({
+  p,
+  contributors,
+  pulse,
+}: {
+  p: Card;
+  contributors?: Contributors;
+  pulse?: Pulse;
+}) {
   const t = useTranslations('Public');
+  const active = pulse?.active;
+  const comments = !!p.comments && (
+    <p className="ml-auto flex items-center gap-1.5 tabular-nums">
+      <MessageSquare aria-hidden className="size-3.5" />
+      {t('commentsCount', { count: p.comments })}
+    </p>
+  );
   const total = contributors ? contributors.people.length + contributors.others : 0;
   const cover = p.showcase?.cover;
   return (
@@ -117,7 +136,11 @@ export function ProjectCard({ p, contributors }: { p: Card; contributors?: Contr
           className="size-5 shrink-0 text-muted-foreground transition-[transform,color] duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
         />
       </div>
-      {p.category && <p className="mt-1 text-xs text-muted-foreground">{t(`categories.${p.category}`)}</p>}
+      {(p.category || pulse?.accepted) && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {[p.category && t(`categories.${p.category}`), pulse?.accepted].filter(Boolean).join(' · ')}
+        </p>
+      )}
       {p.summary && <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{p.summary}</p>}
       {p.sdgs.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-1.5" aria-label={t('sdgs')}>
@@ -129,7 +152,7 @@ export function ProjectCard({ p, contributors }: { p: Card; contributors?: Contr
         </ul>
       )}
       <div className="mt-auto space-y-4 pt-6">
-        {((contributors && total > 0) || !!p.comments) && (
+        {((contributors && total > 0) || !!p.comments || !!active) && (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-muted-foreground">
             {contributors && total > 0 && (
               <p className="flex items-center gap-2">
@@ -137,11 +160,17 @@ export function ProjectCard({ p, contributors }: { p: Card; contributors?: Contr
                 {t('contributorsCount', { count: total })}
               </p>
             )}
-            {!!p.comments && (
-              <p className="ml-auto flex items-center gap-1.5 tabular-nums">
-                <MessageSquare aria-hidden className="size-3.5" />
-                {t('commentsCount', { count: p.comments })}
-              </p>
+            {/* The extra wrapper only when there's activity: other lists keep their markup (and page weight). */}
+            {active ? (
+              <div className="ml-auto flex items-center gap-4">
+                <p className="flex items-center gap-1.5 text-foreground tabular-nums">
+                  <Activity aria-hidden className="size-3.5 text-primary" />
+                  {active}
+                </p>
+                {comments}
+              </div>
+            ) : (
+              comments
             )}
           </div>
         )}

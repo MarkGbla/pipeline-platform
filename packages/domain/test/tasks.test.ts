@@ -128,6 +128,7 @@ describe('GitHub issue publishing (P2.3)', () => {
       suspended: false,
       permissions,
     }),
+    getActivity: async () => null,
     findIssueByMarker: async (_i: number, _r: string, marker: string) =>
       issues.find((x) => x.body.includes(marker))?.number ?? null,
     createIssue: async (_i: number, _r: string, issue: { body: string }) => {
