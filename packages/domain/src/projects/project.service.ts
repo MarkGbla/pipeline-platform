@@ -16,6 +16,8 @@ import {
 import { securityEvent } from '../notifications/notification.service';
 import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta';
 import { uniqueSlug } from '../shared/slug';
+import { assertTransition } from '../shared/state-machine';
+import { projectStateMachine } from './state';
 
 /** Shown to the owner at submission; bump the version when the text changes. */
 export const OWNER_ATTESTATION = {
@@ -52,6 +54,15 @@ export async function loadProjectForAuthz(
 }
 
 const view = (p: ProjectRow) => p;
+
+/** The project, if the actor is its OWNER; maintainers and admins cannot archive, restore or delete. */
+async function ownerProject(r: Repositories, actor: Actor, projectId: string, now: Date) {
+  const { project, ctx } = await loadProjectForAuthz(r, actor, projectId, now);
+  authorize(actor, 'project.submit', ctx, { hideAs: 'not_found', notFoundCode: 'project.not_found' });
+  if (actor.kind !== 'user' || project.members.find((m) => m.userId === actor.userId)?.role !== 'OWNER')
+    throw new ForbiddenError('project.owner_only');
+  return project;
+}
 
 export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps) {
   const record = (
@@ -175,6 +186,59 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
         const a = await r.projects.addAttestation(projectId, userId, textVersion);
         await record(r, actor, 'project.attest', projectId, meta, { textVersion });
         return a;
+      });
+    },
+
+    // ---- lifecycle (owner only) ----
+
+    /** Hides and freezes the project, keeping its history. Refused while funding is agreed or active. */
+    async archive(actor: Actor, projectId: string, meta?: RequestMeta) {
+      return uow.run(async (r) => {
+        const project = await ownerProject(r, actor, projectId, clock.now());
+        assertTransition(projectStateMachine, project.state, 'ARCHIVED');
+        const funding = await r.funding.forProject(projectId);
+        if (funding.some((f) => f.state === 'AGREED' || f.state === 'ACTIVE'))
+          throw new ConflictError('project.funding_active');
+        const ok = await r.projects.transitionState(projectId, project.state, 'ARCHIVED', {
+          archivedAt: clock.now(),
+          archivedFrom: project.state,
+          archivedByAdmin: false,
+        });
+        if (!ok) throw new ConflictError('project.state_changed');
+        await record(r, actor, 'project.archive', projectId, meta, { from: project.state });
+        return { state: 'ARCHIVED' as const };
+      });
+    },
+
+    /** Returns an owner-archived project to the state it was archived from. An admin's archive is theirs to undo. */
+    async restore(actor: Actor, projectId: string, meta?: RequestMeta) {
+      return uow.run(async (r) => {
+        const project = await ownerProject(r, actor, projectId, clock.now());
+        if (project.state !== 'ARCHIVED') throw new ConflictError('project.not_archived');
+        if (project.archivedByAdmin || !project.archivedFrom)
+          throw new ForbiddenError('project.archived_by_admin');
+        const to = project.archivedFrom;
+        assertTransition(projectStateMachine, 'ARCHIVED', to);
+        const ok = await r.projects.transitionState(projectId, 'ARCHIVED', to, {
+          archivedAt: null,
+          archivedFrom: null,
+        });
+        if (!ok) throw new ConflictError('project.state_changed');
+        await record(r, actor, 'project.restore', projectId, meta, { to });
+        return { state: to };
+      });
+    },
+
+    /** Permanently deletes a draft that was never submitted or attested. Anything else must be archived. */
+    async deleteDraft(actor: Actor, projectId: string, meta?: RequestMeta) {
+      return uow.run(async (r) => {
+        const project = await ownerProject(r, actor, projectId, clock.now());
+        if (project.state !== 'DRAFT' || (await r.projects.latestAttestation(projectId)))
+          throw new ConflictError('project.not_deletable');
+        // The audit row has no foreign key to the project, so it outlives the delete.
+        await record(r, actor, 'project.delete', projectId, meta, { name: project.name, slug: project.slug });
+        if (!(await r.projects.deleteDraft(projectId))) throw new ConflictError('project.state_changed');
+        return { deleted: true as const };
       });
     },
 
