@@ -5,16 +5,24 @@ import { PipWatcher } from '@/components/brand/pip-watcher';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { pickClientMessages } from '@/i18n/client-namespaces';
+import { siteUrl } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 import './globals.css';
 
 // Self-hosted at build time by next/font: no request to Google from the visitor's browser.
 const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-sans' });
 
-export const metadata: Metadata = {
-  title: 'Pipeline',
-  description: 'Pipeline helps open-source projects meet the Digital Public Goods Standard.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Meta.home');
+  return {
+    metadataBase: siteUrl(),
+    // Pages give their own name; the template adds the brand. The home page uses an absolute title.
+    title: { default: t('title'), template: '%s · Pipeline' },
+    description: t('description'),
+    applicationName: 'Pipeline',
+    twitter: { card: 'summary_large_image' },
+  };
+}
 export const viewport = { themeColor: '#000000', colorScheme: 'dark' as const };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
