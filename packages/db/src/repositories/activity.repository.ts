@@ -1,5 +1,8 @@
 import type { DbClient } from '../client';
 
+/** Merged PRs from GitHub accounts not yet linked to Pipeline are real work too; revoked ones are not. */
+const COUNTED: ('VERIFIED' | 'UNCLAIMED')[] = ['VERIFIED', 'UNCLAIMED'];
+
 /** Read-only queries for project activity feeds and contributor counts (P2.10). */
 export function createActivityRepository(db: DbClient) {
   return {
@@ -39,10 +42,35 @@ export function createActivityRepository(db: DbClient) {
           publicAttribution: true,
         },
       }),
+    /** Everyone with a verified contribution here, newest first, with what a public avatar stack may show. */
+    contributorPeople: async (projectId: string) => {
+      const rows = await db.contribution.findMany({
+        where: { projectId, status: { in: COUNTED } },
+        orderBy: { verifiedAt: 'desc' },
+        select: {
+          contributorUserId: true,
+          githubUserId: true,
+          githubLogin: true,
+          publicAttribution: true,
+          verifiedAt: true,
+        },
+      });
+      const ids = [...new Set(rows.map((r) => r.contributorUserId).filter((x): x is string => !!x))];
+      const users = await db.user.findMany({
+        where: { id: { in: ids } },
+        select: {
+          id: true,
+          image: true,
+          status: true,
+          contributorProfile: { select: { handle: true, publicAttribution: true, hiddenAt: true } },
+        },
+      });
+      return { rows, users };
+    },
     /** Distinct people with a verified contribution in the window. Unclaimed PRs count by GitHub account. */
     activeContributors: async (projectId: string, since: Date) => {
       const rows = await db.contribution.findMany({
-        where: { projectId, status: 'VERIFIED', verifiedAt: { gte: since } },
+        where: { projectId, status: { in: COUNTED }, verifiedAt: { gte: since } },
         select: { contributorUserId: true, githubUserId: true },
       });
       return new Set(rows.map((r) => r.contributorUserId ?? `gh:${r.githubUserId}`)).size;
