@@ -1,13 +1,22 @@
-import type { UnitOfWork } from '@pipeline/db';
+import type { PublicSort, UnitOfWork } from '@pipeline/db';
+import { systemClock, type Clock } from '../ports/clock';
 import { NotFoundError } from '../shared/errors';
 
 export const PUBLIC_PAGE_SIZE = 24;
+/** "Recent" activity on cards and for the most-active sort. */
+export const ACTIVITY_DAYS = 30;
 
 /**
  * Public reads (no actor): approved + public projects only, through whitelisted projections. A hidden project and
  * a missing one give the same 404.
  */
-export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'read'> }) {
+export function createPublicDiscoveryService({
+  uow,
+  clock = systemClock,
+}: {
+  uow: Pick<UnitOfWork, 'read'>;
+  clock?: Clock;
+}) {
   // Readiness is Pipeline's internal assessment; official DPG Registry status is separate (P3.8) and never inferred.
   const assessmentOf = (
     runs: { readiness: number | null; metCount: number | null; completedAt: Date | null }[],
@@ -37,6 +46,7 @@ export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'r
       readinessMax?: number;
       ownerUserId?: string;
       ownerOrgId?: string;
+      sort?: PublicSort;
       page?: number;
     }) {
       const page = Math.max(1, Math.min(f.page ?? 1, 500));
@@ -46,6 +56,7 @@ export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'r
         q,
         page,
         pageSize: PUBLIC_PAGE_SIZE,
+        activeSince: new Date(clock.now().getTime() - ACTIVITY_DAYS * 86_400_000),
       });
       return {
         page,
@@ -54,6 +65,7 @@ export function createPublicDiscoveryService({ uow }: { uow: Pick<UnitOfWork, 'r
         items: items.map(({ assessmentRuns, sdgs, media, _count, ...p }) => ({
           ...p,
           comments: _count.comments,
+          recentContributions: _count.contributions,
           sdgs: sdgs.map((s) => ({ id: s.sdgId, code: s.sdg.code, title: s.sdg.title })),
           assessment: assessmentOf(assessmentRuns),
           showcase: showcaseOf(media),

@@ -51,7 +51,13 @@ const publicProfile = {
   assessmentRuns: currentRun,
 } satisfies Prisma.ProjectSelect;
 
+export type PublicSort = 'recent' | 'readiness' | 'active';
+
 export type PublicFilters = {
+  /** Unset: best search match when there is a query, otherwise newest accepted first. */
+  sort?: PublicSort;
+  /** Start of the window that counts as recent activity on cards and for the "active" sort. */
+  activeSince: Date;
   sdgId?: number;
   category?: string;
   readinessMin?: number;
@@ -63,6 +69,13 @@ export type PublicFilters = {
   page: number;
   pageSize: number;
 };
+
+/** Recent activity is verified contributions (merged PRs and accepted tasks); a count reveals no one's identity. */
+const recentWork = (since: Date) =>
+  ({ where: { status: 'VERIFIED', verifiedAt: { gte: since } } }) satisfies Prisma.Project$contributionsArgs;
+
+// shortcut: sorting by readiness or activity ranks up to 2000 matches in memory; move it into SQL past that.
+const RANKED_MAX = 2000;
 
 export function createPublicProjectRepository(db: DbClient) {
   /** Full-text match ids, best first (bounded). */
@@ -94,22 +107,59 @@ export function createPublicProjectRepository(db: DbClient) {
             }
           : {}),
       };
-      const [total, rows] = await Promise.all([
-        db.project.count({ where }),
-        db.project.findMany({
-          where,
-          select: { id: true, ...publicCard },
-          orderBy: ids ? undefined : [{ approvedAt: 'desc' }, { id: 'asc' }],
-          // Search results are re-ordered by rank below, so page over the ranked id list instead.
-          ...(ids ? {} : { skip: (f.page - 1) * f.pageSize, take: f.pageSize }),
-        }),
-      ]);
-      const ordered = ids
-        ? rows
-            .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
-            .slice((f.page - 1) * f.pageSize, f.page * f.pageSize)
-        : rows;
-      return { total, items: ordered.map(({ id: _id, ...r }) => r) };
+      const select = {
+        id: true,
+        ...publicCard,
+        _count: { select: { ...publicCard._count.select, contributions: recentWork(f.activeSince) } },
+      } satisfies Prisma.ProjectSelect;
+      const sort = f.sort ?? (ids ? undefined : 'recent');
+      if (sort === 'recent' && !ids) {
+        const [total, rows] = await Promise.all([
+          db.project.count({ where }),
+          db.project.findMany({
+            where,
+            select,
+            orderBy: [{ approvedAt: 'desc' }, { id: 'asc' }],
+            skip: (f.page - 1) * f.pageSize,
+            take: f.pageSize,
+          }),
+        ]);
+        return { total, items: rows.map(({ id: _id, ...r }) => r) };
+      }
+      // Ranked: order the matching ids first (search rank, readiness or activity), then load one page of cards.
+      const keys = await db.project.findMany({
+        where,
+        select: {
+          id: true,
+          approvedAt: true,
+          assessmentRuns: { where: { isCurrent: true }, take: 1, select: { readiness: true } },
+          _count: { select: { contributions: recentWork(f.activeSince) } },
+        },
+        take: RANKED_MAX,
+      });
+      const newest = (a: (typeof keys)[number], b: (typeof keys)[number]) =>
+        (b.approvedAt?.getTime() ?? 0) - (a.approvedAt?.getTime() ?? 0) || a.id.localeCompare(b.id);
+      const scoreOf = (k: (typeof keys)[number]) => k.assessmentRuns[0]?.readiness ?? -1; // unassessed last
+      const by = {
+        recent: newest,
+        readiness: (a: (typeof keys)[number], b: (typeof keys)[number]) =>
+          scoreOf(b) - scoreOf(a) || newest(a, b),
+        active: (a: (typeof keys)[number], b: (typeof keys)[number]) =>
+          b._count.contributions - a._count.contributions || newest(a, b),
+        relevance: (a: (typeof keys)[number], b: (typeof keys)[number]) =>
+          ids!.indexOf(a.id) - ids!.indexOf(b.id),
+      }[sort ?? 'relevance'];
+      const pageIds = keys
+        .sort(by)
+        .slice((f.page - 1) * f.pageSize, f.page * f.pageSize)
+        .map((k) => k.id);
+      const rows = await db.project.findMany({ where: { id: { in: pageIds } }, select });
+      return {
+        total: keys.length,
+        items: rows
+          .sort((a, b) => pageIds.indexOf(a.id) - pageIds.indexOf(b.id))
+          .map(({ id: _id, ...r }) => r),
+      };
     },
     /** Open-data export (P4.4): every public project, same whitelisted projection as the profile page. */
     dataset: () =>

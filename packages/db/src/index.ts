@@ -1,5 +1,6 @@
 export { createPrismaClient, type DbClient, type PrismaClient } from './client';
 export { createRepositories, createUnitOfWork, type Repositories, type UnitOfWork } from './unit-of-work';
+export type { PublicSort } from './repositories/public-project.repository';
 export type { SdgRepository } from './repositories/sdg.repository';
 export type { NewAuditEvent, AuditFilter } from './repositories/audit.repository';
 export type { ProfilePatch } from './repositories/user.repository';
