@@ -1,3 +1,4 @@
+import { projectInviteEmail } from '../notifications/email-templates';
 import type { ProjectDraftFields, ProjectRow, Repositories, UnitOfWork } from '@pipeline/db';
 import { authorize } from '../authz/guard';
 import type { AuthzContext } from '../authz/resolve';
@@ -278,7 +279,7 @@ export function createProjectService({ uow, clock, tokens, email, appUrl }: Deps
         await email.send({
           to,
           subject: `You're invited to ${project.name} on Pipeline`,
-          text: `You have been invited to help with ${project.name} on Pipeline as ${role.toLowerCase()}.\n\nAccept: ${appUrl}/invitations/${token}\n\nThe link expires in 7 days.`,
+          ...projectInviteEmail(appUrl, project.name, role, token),
         });
       } catch {
         emailSent = false;

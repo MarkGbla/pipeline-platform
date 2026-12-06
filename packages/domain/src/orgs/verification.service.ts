@@ -1,3 +1,4 @@
+import { orgAddressEmail } from '../notifications/email-templates';
 import type { Repositories, UnitOfWork } from '@pipeline/db';
 import { authorize } from '../authz/guard';
 import type { Clock } from '../ports/clock';
@@ -119,7 +120,7 @@ export function createOrgVerificationService({
         .send({
           to: input.officialEmail,
           subject: `Confirm ${orgName}'s address on Pipeline`,
-          text: `Someone asked to verify ${orgName} on Pipeline using this address.\n\nConfirm it: ${appUrl}/org-verification/confirm?token=${encodeURIComponent(token)}\n\nThe link expires in 3 days. If you don't know about this, ignore it.`,
+          ...orgAddressEmail(appUrl, orgName, token),
         })
         .then(() => true)
         .catch(() => false);

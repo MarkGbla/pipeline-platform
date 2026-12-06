@@ -1,3 +1,4 @@
+import { orgInviteEmail } from '../notifications/email-templates';
 import type { Repositories, UnitOfWork } from '@pipeline/db';
 import type { Clock } from '../ports/clock';
 import type { EmailProvider } from '../ports/email';
@@ -66,11 +67,9 @@ export function createOrganizationService({ uow, clock, tokens, email, appUrl }:
     const subject = transfer
       ? `Ownership of ${orgName} on Pipeline`
       : `You're invited to ${orgName} on Pipeline`;
-    const text = transfer
-      ? `You have been asked to take over ownership of ${orgName} on Pipeline.\n\nReview and accept: ${url}\n\nThe link expires in 7 days.`
-      : `You have been invited to join ${orgName} on Pipeline.\n\nAccept: ${url}\n\nThe link expires in 7 days. If you were not expecting this, ignore it.`;
+    const content = orgInviteEmail(appUrl, orgName, url, transfer);
     try {
-      await email.send({ to, subject, text });
+      await email.send({ to, subject, ...content });
       return true;
     } catch {
       return false; // the inviter can resend; the token is never stored in clear

@@ -32,6 +32,8 @@ export * from './projects/invitation.service';
 export * from './projects/media.service';
 export type * from './ports/eligibility-screener';
 export * from './notifications/notification.service';
+export * from './notifications/email-layout';
+export * from './notifications/email-templates';
 export * from './github/inventory';
 export * from './github/github.service';
 export * from './assessment/types';
