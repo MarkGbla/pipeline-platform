@@ -1,5 +1,6 @@
 import type { PublicSort, UnitOfWork } from '@pipeline/db';
 import { systemClock, type Clock } from '../ports/clock';
+import type { GitHubActivity } from '../ports/github';
 import { NotFoundError } from '../shared/errors';
 
 export const PUBLIC_PAGE_SIZE = 24;
@@ -70,6 +71,19 @@ export function createPublicDiscoveryService({
           assessment: assessmentOf(assessmentRuns),
           showcase: showcaseOf(media),
         })),
+      };
+    },
+
+    /** The public repository behind a project and its recent GitHub work; null when there is none to show. */
+    async github(slug: string) {
+      const r = await uow.read.publicProjects.repositoryBySlug(slug);
+      if (!r) return null;
+      return {
+        fullName: r.fullName,
+        url: `https://github.com/${r.fullName}`,
+        defaultBranch: r.defaultBranch,
+        activity: r.activity as GitHubActivity | null,
+        activityAt: r.activityAt,
       };
     },
 

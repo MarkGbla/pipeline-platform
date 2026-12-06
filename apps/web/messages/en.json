@@ -364,6 +364,34 @@
     "accepted": "Accepted {when}",
     "recentContributions": "{count, plural, one {# contribution} other {# contributions}} in 30 days"
   },
+  "GitHubActivity": {
+    "title": "On GitHub",
+    "public": "Public",
+    "pushed": "Last push {when}",
+    "never": "No pushes yet",
+    "updated": "Updated {when}",
+    "viewOnGitHub": "View on GitHub",
+    "opensGitHub": "(opens GitHub)",
+    "pending": "Recent commits, pull requests and open issues appear here after the next sync with GitHub.",
+    "many": "100+",
+    "ghost": "ghost",
+    "commits": "Recent commits",
+    "committed": "{author} committed {when}",
+    "noCommits": "No commits on {branch} yet.",
+    "pulls": "Pull requests",
+    "pullMeta": "{state, select, merged {#{number} by {author} was merged {when}} closed {#{number} by {author} was closed {when}} other {#{number} by {author}, updated {when}}}",
+    "noPulls": "No pull requests yet.",
+    "issues": "Issues",
+    "issueMeta": "#{number} opened {when} by {author}",
+    "noIssues": "No open issues.",
+    "openCount": "{count} open",
+    "viewAll": "View all",
+    "state": {
+      "open": "Open",
+      "merged": "Merged",
+      "closed": "Closed"
+    }
+  },
   "Static": {
     "privacy": {
       "title": "Privacy",

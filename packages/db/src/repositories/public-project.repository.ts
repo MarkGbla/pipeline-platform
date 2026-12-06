@@ -181,6 +181,13 @@ export function createPublicProjectRepository(db: DbClient) {
         where: { ...PUBLIC_WHERE, slug },
         select: { ownerUserId: true, ownerOrgId: true },
       }),
+    /** The project's main repository, only while it is public and connected; its snapshot of recent work. */
+    repositoryBySlug: (slug: string) =>
+      db.repository.findFirst({
+        where: { project: { ...PUBLIC_WHERE, slug }, private: false, connectionHealth: 'HEALTHY' },
+        orderBy: [{ isPrimary: 'desc' }, { createdAt: 'asc' }],
+        select: { fullName: true, defaultBranch: true, activity: true, activityAt: true },
+      }),
     listSlugs: () => db.project.findMany({ where: PUBLIC_WHERE, select: { slug: true, updatedAt: true } }),
   };
 }

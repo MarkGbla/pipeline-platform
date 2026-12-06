@@ -18,6 +18,7 @@ import { SdgTile } from '@/components/sdg-tile';
 import { StatusBadge } from '@/components/status';
 import { getContainer } from '@/server/container';
 import { loadProject, loadShowcase } from './_data';
+import { GitHubActivitySection } from './_github';
 
 // Reads the database on every request (CDN caching is on the public API); never prerendered at build time.
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
   const recognition = await getContainer().services.externalApplication.recognition(p.slug);
   const actor = await currentActor();
   const showcase = await loadShowcase(p.slug);
+  const repo = await getContainer().services.publicDiscovery.github(p.slug);
   const ts = await getTranslations('Showcase.public');
   const funderOrgs =
     actor.kind === 'user'
@@ -65,7 +67,7 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
           name: p.name,
           description: p.summary ?? undefined,
           url: new URL(`/projects/${p.slug}`, siteUrl()).href,
-          codeRepository: source && /^https:\/\//i.test(source) ? source : undefined,
+          codeRepository: repo?.url ?? (source && /^https:\/\//i.test(source) ? source : undefined),
           license: p.license ?? undefined,
           ...(p.ownerOrg && { author: { '@type': 'Organization', name: p.ownerOrg.name } }),
         }}
@@ -159,6 +161,13 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
               <p className="mt-3 text-sm text-muted-foreground">{t('notAssessed')}</p>
             )}
           </section>
+
+          {/* GitHub is the lead progress signal (PRD v2 FR 15): right after readiness, above other updates. */}
+          {repo && (
+            <Reveal className={card}>
+              <GitHubActivitySection repo={repo} />
+            </Reveal>
+          )}
 
           {(p.problem || p.intendedUsers) && (
             <Reveal as="section" className={card}>
