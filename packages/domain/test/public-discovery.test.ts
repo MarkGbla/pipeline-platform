@@ -95,6 +95,7 @@ describe('public discovery (leak tests)', () => {
       'approvedAt',
       'assessment',
       'category',
+      'comments',
       'maturity',
       'name',
       'sdgs',

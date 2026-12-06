@@ -26,6 +26,7 @@ import {
   createExportService,
   createPublicDiscoveryService,
   createOwnerService,
+  createCommentService,
   createAvatarService,
   createInvitationService,
   createProjectService,
@@ -145,6 +146,7 @@ function build() {
         signer: createSigner(process.env.AUTH_SECRET ?? 'dev-only-insecure-signer-secret'),
       }),
       publicDiscovery: createPublicDiscoveryService({ uow }),
+      comments: createCommentService({ uow, clock }),
       owners: createOwnerService({ uow, clock, discovery: createPublicDiscoveryService({ uow }) }),
     },
   };

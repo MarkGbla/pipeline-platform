@@ -20,6 +20,7 @@ import { createRateLimitRepository } from './repositories/rate-limit.repository'
 import { createNotificationRepository } from './repositories/notification.repository';
 import { createAssistantRepository } from './repositories/assistant.repository';
 import { createModerationRepository } from './repositories/moderation.repository';
+import { createCommentRepository } from './repositories/comment.repository';
 import { createActivityRepository } from './repositories/activity.repository';
 import { createOrgVerificationRepository } from './repositories/org-verification.repository';
 import { createFundingRepository } from './repositories/funding.repository';
@@ -60,6 +61,7 @@ export const createRepositories = (db: DbClient) => ({
   notifications: createNotificationRepository(db),
   assistant: createAssistantRepository(db),
   moderation: createModerationRepository(db),
+  comments: createCommentRepository(db),
   activity: createActivityRepository(db),
   orgVerifications: createOrgVerificationRepository(db),
   funding: createFundingRepository(db),

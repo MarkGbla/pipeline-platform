@@ -5,6 +5,7 @@ import { RateLimitedError } from './errors';
 export const LIMITS = {
   assignmentRequest: { limit: 10, windowMs: 24 * 3600_000 },
   report: { limit: 10, windowMs: 3600_000 },
+  comment: { limit: 10, windowMs: 3600_000 },
   assistant: { limit: 20, windowMs: 3600_000 },
   signInEmail: { limit: 5, windowMs: 3600_000 },
   // Per IP, so rotating addresses doesn't get around the per-address limit.

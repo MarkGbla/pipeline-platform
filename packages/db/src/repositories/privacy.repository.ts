@@ -45,6 +45,7 @@ export function createPrivacyRepository(db: DbClient) {
         requests,
         audit,
         matchExplanations,
+        comments,
       ] = await Promise.all([
         db.user.findUnique({
           where: { id: userId },
@@ -97,6 +98,10 @@ export function createPrivacyRepository(db: DbClient) {
           where: { userId },
           select: { taskId: true, text: true, createdAt: true },
         }),
+        db.projectComment.findMany({
+          where: { authorUserId: userId },
+          select: { body: true, createdAt: true, removedAt: true, project: { select: { slug: true } } },
+        }),
       ]);
       return {
         user,
@@ -115,6 +120,7 @@ export function createPrivacyRepository(db: DbClient) {
         requests,
         audit,
         matchExplanations,
+        comments,
       };
     },
 
@@ -155,6 +161,8 @@ export function createPrivacyRepository(db: DbClient) {
       await db.notification.deleteMany({ where: { recipientUserId: userId } });
       await db.assistantMessage.deleteMany({ where: { userId } });
       await db.matchExplanation.deleteMany({ where: { userId } });
+      // What they wrote in public goes with them.
+      await db.projectComment.deleteMany({ where: { authorUserId: userId } });
       await db.membership.deleteMany({ where: { userId } });
       await db.projectMembership.deleteMany({ where: { userId } });
       await db.taskAssignment.updateMany({

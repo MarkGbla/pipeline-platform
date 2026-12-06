@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { ActivityFeed } from '@/components/activity-feed';
+import { Discussion } from '@/components/discussion/discussion';
 import { FundingInterest } from '@/components/funding-interest';
 import { currentActor } from '@/server/actor';
 import { Readiness } from '@/components/readiness';
@@ -165,6 +166,10 @@ export default async function ProjectProfile({ params }: { params: Promise<{ slu
 
           <Reveal className={card}>
             <ActivityFeed feed={await getContainer().services.activity.publicFeed(p.slug)} />
+          </Reveal>
+
+          <Reveal className={card}>
+            <Discussion slug={p.slug} />
           </Reveal>
         </div>
 

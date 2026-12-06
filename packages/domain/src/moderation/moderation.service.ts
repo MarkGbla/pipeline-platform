@@ -16,12 +16,14 @@ import { auditActor, auditMeta, type RequestMeta } from '../shared/request-meta'
 export const MODERATION_ACTION = 'moderation.action';
 export const APPEAL_DECIDED = 'moderation.appeal_decided';
 export const REPORT_REASONS = ['spam', 'harassment', 'misleading', 'illegal', 'privacy', 'other'] as const;
-type Target = 'PROJECT' | 'CONTRIBUTOR';
+type Target = 'PROJECT' | 'CONTRIBUTOR' | 'COMMENT';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Moderation (P2.9): reports from signed-in users, a moderator queue, actions with a stated reason,
  * and one appeal per action decided by a different moderator. Policy: docs/policies/moderation-policy.md.
- * shortcut: only projects and contributor profiles can be reported; add tasks and comments when they become public UGC.
+ * Projects, contributor profiles and project comments can be reported.
+ * shortcut: tasks aren't reportable; add them if task text becomes a source of abuse.
  */
 export function createModerationService({
   uow,
@@ -56,6 +58,12 @@ export function createModerationService({
         ? { userId: owner, label: p.name }
         : null;
     }
+    if (type === 'COMMENT') {
+      const c = await r.comments.findById(id);
+      return c && !c.removedAt && c.project.state === 'APPROVED' && c.project.visibility === 'PUBLIC'
+        ? { userId: c.authorUserId, label: `Comment on ${c.project.name}: "${c.body.slice(0, 80)}"` }
+        : null;
+    }
     const c = await r.contributors.findProfile(id);
     return c ? { userId: c.userId, label: `@${c.handle}` } : null;
   }
@@ -74,7 +82,11 @@ export function createModerationService({
         const targetId =
           input.targetType === 'CONTRIBUTOR'
             ? (await r.contributors.findProfileByHandle(input.targetId.toLowerCase()))?.userId
-            : await r.publicProjects.idBySlug(input.targetId);
+            : input.targetType === 'COMMENT'
+              ? UUID.test(input.targetId)
+                ? input.targetId
+                : null
+              : await r.publicProjects.idBySlug(input.targetId);
         if (!targetId || !(await affected(r, input.targetType, targetId)))
           throw new NotFoundError('report.target_not_found');
         const rep = await r.moderation.createReport({
@@ -138,12 +150,15 @@ export function createModerationService({
         const action = await r.moderation.createAction({
           targetType: report.targetType,
           targetId: report.targetId,
-          action: report.targetType === 'PROJECT' ? 'suspend_project' : 'hide_profile',
+          action: { PROJECT: 'suspend_project', CONTRIBUTOR: 'hide_profile', COMMENT: 'hide_comment' }[
+            report.targetType
+          ],
           reason,
           affectedUserId: target.userId,
           decidedById: by,
         });
         if (report.targetType === 'CONTRIBUTOR') await r.moderation.setProfileHidden(report.targetId, now);
+        if (report.targetType === 'COMMENT') await r.comments.remove(report.targetId, 'moderator', now);
         await r.moderation.closeReports(report.targetType, report.targetId, {
           status: 'ACTIONED',
           actionId: action.id,
@@ -218,6 +233,7 @@ export function createModerationService({
           await r.moderation.reverseAction(appeal.actionId, now);
           if (appeal.action.targetType === 'CONTRIBUTOR')
             await r.moderation.setProfileHidden(appeal.action.targetId, null);
+          if (appeal.action.targetType === 'COMMENT') await r.comments.restore(appeal.action.targetId);
         }
         await r.outbox.add({
           type: APPEAL_DECIDED,

@@ -99,11 +99,17 @@ export const EmailEventBody = z.object({
 });
 
 export const ReportBody = z.object({
-  targetType: z.enum(['PROJECT', 'CONTRIBUTOR']),
-  /** The project's slug or the contributor's handle: internal ids aren't public. */
+  targetType: z.enum(['PROJECT', 'CONTRIBUTOR', 'COMMENT']),
+  /** The project's slug, the contributor's handle, or the comment's id (shown on the page). */
   targetId: z.string().trim().min(1).max(80),
   reason: z.enum(['spam', 'harassment', 'misleading', 'illegal', 'privacy', 'other']),
   details: z.string().trim().max(2000).optional(),
+});
+/** A comment on a public project page. */
+export const CommentBody = z.object({
+  /** The project's slug. */
+  project: z.string().trim().min(1).max(80),
+  body: z.string().trim().min(2).max(2000),
 });
 export const ReportDecisionBody = z.object({ act: z.boolean(), reason: z.string().trim().min(10).max(2000) });
 export const AppealBody = z.object({ text: z.string().trim().min(20).max(4000) });
