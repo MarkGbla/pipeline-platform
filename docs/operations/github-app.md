@@ -8,12 +8,14 @@ the install redirect is used once to check which repositories the installing use
 | Setting | Value |
 | --- | --- |
 | Homepage URL | `https://<app-host>` |
-| Setup URL | `https://<app-host>/github/setup` (tick **Request user authorization (OAuth) during installation**) |
+| Callback URL | `https://<app-host>/github/setup` |
+| Request user authorization (OAuth) during installation | ticked. GitHub then greys out the Setup URL and sends the installer to the Callback URL instead |
 | Webhook URL | `https://<app-host>/api/webhooks/github` |
 | Webhook secret | random 32+ bytes → `GITHUB_WEBHOOK_SECRET` |
 | Where can it be installed | Any account |
 
-**Repository permissions:** Contents (read), Metadata (read), Issues (read & write). Issues is used only to publish
+**Repository permissions:** Contents (read), Metadata (read, added automatically), Issues (read & write), Pull
+requests (read). GitHub refuses the Pull request event without the Pull requests permission. Issues is used only to publish
 roadmap tasks, and only for projects whose owner turned on "Publish tasks as GitHub issues" (recorded with who and
 when). Adding the permission to an existing app makes GitHub ask each installer to accept it; until they do, publishing
 is blocked and the task history says why.
