@@ -23,7 +23,7 @@ export default async function AboutPage() {
   const row = `${shell} grid gap-8 py-16 sm:py-24 lg:grid-cols-[1fr_2fr] lg:gap-16`;
   return (
     <main>
-      <PageHeader title={t('title')} lede={t('lede')} />
+      <PageHeader title={t('title')} lede={t('lede')} pip={{ seed: 12, mood: 'happy' }} />
 
       <section aria-labelledby="why-h" className={row}>
         <h2 id="why-h" className="text-3xl font-medium sm:text-4xl">

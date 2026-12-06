@@ -7,10 +7,12 @@ import { Partners } from '@/components/partners';
 import { ProjectCard } from '@/components/project-card';
 import { buttonVariants } from '@/components/ui/button';
 import { getContainer } from '@/server/container';
+import { contributorsBySlug } from '@/server/contributors';
 import { Backdrop } from './_landing/backdrop';
 import { HeroAssessment, type HeroRow } from './_landing/hero-assessment';
 import { SmoothScroll } from './_landing/smooth-scroll';
 import { PipelineStages } from './_landing/pipeline-stages';
+import { PipeMosaic } from '@/components/brand/pipe-mosaic';
 
 // Reads the database on every request (CDN caching is on the public API); never prerendered at build time.
 export const dynamic = 'force-dynamic';
@@ -34,6 +36,7 @@ const shell = 'mx-auto max-w-7xl px-5 sm:px-8';
 export default async function Home() {
   const t = await getTranslations('Home');
   const latest = await getContainer().services.publicDiscovery.list({});
+  const people = await contributorsBySlug(latest.items.slice(0, 6).map((p) => p.slug));
   const name = (id: string) => CURRENT_STANDARD.indicators.find((i) => i.id === id)?.name ?? id;
   const rows = TOP.map((id) => ({ id, name: name(id), status: EXAMPLE[id] }));
 
@@ -95,11 +98,14 @@ export default async function Home() {
 
       {/* How it works: five stages joined by a line the reader fills by scrolling. */}
       <section data-snap aria-labelledby="how-h" className={`${shell} py-24 sm:py-32`}>
-        <div className="max-w-2xl">
-          <h2 id="how-h" className="text-3xl font-medium sm:text-5xl">
-            {t('howTitle')}
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">{t('howLede')}</p>
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)]">
+          <div className="max-w-2xl">
+            <h2 id="how-h" className="text-3xl font-medium sm:text-5xl">
+              {t('howTitle')}
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground">{t('howLede')}</p>
+          </div>
+          <PipeMosaic seed={11} mood="happy" cols={10} rows={5} className="hidden w-full lg:block" />
         </div>
         <div className="mt-16">
           <PipelineStages
@@ -240,7 +246,7 @@ export default async function Home() {
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {latest.items.slice(0, 6).map((p, i) => (
               <Reveal as="li" key={p.slug} delay={(i % 3) * 0.06}>
-                <ProjectCard p={p} />
+                <ProjectCard p={p} contributors={people[p.slug]} />
               </Reveal>
             ))}
           </ul>
@@ -281,9 +287,18 @@ export default async function Home() {
         aria-labelledby="faq-h"
         className={`${shell} grid gap-12 py-24 sm:py-32 lg:grid-cols-[1fr_2fr]`}
       >
-        <h2 id="faq-h" className="text-3xl font-medium sm:text-5xl">
-          {t('faqTitle')}
-        </h2>
+        <div className="space-y-10">
+          <h2 id="faq-h" className="text-3xl font-medium sm:text-5xl">
+            {t('faqTitle')}
+          </h2>
+          <PipeMosaic
+            seed={21}
+            mood="thinking"
+            cols={7}
+            rows={6}
+            className="hidden w-full max-w-xs lg:block"
+          />
+        </div>
         <div className="divide-y divide-border border-y border-border">
           {(['what', 'who', 'certify', 'contribute', 'registry', 'openSource'] as const).map((k) => (
             <details key={k} className="faq group py-1">

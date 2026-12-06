@@ -10,6 +10,7 @@ export default async function CookiesPage() {
   const sections = t.raw('cookies.sections') as Record<string, { t: string; b: string }>;
   return (
     <LegalPage
+      seed={77}
       title={t('cookies.title')}
       lede={t('cookies.lede')}
       note={t('draft')}

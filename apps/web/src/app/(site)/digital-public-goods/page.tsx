@@ -19,7 +19,7 @@ export default async function DpgPage() {
   const name = (id: string) => CURRENT_STANDARD.indicators.find((i) => i.id === id)?.name ?? id;
   return (
     <main>
-      <PageHeader title={t('title')} lede={t('lede')} />
+      <PageHeader title={t('title')} lede={t('lede')} pip={{ seed: 27 }} />
       <section className={`${shell} grid gap-12 py-20 sm:py-28 lg:grid-cols-[1fr_2fr]`}>
         <p className="text-lg lg:col-start-2">{t('body')}</p>
         <h2 className="text-3xl font-medium sm:text-4xl lg:col-start-1 lg:row-start-2">{t('kindsTitle')}</h2>
