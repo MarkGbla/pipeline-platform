@@ -15,3 +15,5 @@ docs/architecture/stack-diagram/icons/
 # Playwright
 playwright-report/
 test-results/
+todos.txt
+.impeccable/
