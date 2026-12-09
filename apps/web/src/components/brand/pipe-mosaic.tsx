@@ -169,7 +169,7 @@ export function PipeMosaic({
         )}
       </g>
       {/* Sized so Pip's open top sits on column px and its flange meets the pipe at column px + 2. */}
-      {pip && <Pip mood={mood} box={{ x: px * T - 15, y: py * T - 22.5, size: 72 }} />}
+      {pip && <Pip mood={mood} crop="mark" box={{ x: px * T - 15, y: py * T - 15, size: 72 }} />}
     </svg>
   );
 }
