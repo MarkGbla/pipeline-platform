@@ -1,6 +1,7 @@
 import { ANONYMOUS, DomainError } from '@pipeline/domain';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Pip } from '@/components/brand/pip';
 import { requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { Dashboard } from './dashboard';
@@ -90,9 +91,12 @@ export default async function ProjectPage({
           }
         />
       ) : ['SUBMITTED', 'SCREENING', 'UNDER_REVIEW'].includes(project.state) ? (
-        <section className="rounded-2xl border border-violet/30 bg-violet/[0.06] p-5">
-          <h2 className="font-semibold">{t('inReview')}</h2>
-          <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{t('inReviewHelp')}</p>
+        <section className="flex items-center justify-between gap-3 rounded-2xl border border-violet/30 bg-violet/[0.06] p-5">
+          <div>
+            <h2 className="font-semibold">{t('inReview')}</h2>
+            <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">{t('inReviewHelp')}</p>
+          </div>
+          <Pip mood={project.state === 'SUBMITTED' ? 'success' : 'progress'} className="size-16 shrink-0" />
         </section>
       ) : project.state === 'REJECTED' ? (
         <section className="rounded-2xl border border-border bg-card p-5">

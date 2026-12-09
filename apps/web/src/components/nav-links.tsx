@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-type Item = { href: string; label: string; exact?: boolean };
+type Item = { href: string; label: string; exact?: boolean; icon?: ReactNode };
 
 const isActive = (path: string, i: Item) =>
   i.exact || i.href === '/' ? path === i.href : path.startsWith(i.href);
@@ -31,8 +31,11 @@ export function NavLinks({ items, offset = -13 }: { items: Item[]; offset?: numb
           <Link
             href={i.href}
             aria-current={isActive(path, i) ? 'page' : undefined}
-            className="block rounded-md px-3 py-2 text-sm pointer-coarse:py-3 whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+            className={`rounded-md px-3 py-2 text-sm pointer-coarse:py-3 whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground ${
+              i.icon ? 'flex items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0' : 'block'
+            }`}
           >
+            {i.icon}
             {i.label}
           </Link>
         </li>

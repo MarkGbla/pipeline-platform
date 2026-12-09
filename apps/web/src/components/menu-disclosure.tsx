@@ -20,9 +20,11 @@ export function MenuDisclosure({
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const path = usePathname();
+  const previousPath = useRef(path);
 
   useEffect(() => {
-    if (ref.current) ref.current.open = false;
+    if (path !== previousPath.current && ref.current) ref.current.open = false;
+    previousPath.current = path;
   }, [path]);
 
   useEffect(() => {

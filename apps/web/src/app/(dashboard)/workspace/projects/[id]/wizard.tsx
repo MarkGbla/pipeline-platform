@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Pip, type PipMood } from '@/components/brand/pip';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { api, ApiError } from '@/lib/api';
@@ -35,6 +36,13 @@ const MISSING_STEP: Record<Missing, Step> = {
 };
 const CATEGORIES = ['OPEN_SOFTWARE', 'OPEN_CONTENT', 'OPEN_DATA', 'OPEN_AI_MODEL'];
 const MATURITY = ['IDEA', 'PROTOTYPE', 'PILOT', 'PRODUCTION', 'SCALING'];
+const STEP_MOOD: Record<Step, PipMood> = {
+  basics: 'focused',
+  purpose: 'idea',
+  repository: 'code',
+  attestation: 'focused',
+  review: 'progress',
+};
 
 /** Onboarding wizard: basics → purpose and SDGs → repository → attestation → review and submit. Autosaves. */
 export function Wizard(props: {
@@ -144,6 +152,10 @@ export function Wizard(props: {
   }, []);
 
   const current = STEPS[step]!;
+  let mood = STEP_MOOD[current];
+  if (submitting) mood = 'building';
+  else if (error) mood = 'concerned';
+  else if (current === 'review' && missing.length === 0) mood = 'happy';
   const label = (text: string, req?: boolean) => (
     <span className="font-medium">
       {text}
@@ -209,14 +221,17 @@ export function Wizard(props: {
       </div>
 
       <div className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <header className="space-y-1">
-          <p className="text-xs text-muted-foreground tabular-nums">
-            {t('stepOf', { n: step + 1, total: STEPS.length })}
-          </p>
-          <h3 ref={heading} tabIndex={-1} className="text-xl font-medium outline-none">
-            {t(`steps.${current}`)}
-          </h3>
-          <p className="max-w-[65ch] text-sm text-muted-foreground">{t(`intro.${current}`)}</p>
+        <header className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <p className="text-xs text-muted-foreground tabular-nums">
+              {t('stepOf', { n: step + 1, total: STEPS.length })}
+            </p>
+            <h3 ref={heading} tabIndex={-1} className="text-xl font-medium outline-none">
+              {t(`steps.${current}`)}
+            </h3>
+            <p className="max-w-[65ch] text-sm text-muted-foreground">{t(`intro.${current}`)}</p>
+          </div>
+          <Pip mood={mood} animate className="size-16 shrink-0 sm:size-20" />
         </header>
 
         {current === 'basics' && (

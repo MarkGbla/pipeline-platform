@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 
-/** The public site and workspace chrome. The admin console has its own shell (app/admin). */
+/** Header and footer for public site routes. */
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <>

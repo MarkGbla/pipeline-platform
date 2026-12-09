@@ -17,12 +17,13 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Wordmark } from '@/components/brand/wordmark';
+import { JumpMenu } from '@/components/jump-menu';
 import { ADMIN_NAMESPACES, pickClientMessages } from '@/i18n/client-namespaces';
 import { SideNav } from '@/components/side-nav';
 import { currentActor } from '@/server/actor';
 import { signOut } from '@/server/auth';
 import { getContainer } from '@/server/container';
-import { JumpMenu, MobileNav } from './chrome';
+import { MobileNav } from './chrome';
 import { PRIVATE } from '@/lib/seo';
 
 export const metadata = PRIVATE;

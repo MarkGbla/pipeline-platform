@@ -93,7 +93,7 @@ export function AssistantDock({ projectId }: { projectId: string }) {
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.32, ease: EASE }}
             style={{ transformOrigin: 'bottom right' }}
-            className="fixed inset-0 z-50 flex flex-col bg-card sm:inset-auto sm:right-6 sm:bottom-24 sm:h-[min(42rem,calc(100dvh-8rem))] sm:w-[26rem] sm:rounded-2xl sm:border sm:border-border sm:shadow-[0_24px_64px_-12px_rgb(0_0_0/0.8)]"
+            className="fixed inset-0 z-50 flex flex-col bg-card sm:inset-auto sm:right-6 sm:bottom-[calc(6rem+var(--workspace-tab-space,0px))] sm:h-[min(42rem,calc(100dvh-8rem-var(--workspace-tab-space,0px)))] sm:w-[26rem] sm:rounded-2xl sm:border sm:border-border sm:shadow-[0_24px_64px_-12px_rgb(0_0_0/0.8)]"
           >
             <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
               <div className="flex min-w-0 items-center gap-3">
@@ -133,7 +133,7 @@ export function AssistantDock({ projectId }: { projectId: string }) {
         // Matches the visible text, so voice control ("click Ask the assistant") finds it.
         aria-label={open ? t('close') : t('fab')}
         whileTap={reduce ? undefined : { scale: 0.96 }}
-        className={`fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 size-14 items-center justify-center rounded-full bg-primary font-medium sm:w-auto sm:justify-start sm:gap-2 sm:pr-5 sm:pl-2 text-primary-foreground shadow-[0_12px_32px_-8px_rgb(189_226_91/0.45)] transition-colors outline-none hover:bg-[#cdeb7a] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-6 sm:bottom-6 ${open ? 'hidden sm:flex' : 'flex'}`}
+        className={`fixed right-4 bottom-[calc(1rem+var(--workspace-tab-space,0px))] z-50 size-14 items-center justify-center rounded-full bg-primary font-medium sm:w-auto sm:justify-start sm:gap-2 sm:pr-5 sm:pl-2 text-primary-foreground shadow-[0_12px_32px_-8px_rgb(189_226_91/0.45)] transition-colors outline-none hover:bg-[#cdeb7a] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:right-6 sm:bottom-[calc(1.5rem+var(--workspace-tab-space,0px))] ${open ? 'hidden sm:flex' : 'flex'}`}
       >
         {open ? (
           <span className="flex size-10 items-center justify-center">
@@ -141,7 +141,7 @@ export function AssistantDock({ projectId }: { projectId: string }) {
           </span>
         ) : (
           <span className="flex size-12 items-center justify-center rounded-full bg-primary-foreground sm:size-10">
-            <Pip mood={pending ? 'thinking' : 'idle'} crop="face" className="size-9 sm:size-7" />
+            <Pip mood={pending ? 'focused' : 'idle'} animate={pending} crop="face" className="size-9 sm:size-7" />
           </span>
         )}
         <span className="hidden text-sm sm:inline">{open ? t('close') : t('fab')}</span>
@@ -274,7 +274,7 @@ function Thread({
               ) : (
                 <li key={m.id} className="flex gap-3">
                   <Avatar
-                    mood={m.status === 'PENDING' ? 'thinking' : m.status === 'FAILED' ? 'concerned' : 'idle'}
+                    mood={m.status === 'PENDING' ? 'focused' : m.status === 'FAILED' ? 'concerned' : 'idle'}
                   />
                   <div className="min-w-0 flex-1 space-y-2 pt-1 text-sm">
                     <p className="text-xs text-muted-foreground">{t('aiLabel')}</p>
