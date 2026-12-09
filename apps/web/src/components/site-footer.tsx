@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Wordmark } from './brand/wordmark';
 import { Partners } from './partners';
+import styles from './site-footer.module.css';
 
 // Pipeline's own source code (public). Update if the repository moves.
 export const REPO = 'https://github.com/saidubundukamara/pipeline-platform';
@@ -71,6 +72,9 @@ export async function SiteFooter() {
             </ul>
           </nav>
         ))}
+      </div>
+      <div aria-hidden className={`mx-auto max-w-7xl px-5 sm:px-8 ${styles.signature}`}>
+        <Wordmark className={`block h-auto w-full ${styles.stripedWordmark}`} />
       </div>
       <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 border-t border-border px-5 py-5 text-xs text-muted-foreground sm:px-8">
         <p>{t('owner')}</p>

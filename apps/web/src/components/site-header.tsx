@@ -3,9 +3,11 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { currentActor } from '@/server/actor';
 import { getContainer } from '@/server/container';
-import { Wordmark } from './brand/wordmark';
+import { PipelineBrand } from './brand/pipeline-brand';
 import { MenuDisclosure } from './menu-disclosure';
 import { NavLinks } from './nav-links';
+import { SiteHeaderFrame } from './site-header-frame';
+import styles from './site-header.module.css';
 import { buttonVariants } from './ui/button';
 
 export async function SiteHeader() {
@@ -64,12 +66,15 @@ export async function SiteHeader() {
     </>
   );
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-black/85 backdrop-blur-md">
-      <nav aria-label={t('main')} className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
-        <Link href="/" className="shrink-0 text-primary transition-opacity hover:opacity-80">
-          <Wordmark className="h-[15px] w-auto" />
+    <SiteHeaderFrame>
+      <nav
+        aria-label={t('main')}
+        className={`${styles.nav} mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8`}
+      >
+        <Link href="/" className="flex min-h-11 min-w-11 shrink-0 items-center gap-2 text-primary">
+          <PipelineBrand />
         </Link>
-        <div className="hidden md:block">
+        <div className={`${styles.links} hidden md:block`}>
           <NavLinks items={main} />
         </div>
         <div className="ml-auto hidden items-center gap-1 md:flex">{account}</div>
@@ -121,6 +126,6 @@ export async function SiteHeader() {
           </div>
         </MenuDisclosure>
       </nav>
-    </header>
+    </SiteHeaderFrame>
   );
 }

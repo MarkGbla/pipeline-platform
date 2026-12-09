@@ -1,0 +1,93 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+
+.stage::before,
+.stage::after,
+.traces {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.stage::before {
+  content: '';
+  inset: -8rem -9rem;
+  background: radial-gradient(
+    ellipse at 54% 48%,
+    rgb(127 159 46 / 50%),
+    rgb(86 111 28 / 34%) 43%,
+    transparent 72%
+  );
+}
+
+.stage::after {
+  content: '';
+  inset: -6rem -7rem;
+  background-image:
+    linear-gradient(to right, rgb(198 224 133 / 11%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(198 224 133 / 11%) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse at 54% 48%, #000 28%, transparent 73%);
+}
+
+.traces {
+  inset: -1rem -1.125rem;
+  color: color-mix(in oklab, var(--primary) 32%, transparent);
+}
+
+.traces::before,
+.traces::after {
+  position: absolute;
+  width: 34%;
+  height: 36%;
+  border: 1px solid currentColor;
+  content: '';
+}
+
+.traces::before {
+  inset: 0 auto auto 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 1.625rem;
+}
+
+.traces::after {
+  inset: auto 0 0 auto;
+  border-top: 0;
+  border-left: 0;
+  border-bottom-right-radius: 1.625rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-replaying] .traces::before {
+    animation: trace-light 1.4s ease-out both;
+  }
+
+  .stage[data-replaying] .traces::after {
+    animation: trace-light 1.4s ease-out 500ms both;
+  }
+}
+
+@keyframes trace-light {
+  38% {
+    color: var(--primary);
+    filter: drop-shadow(0 0 7px currentColor);
+  }
+}
+
+@media (max-width: 639px) {
+  .stage::before {
+    inset: -3.5rem -3rem;
+  }
+
+  .stage::after {
+    inset: -2.25rem -2rem;
+  }
+
+  .traces {
+    inset: -0.5rem;
+  }
+}

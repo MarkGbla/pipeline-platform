@@ -1,0 +1,18 @@
+.signature {
+  display: none;
+}
+
+:global(#main):has(> [data-landing-page]) + footer .signature {
+  display: block;
+  padding-bottom: clamp(0.5rem, 1.2vw, 1rem);
+  color: color-mix(in oklab, var(--muted-foreground) 55%, var(--surface));
+}
+
+.stripedWordmark {
+  --stripe-period: clamp(3px, 0.6vw, 7px);
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    #000 0 calc(var(--stripe-period) * 0.48),
+    transparent calc(var(--stripe-period) * 0.48) var(--stripe-period)
+  );
+}

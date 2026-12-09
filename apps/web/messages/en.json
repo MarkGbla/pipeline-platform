@@ -1,10 +1,10 @@
 {
   "Home": {
-    "headline": "Get your open-source project ready to be a <em>digital public good</em>",
-    "lede": "Pipeline checks your repository against the nine indicators of the Digital Public Goods Standard, tells you in plain words what's missing, and helps you find people to fix it.",
+    "headline": "Know <em>what to fix</em> before you apply.",
+    "lede": "Pipeline checks your open-source project against the Digital Public Goods Standard and shows you what to improve.",
+    "seeHowItWorks": "See how it works",
     "register": "Register a project",
     "explore": "Explore projects",
-    "trust": "Free to use. Built by Christex Foundation.",
     "hero": {
       "example": "Example",
       "project": "Community clinic records",
@@ -18,27 +18,27 @@
       "HUMAN": "Needs a person"
     },
     "howTitle": "How a project moves through Pipeline",
-    "howLede": "Five steps. Your dashboard shows which one you're on and what to do next.",
+    "howLede": "From sharing your repository to submitting your application.",
     "stages": {
       "register": {
         "title": "Register",
-        "body": "Describe the project, link the GitHub repository and pick the goals it serves."
+        "body": "Link your GitHub repository and tell us which goals your project supports."
       },
       "review": {
         "title": "Review",
-        "body": "Someone on the Pipeline team checks that it fits. You get a decision with reasons."
+        "body": "The Pipeline team reviews your project and explains its decision."
       },
       "assess": {
         "title": "Assess",
-        "body": "Pipeline reads the repository and scores it against all nine indicators."
+        "body": "See how your repository measures up against the nine DPG indicators."
       },
       "improve": {
         "title": "Improve",
-        "body": "Each gap becomes a task. Contributors pick them up, and every push is checked again."
+        "body": "Turn gaps into tasks you and your contributors can work on."
       },
       "apply": {
         "title": "Apply",
-        "body": "Pipeline drafts the application from your evidence. You review it and send it."
+        "body": "Review the draft Pipeline prepares from your evidence, then submit it yourself."
       }
     },
     "standardTitle": "What the DPG Standard asks for",

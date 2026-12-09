@@ -51,7 +51,7 @@ export default async function Home() {
 
   const base = siteUrl().origin;
   return (
-    <main>
+    <main data-landing-page>
       <JsonLd
         data={{
           '@type': 'WebSite',
@@ -68,26 +68,15 @@ export default async function Home() {
       <SmoothScroll />
       {/* Hero: the offer on the left, the mechanism at work on the right. */}
       <section className="relative overflow-hidden border-b border-border">
-        <Backdrop
-          glow
-          mask="radial-gradient(ellipse 90% 85% at 55% 40%, #000 35%, transparent 100%)"
-          pulses={[
-            { at: 2, dur: 11, delay: 0.8 },
-            { at: 5, dur: 13, delay: 4.5 },
-            { at: 8, dur: 10, delay: 7 },
-            { at: 14, dur: 12, delay: 2.5, axis: 'y' },
-            { at: 19, dur: 14, delay: 9, axis: 'y' },
-          ]}
-        />
         <div
-          className={`${shell} relative grid items-center gap-14 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-28`}
+          className={`${shell} grid items-center gap-9 pt-11 pb-12 sm:py-16 lg:grid-cols-2 lg:gap-16 lg:py-24`}
         >
-          <div className="animate-rise min-w-0">
-            <h1 className="text-[2.75rem] leading-[1.02] font-medium tracking-[-0.035em] sm:text-6xl lg:text-[4rem]">
+          <div className="relative z-10 min-w-0">
+            <h1 className="max-w-[16ch] text-[2.5rem] leading-[1.04] font-medium tracking-[-0.04em] text-balance sm:text-6xl lg:text-[4rem]">
               {t.rich('headline', { em: (c) => <span className="text-primary">{c}</span> })}
             </h1>
-            <p className="mt-6 max-w-[52ch] text-lg text-muted-foreground sm:text-xl">{t('lede')}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <p className="mt-5 max-w-[42ch] text-base text-muted-foreground sm:text-xl">{t('lede')}</p>
+            <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
               <Link
                 href="/workspace/projects/new"
                 prefetch={false}
@@ -96,52 +85,50 @@ export default async function Home() {
                 {t('register')}
                 <ArrowRight aria-hidden className="transition-transform group-hover/button:translate-x-0.5" />
               </Link>
-              <Link href="/explore" className={buttonVariants({ size: 'xl', variant: 'outline' })}>
-                {t('explore')}
-              </Link>
-            </div>
-            <p className="mt-8 text-sm text-muted-foreground">{t('trust')}</p>
-            <div className="mt-6">
-              <Partners label={t('partners')} size={44} />
+              <a href="#how-it-works" className={buttonVariants({ size: 'xl', variant: 'outline' })}>
+                {t('seeHowItWorks')}
+              </a>
             </div>
           </div>
-          <div className="animate-rise min-w-0 [animation-delay:120ms]">
-            <HeroAssessment
-              rows={rows}
-              labels={{
-                example: t('hero.example'),
-                project: t('hero.project'),
-                checking: t('hero.checking'),
-                done: t('hero.done'),
-                replay: t('hero.replay'),
-                met: t('hero.met'),
-                footnote: t('hero.footnote'),
-                status: { MET: t('hero.MET'), PARTIAL: t('hero.PARTIAL'), HUMAN: t('hero.HUMAN') },
-              }}
-            />
-          </div>
+          <HeroAssessment
+            rows={rows}
+            labels={{
+              example: t('hero.example'),
+              project: t('hero.project'),
+              checking: t('hero.checking'),
+              done: t('hero.done'),
+              replay: t('hero.replay'),
+              met: t('hero.met'),
+              footnote: t('hero.footnote'),
+              status: { MET: t('hero.MET'), PARTIAL: t('hero.PARTIAL'), HUMAN: t('hero.HUMAN') },
+            }}
+          />
         </div>
       </section>
 
-      {/* How it works: five stages joined by a line the reader fills by scrolling. */}
-      <section data-snap aria-labelledby="how-h" className={`${shell} py-24 sm:py-32`}>
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)]">
-          <div className="max-w-2xl">
-            <h2 id="how-h" className="text-3xl font-medium sm:text-5xl">
-              {t('howTitle')}
-            </h2>
-            <p className="mt-4 text-lg text-muted-foreground">{t('howLede')}</p>
-          </div>
-          <PipeMosaic seed={11} mood="happy" cols={10} rows={5} className="hidden w-full lg:block" />
+      <div className="border-b border-border">
+        <div className={`${shell} py-7 sm:py-8`}>
+          <Partners label={t('partners')} size={44} centered />
         </div>
-        <div className="mt-16">
-          <PipelineStages
-            stages={(['register', 'review', 'assess', 'improve', 'apply'] as const).map((k) => ({
-              title: t(`stages.${k}.title`),
-              body: t(`stages.${k}.body`),
-            }))}
-          />
-        </div>
+      </div>
+
+      <section
+        id="how-it-works"
+        data-snap
+        aria-labelledby="how-h"
+        className={`${shell} scroll-mt-24 py-24 sm:py-32`}
+      >
+        <h2 id="how-h" className="text-3xl font-medium tracking-tight text-balance sm:text-5xl">
+          {t('howTitle')}
+        </h2>
+        <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">{t('howLede')}</p>
+        <PipelineStages
+          stages={(['register', 'review', 'assess', 'improve', 'apply'] as const).map((id) => ({
+            id,
+            title: t(`stages.${id}.title`),
+            body: t(`stages.${id}.body`),
+          }))}
+        />
       </section>
 
       {/* The standard, explained in plain words. */}
@@ -357,9 +344,10 @@ export default async function Home() {
               { at: 16, dur: 14, delay: 9, axis: 'y' },
             ]}
           />
-          {/* Pip signs off, aligned to the content edges; its eyes follow the pointer. */}
+          {/* Pip signs off at the edge of the call to action. */}
           <Pip
             mood="idle"
+            crop="mark"
             className="absolute right-8 bottom-8 size-16 sm:top-14 sm:right-14 sm:bottom-auto sm:size-24"
           />
           <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">

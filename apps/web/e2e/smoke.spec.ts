@@ -12,8 +12,7 @@ const noSeriousA11yIssues = async (page: Page) => {
 test('landing and explore pages render without serious accessibility issues', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  // The hero's link; the closing card repeats it further down.
-  await expect(page.getByRole('link', { name: 'Explore projects' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'See how it works' })).toHaveAttribute('href', '#how-it-works');
   await noSeriousA11yIssues(page);
   await page.goto('/explore?q=water');
   await expect(page.getByRole('search')).toBeVisible();

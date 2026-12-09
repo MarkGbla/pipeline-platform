@@ -1,0 +1,75 @@
+.header[data-landing] {
+  display: grid;
+  align-items: center;
+  min-height: calc(4rem + 1px);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    backdrop-filter 200ms ease;
+}
+
+.header[data-landing] .nav {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 0.875rem;
+  transition:
+    max-width 280ms var(--ease-out-expo),
+    height 220ms ease,
+    padding 220ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.header[data-landing][data-compact] {
+  border-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+
+.header[data-landing][data-compact] .nav {
+  max-width: min(46rem, calc(100% - 2rem));
+  height: 3.5rem;
+  padding-inline: 0.75rem;
+  border-color: var(--border);
+  background: color-mix(in oklab, var(--popover) 93%, transparent);
+  box-shadow: 0 8px 28px -12px rgb(0 0 0 / 80%);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+@media (min-width: 48rem) {
+  .header[data-landing] .nav {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    gap: 0.75rem;
+  }
+
+  .header[data-landing] .nav > a {
+    justify-self: start;
+  }
+
+  .header[data-landing] .links {
+    padding: 0.125rem;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    background: var(--card);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .header[data-landing][data-compact] .links {
+    border-color: transparent;
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header[data-landing],
+  .header[data-landing] .nav,
+  .header[data-landing] .links {
+    transition: none;
+  }
+}
