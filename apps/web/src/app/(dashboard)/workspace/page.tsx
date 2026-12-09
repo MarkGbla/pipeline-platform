@@ -8,9 +8,10 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ProjectState } from '@/components/project-state';
 import { buttonVariants } from '@/components/ui/button';
-import { requireUser } from '@/server/actor';
+import { currentActor, requireUser } from '@/server/actor';
 import { getContainer } from '@/server/container';
 import { EmptyState } from '@/components/empty-state';
+import { WorkspaceTour } from './workspace-tour';
 
 const row =
   'group grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-accent focus-visible:outline-offset-[-2px] sm:px-5';
@@ -19,14 +20,21 @@ const tile =
 const panel = 'scroll-mt-20 overflow-hidden rounded-xl border border-border bg-card';
 const heading = 'flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5';
 
+async function claimTour() {
+  'use server';
+  const actor = await currentActor();
+  return actor.kind === 'user' && getContainer().services.identity.claimWorkspaceTour(actor);
+}
+
 export default async function Workspace() {
   const actor = await requireUser('/workspace');
   const t = await getTranslations('Workspace');
   const s = getContainer().services;
-  const [projects, orgs, nudge] = await Promise.all([
+  const [projects, orgs, nudge, offerTour] = await Promise.all([
     s.projects.listMine(actor),
     s.organizations.listMine(actor),
     s.owners.profileNudge(actor),
+    s.identity.hasPendingWorkspaceTour(actor),
   ]);
 
   return (
@@ -36,6 +44,7 @@ export default async function Workspace() {
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('title')}</h1>
           <p className="mt-2 text-sm text-muted-foreground sm:text-base">{t('lede')}</p>
         </div>
+        <WorkspaceTour offerTour={offerTour} claimTour={claimTour} />
       </header>
       <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_10rem]">
         <div className="min-w-0 space-y-6">

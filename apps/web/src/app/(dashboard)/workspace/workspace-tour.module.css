@@ -1,0 +1,68 @@
+.popover:global(.driver-popover) {
+  box-sizing: border-box;
+  max-width: min(19rem, calc(100vw - 1.5rem));
+  padding: 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--popover);
+  color: var(--foreground);
+  font-family: inherit;
+}
+
+.popover :global(.driver-popover-title) {
+  padding-inline-end: 1.5rem;
+  font-size: 1rem;
+}
+
+.popover :global(.driver-popover-description),
+.popover :global(.driver-popover-progress-text) {
+  color: var(--muted-foreground);
+}
+
+.popover :global(.driver-popover-footer) button {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--popover);
+  color: var(--foreground);
+  font-family: inherit;
+  text-shadow: none;
+}
+
+.popover :global(.driver-popover-footer) :global(.driver-popover-next-btn) {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.popover :global(.driver-popover-close-btn) {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--muted-foreground);
+}
+
+.popover :global(.driver-popover-close-btn):hover {
+  color: var(--foreground);
+}
+
+.popover button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.popover :global(.driver-popover-arrow-side-top) {
+  border-top-color: var(--popover);
+}
+
+.popover :global(.driver-popover-arrow-side-right) {
+  border-right-color: var(--popover);
+}
+
+.popover :global(.driver-popover-arrow-side-bottom) {
+  border-bottom-color: var(--popover);
+}
+
+.popover :global(.driver-popover-arrow-side-left) {
+  border-left-color: var(--popover);
+}

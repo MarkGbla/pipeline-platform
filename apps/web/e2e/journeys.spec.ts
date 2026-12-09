@@ -144,6 +144,29 @@ test('sign in with an emailed magic link', async ({ page }) => {
   const text = ((await (await mail.get(`/api/v1/message/${id}`)).json()) as { Text: string }).Text;
   const link = text.match(/https?:\/\/\S+/)![0];
   await page.goto(link);
+  await expect(page).toHaveURL(/\/workspace$/);
+  const tour = page.getByRole('dialog', { name: 'Welcome to your workspace' });
+  await expect(tour).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tour).toBeHidden();
+
+  await page.reload();
+  const replay = page.getByRole('button', { name: 'Take a tour' });
+  await expect(replay).toBeVisible();
+  await expect(tour).toBeHidden();
+  await replay.click();
+  await tour.getByRole('button', { name: 'Start tour' }).click();
+  for (const step of ['Start or open a project', 'Find your way around', 'Check what needs your attention']) {
+    const popover = page.getByRole('dialog', { name: step });
+    await expect(popover).toBeVisible();
+    await popover.getByRole('button', { name: 'Next' }).click();
+  }
+  await page
+    .getByRole('dialog', { name: 'Set up your public profile' })
+    .getByRole('button', { name: 'Done' })
+    .click();
+  await expect(replay).toBeFocused();
+
   await page.goto('/account');
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByText(email)).toBeVisible();

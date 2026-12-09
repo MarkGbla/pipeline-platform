@@ -746,6 +746,35 @@
     "jumpClose": "Close search",
     "onThisPage": "On this page",
     "settings": "Settings",
+    "tour": {
+      "open": "Take a tour",
+      "start": "Start tour",
+      "skip": "Skip tour",
+      "close": "Close tour",
+      "next": "Next",
+      "back": "Back",
+      "done": "Done",
+      "welcome": {
+        "title": "Welcome to your workspace",
+        "body": "Get a quick look at your workspace. You can close this anytime and come back using Take a tour."
+      },
+      "projects": {
+        "title": "Start or open a project",
+        "body": "Register an open-source project to start a draft, or open an existing project to pick up where you left off."
+      },
+      "search": {
+        "title": "Find your way around",
+        "body": "Use Find in workspace to jump to a page, project, or organization. You can also press Ctrl+K or ⌘K."
+      },
+      "inbox": {
+        "title": "Check what needs your attention",
+        "body": "Open the inbox for updates on your projects and activity. The badge shows how many updates are unread."
+      },
+      "profile": {
+        "title": "Set up your public profile",
+        "body": "Add your name, photo, or bio and choose what people can see on your public profile."
+      }
+    },
     "notifications": "Notifications"
   },
   "Project": {
